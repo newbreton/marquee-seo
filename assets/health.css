@@ -1,0 +1,60 @@
+.mrqseo-health {
+	max-width: 960px;
+	margin-top: 20px;
+}
+
+.mrqseo-health [hidden] {
+	display: none !important;
+}
+
+.mrqseo-health-card {
+	margin-block: 16px;
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	overflow-wrap: anywhere;
+}
+
+.mrqseo-health-card h2 {
+	margin-top: 0;
+}
+
+.mrqseo-health-card legend {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.mrqseo-health-card fieldset {
+	margin-block: 24px;
+}
+
+.mrqseo-health-summary {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.mrqseo-health-summary > div:first-child {
+	flex: 1 1 360px;
+}
+
+.mrqseo-health-score {
+	display: block;
+	font-size: 36px;
+	line-height: 1.2;
+	color: #1d2327;
+}
+
+.mrqseo-health [data-level="critical"] {
+	border-inline-start: 4px solid #b32d2e;
+}
+
+.mrqseo-health [data-level="warning"] {
+	border-inline-start: 4px solid #dba617;
+}
+
+.mrqseo-health [data-level="unknown"] {
+	border-inline-start: 4px solid #646970;
+}

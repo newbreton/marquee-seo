@@ -1,0 +1,200 @@
+# Flagship SEO
+
+Flagship SEO helps WordPress site owners manage search results, social previews, sitemaps, redirects and image descriptions. The dashboard highlights issues and explains how to fix them.
+
+**Requirements** WordPress 6.5 or later and PHP 8.1 or later.
+
+## Installation
+
+1. Download the plugin ZIP. If you use GitHub's **Download ZIP**, extract it and rename the extracted directory to `flagship-seo`. Compress that directory as `flagship-seo.zip` so the plugin keeps the same folder name across updates.
+2. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**. Select the ZIP and choose **Install Now**.
+3. Activate Flagship SEO and open **Flagship SEO → Dashboard**.
+
+For a manual installation, place this repository's plugin files in `wp-content/plugins/flagship-seo/`.
+
+The Settings menu shortcut and old bookmarks still work. A new installation uses the recommended settings immediately. The first visit opens the dashboard. Setup is optional under **Tools > Setup wizard**. Choose **Advanced** in the header and press **Change view** for more controls. Your view and notice dismissals apply only to your account on this site. Resetting a field changes its value in the form. Save the form to keep it.
+
+| Screen | Where to look |
+| --- | --- |
+| Dashboard | Health, checklist and the last 500 activity entries. Undo appears for changes with a registered handler. |
+| Content | Editor overview and image settings. |
+| Appearance | Search appearance, sharing, site identity and advanced title templates. |
+| Technical | Page lists, page moves and advanced cleanup. |
+| Links | Link totals, missing pages and saved moves. |
+| Tools | Modules and setup wizard. Advanced also shows diagnostics, the uninstall preference under Modules, and settings import and export. |
+
+Export saves JSON on your device. Import replaces matching settings including redirect rules. Use a trusted backup from the same settings schema and check media IDs on the destination site. Health preferences, the uninstall choice, account preferences, activity and post data stay on the site.
+
+Use **Tools > Modules** to enable or disable site details for search engines, SEO metadata, the SEO editor, Search Appearance, Social, Sitemaps, Redirects, Cleanup, Image SEO, Content analysis, Health, and conflict warnings. All twelve modules are enabled by default. Every Cleanup control starts off. **Diagnostics** shows the active plugins detected for the current site. Checks cover Yoast SEO, Rank Math, All in One SEO, SEOPress, Slim SEO, and The SEO Framework under their standard plugin paths, including network activations. On multisite, settings are saved per site. Enable **Delete data on uninstall** for each site whose Flagship SEO settings and metadata should be removed when you delete the plugin.
+
+Uninstall always clears scheduled plugin jobs. With data deletion enabled it also removes database-backed rendered HTML transients, their timeouts and tracked external-cache entries. Older untracked external-cache entries expire on their original schedule, at most one day after creation.
+
+## Tell search engines who you are
+
+Under **Appearance > Tell search engines who you are**, edit your site name and short description. These are the same WordPress settings used by the optional wizard. Your theme may also display them. They stay in WordPress if Flagship SEO is deleted.
+
+The site details module uses those public values and the home address to describe a WebSite on your public home page. It skips private or protected home pages, previews, later pages, sites discouraging search engines, detected conflicting providers and pages with existing JSON-LD visible in the shared head buffer. It never guesses a business or personal identity.
+
+## Health and optional setup
+
+To review the defaults, open **Flagship SEO > Tools > Setup wizard**. Review the WordPress site title and tagline, choose a default sharing image, inspect search visibility and the sitemap status, select author page coverage in Advanced and choose modules. Finish saves the native WordPress identity fields and the existing Social, Sitemaps and Modules settings. Search visibility stays under WordPress Reading Settings. You can skip setup without changing site settings or reopen it later.
+
+Health schedules a first scan on an administrator visit and a recurring weekly WP-Cron event. **Run site checks** queues a manual scan. The dashboard shows the last complete result while work is pending. Use **Refresh results** if WP-Cron finishes after polling ends. Disabling Health cancels scheduled checks and keeps the previous report. Re-enable it under Modules.
+
+The score is the rounded percentage of eight technical checks that passed. Unverified checks earn no points. These checks cover search visibility, title and tagline, HTTPS configuration for both site addresses, homepage reachability, duplicate singleton tags, homepage canonical alignment, the core sitemap index and robots.txt. A failed homepage request leaves the duplicate and canonical checks unverified. Duplicate tags are identified from the rendered head. The report cannot identify which theme or plugin emitted each tag.
+
+Local requests never follow redirects. HTTPS checks compare the configured schemes and canonical URL, without performing a certificate audit. The sitemap check validates the index. Open Sitemaps to check individual sitemap documents. The robots.txt check samples the homepage, sitemap, uploads path and up to five recent public posts and five pages. It checks general, Googlebot and Bingbot rules including wildcards and allow exceptions. A missing robots.txt (404 or 410) imposes no restrictions.
+
+The checklist orders critical fixes first and links to the relevant WordPress controls, plugin settings or robots file. Automatic checks reflect the latest scan. Mark manual reviews complete and choose **Save progress and email preference** to persist them in the shared option. Content warnings are summarized separately from saved analysis reports in batches of 25. The totals exclude ignored checks, pending reports and nonpublic or password-protected content. Unavailable reports are counted separately. Each warning includes links to up to three editable examples.
+
+Weekly email is disabled by default. Opting in sends the score, outstanding technical tasks and content warning totals to the WordPress administration email address through wp_mail after a weekly scan finishes. Manual scans never initiate email. Delivery depends on the site's mail configuration.
+
+## SEO metadata
+
+The Meta and Social modules inspect markup printed during the first `wp_head` call. An existing description or canonical suppresses only the corresponding output. Tags outside the hook or printed after inspection cannot be detected.
+
+Search Appearance and Sitemaps continue to honor stored indexing restrictions when the Meta module is disabled. Stricter existing preview limits are preserved. The output toolbar inspects tags visible during `wp_head`.
+
+In Advanced, use **Appearance > Search titles** to set title templates for the homepage, search results, 404 page, archives, and public content types. A post or term title override takes priority. `%page%` expands on later pages, and `%cf_{key}%` reads the named public scalar custom field. Missing variables are removed along with separators they leave empty.
+
+Edit overrides through the existing post and term REST endpoints using the `meta` object in edit context. The keys are `_mrqseo_title`, `_mrqseo_description`, `_mrqseo_canonical`, `_mrqseo_noindex`, and `_mrqseo_nofollow`. An empty text value clears an override. Canonical overrides accept absolute HTTP(S) URLs. Custom post types need WordPress's `custom-fields` support for registered post meta to appear in REST.
+
+Descriptions use a manual override, a saved excerpt, or a snippet generated by a one-post WP-Cron job after save. To process existing content without resaving it, use **Flagship SEO → Tools → Diagnostics → Update descriptions** with SEO metadata enabled. The front end reads the cached value. Administrators can use **SEO output** in the front-end toolbar to inspect the values emitted in the head. When a supported SEO plugin is active, Flagship SEO leaves front-end SEO output to that plugin.
+
+### Description regeneration
+
+Only an administrator with `manage_options` can start, resume or cancel a run. The tool processes published, unprotected posts, pages and viewable public custom types, excluding attachments. Each WP-Cron event handles up to five posts and stops starting new posts after eight seconds. The job uses an ID cursor stored separately from plugin settings. Manual descriptions are skipped and saved excerpts take precedence. If a source is unavailable, the job preserves the previous cached value and reports it as unavailable.
+
+Diagnostics refreshes active counts every ten seconds. A three-minute WP-Cron recovery check can replace a missing description event. The `mrqseo_description_batch_size` filter accepts one to five posts per batch. If an event is missing, **Resume regeneration** requeues work from the last completed batch. Canceling leaves completed descriptions intact. Sites with automatic WP-Cron disabled need an external cron runner.
+
+## Editing a page
+
+The Flagship SEO panel shows computer and phone previews. Leave the title or description blank to use the suggested text. Enter one topic phrase per line. The first phrase is the main one unless you choose another. Hiding a page from search engines does not restrict access to the page.
+
+The length labels are writing guides. A title up to 60 characters or a description up to 155 receives **Good length**. Longer text shows **A bit long**, then **Too long** above 69 or 179 characters respectively. Blank previews have no length label. Search engines choose how much text actually appears.
+
+Switch to Advanced for preferred addresses, link instructions, priority, individual preview limits and custom sharing text. Editors can change their view under **Users > Profile > Flagship SEO view**. Save work before reloading the editor. Saving in Simple keeps hidden Advanced choices.
+
+## Search appearance
+
+Open **Flagship SEO → Appearance → Search previews** to choose a picture size. Switch to Advanced for global preview limits and rules about which pages search engines may list. Override snippet settings on the post or term edit screen. The default image preview is large and search results use noindex by default. Select other routes and individual taxonomies to apply noindex to them. Author archives can stay available, use noindex, or redirect permanently to the homepage. When author archives are left available, Flagship SEO applies noindex to single-author archives. The plugin primes WordPress’s author cache in the background. If the cache is empty, the archive and sitemap both use WordPress’s cached `is_multi_author()` check immediately.
+
+`nosnippet` and `max-snippet` also limit regular search snippets. Google documents both as controls for content shown in AI Overviews and AI Mode. [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
+
+## Social sharing
+
+Open **Flagship SEO → Appearance → Sharing** to choose the default sharing image. In Advanced, choose the picture size on X. The post editor's social panel lets you override the title, description, and sharing image and preview your changes. Images fall back from the post override to the featured image, the first image in rendered content, and then the site default. WP-Cron extracts and caches content images. The social preview uses the SEO title template and follows unsaved title and description edits until you enter a separate social override. If no description is available, it shows the site tagline. A failed content read retries after six minutes. If the retry fails, the next request that needs the content image after an hour queues a new check. A confirmed image-free result stays cached until the post changes. Flagship SEO includes image dimensions when they are available from the Media Library or the rendered image markup.
+
+## Image SEO
+
+Replacement history stays on this site until an administrator removes it or opts into data deletion at uninstall. Removing a preview or completed run keeps the current pictures and permanently removes the undo history for that run. If saving progress fails, open the run and resume it to check the interrupted field before continuing.
+
+Open **Flagship SEO > Content > Picture descriptions** to choose automatic descriptions. Advanced also offers titles, captions and wording patterns. All three start off. Each template accepts a cleaned filename (%filename%), the current post title (%title%), site name (%sitename%) and first category (%category%). The Media editor uses the readable parent post for context and falls back to the attachment title. Review generated text for accessibility.
+
+Rendering only affects images missing alt. Explicit alt values, including empty attributes and saved empty alt metadata, take precedence. WordPress supplies an empty default even when a caller omits alt. The module checks the original call before WordPress merges defaults, retaining only an omission flag. Existing title attributes and figure captions are preserved. A standalone caption appears after the image, link or picture. A single-image figure can receive a figcaption. The module leaves stored post HTML and attachment metadata untouched during rendering.
+
+Use **Media > Library** in list view for the **Description status** column and **Only pictures missing descriptions** filter. Missing means the alt metadata key is absent. Saving an empty value explicitly marks an image decorative. In **Media > Picture descriptions**, review up to 20 images per page. **Use suggestion** fills the input. **Save** updates that image after permission and revision checks. Existing alt attributes in post content remain unchanged.
+
+Administrators using Advanced can open **Replace words or undo changes**, select alt, title or caption, and request a dry run. Matching is literal and case-sensitive. The editor accepts plain text, trims surrounding whitespace and skips fields containing a less-than sign or exceeding 16 KiB before or after replacement. An empty replacement removes matches. Preview all pages before applying. Each run retains before and after values in non-autoloaded database options. The log supports undo for completed runs. Both operations skip changed or inaccessible fields. Undo covers replacements only. Inline saves are individual edits.
+
+WP-Cron scans, applies and undoes in batches of up to 20 images. Refresh status to see progress. Resume a paused job from its log after re-enabling the module. Deleting the plugin with data removal enabled clears journals and settings. Saved WordPress media edits remain.
+
+## Cleanup
+
+Open **Flagship SEO → Technical → Page cleanup** in Advanced. Each control is independent and off by default. The Modules tab pauses all cleanup without losing the saved values. Updating from schema 6 preserves existing settings. The Settings API processes the form with its group nonce and `manage_options` capability. Cleanup creates no separate tables, files or jobs.
+
+### URLs and search
+
+- Remove `replytocom` with a permanent redirect while keeping the other query parameters. Test threaded replies with JavaScript disabled before enabling.
+- Redirect public attachment pages to a public parent or directly to the file. Parent mode uses the file for unattached media. The module skips protected content, disallowed redirect hosts and known redirect sources as destinations. WordPress may already redirect attachments on sites with attachment pages disabled.
+- Disable comment feed discovery and return HTTP 410 on comment feeds. Ordinary post feeds remain available.
+- Return HTTP 410 Gone for matching site searches. Each line matches a case-insensitive substring. An asterisk separates ordered literal fragments. For example, `buy*casino` matches “buy online casino”. Other punctuation is literal. Wildcard-only lines are ignored. Use narrow terms to avoid blocking genuine searches. Entries are limited to 200 lines and 200 characters per line. Unicode case folding requires mbstring.
+- Automatic cleanup redirects apply to public GET and HEAD requests after manual rules. They use 301, which clients may cache. Disabling a redirect cannot clear a visitor’s cache.
+
+### Metadata and syndication
+
+Individually disable core generator tags, shortlink discovery in HTML and HTTP headers, RSD, the legacy wlwmanifest callback, or front-end emoji scripts and fallback styles. Some WordPress installations omit these links already.
+
+RSS attribution appends a plain-text template to post feeds, including excerpt mode. Use `%post_link%` for the linked post title and `%site_name%` for the site name. The default template includes both. The maximum template length is 500 characters. Markup is stripped and dynamic values are escaped. This adds credit when an item is copied but cannot prevent scraping.
+
+### External links
+
+The link controls run through `the_content` using WP_HTML_Tag_Processor. The new-tab option sets target to _blank, removes conflicting opener and adds noopener. Enable nofollow, sponsored and ugc independently with separate lists of up to 200 bare domains each. List entries include subdomains. Enter shop.example.org without a protocol or path. Use ASCII or punycode domains. Overlapping lists combine and existing relationship tokens are retained without duplicates.
+
+Only absolute HTTP(S) and protocol-relative anchors are eligible. Both site and installation hosts, their subdomains and www aliases are treated as internal. Relative references, fragment links, non-web schemes and ambiguous addresses are left alone. No link destination is fetched.
+
+Full-page filtering is optional. It applies the same link rules to buffered front-end HTML, including navigation and footer links outside the content filter. Reprocessing is idempotent. Streaming, downloads, encoded responses and non-HTML output are skipped. Test compatibility with caching and compression because buffering requires memory proportional to the page size.
+
+## Redirects
+
+Use **Links > Missing pages** to repair a broken address you know about. This creates a rule in the same list of moves. There is no visitor history. A new move starts as temporary (302) so you can test it. Advanced offers 307 and 308 as well. Existing rules keep their saved codes in either view.
+
+Open **Flagship SEO → Links → Page moves**. Filter saved rules by source, destination and response code, 20 per page. The module starts with no rules. Enter a source such as `/old-page/` and a destination such as `/new-page/`. Use paths relative to the public site home, including on subdirectory installations, or paste a URL beginning with the displayed home URL. Only same-site moves are supported. Choose 301 or 308 for a permanent move, 302 or 307 for a temporary move, or 410 Gone to remove a page without a destination. Test moves with a temporary code first because permanent redirects may be cached by browsers.
+
+Expand a saved rule to edit, pause or delete it. Paused rules stay saved and have no effect. Disabling the module pauses all rules. The Settings API checks the administrator capability and nonce. Rules are stored in the existing site option under schema version 9. Changes invalidate both sitemap caches.
+
+Only public GET and HEAD requests that reach WordPress are eligible. Matching is case-sensitive and ignores a trailing slash. Exact query rules such as `/?p=42` take priority over path rules. Query order matters and request parameters are never appended to the destination. To include a parameter, put it in the destination explicitly. The bare homepage, WordPress service paths, previews, feeds, REST and admin requests are excluded. The editor rejects duplicate sources, loops and chains between active rules. Redirects configured by the server, themes or other plugins are outside this check.
+
+Flagship SEO logs no visitors or redirect hits. It issues redirects through WordPress without writing server configuration files. Existing XML and HTML sitemaps omit active redirect sources and removed pages. WordPress’s default canonical redirects still apply to unmatched URLs.
+
+## Sitemaps
+
+Open **Flagship SEO → Technical → Page lists for search engines** to review the list. In Advanced, select public post types, taxonomies and author archives. Enter one absolute URL per line to exclude it. A trailing slash or fragment is ignored. Query strings are preserved for sites using plain permalinks. Save before checking the index.
+
+The module uses the built-in WordPress XML providers, their post modification dates for `lastmod`, and core's robots.txt handling. It adds no image entries. Password-protected posts and Flagship SEO noindex posts and terms are excluded from provider queries. Search Appearance can also exclude entire taxonomies and single-author, redirected or noindex author archives. Core retains control of site-wide sitemap availability.
+
+The plugin resolves up to 25 saved post permalinks per request and verifies the canonical permalink before excluding the corresponding IDs from core queries. All remaining URLs are checked against the final entries. The native sitemap index extension checks potentially empty pages in batches of about 100 rows. Large checks continue through WP-Cron. Pages remain listed until confirmed empty. Exclusions apply even during verification.
+
+The Redirects module uses both sitemap exclusion filters. Other modules can append known IDs through `mrqseo_sitemap_excluded_ids`. Its arguments are the existing ID array, the provider name (`posts`, `taxonomies`, or `users`) and the native query arguments. For URL-only rules, filter `mrqseo_sitemap_is_redirected` with the current boolean and the absolute URL. Fire `mrqseo_sitemap_changed` when redirect rules change to invalidate both sitemap caches.
+
+Directories paginate after ten batches of up to 100 entries. Add `[mrqseo_sitemap]` to a page for a grouped HTML directory. The first visit queues WP-Cron and displays a preparation message. The job reads one group page of up to 100 items per run and stores each batch separately. Missing or stale batches trigger a rebuild. The result is cached for a day and invalidated on content, noindex or settings changes. The site needs working WP-Cron.
+
+**Check the list** fetches the local index and follows its local WordPress sitemap paths one file per authenticated AJAX request. Each tab has an independent check. The report lists the first 20 errors and counts all failures. Keep the tab open until the remaining count reaches zero. The report counts URL entries in successfully parsed child files and reports HTTP and XML errors. Redirects are disabled, responses are limited to 8 MiB per file and XML parsing requires SimpleXML.
+
+## SEO editor
+
+The **Flagship SEO** metabox works on public post types in both the block and classic editors. The same fields appear on full term edit screens. Enter a manual title, description, or canonical URL to override its generated value. Desktop and mobile previews use the generated placeholders as defaults and update as you type. The character counts are guides.
+
+Enter up to ten focus keyphrases, one per line. Choose a primary keyphrase or leave it blank to use the first phrase. A new primary keyphrase is added to the list on save. The editor checks a private taxonomy index for matching primary phrases on other public or editable posts. The priority toggle is stored independently of the SEO overrides.
+
+Daily background maintenance removes up to 25 unused keyphrase hashes per batch, including old entries. It keeps hashes linked to drafts or other unpublished posts.
+
+Content analysis renders the saved post report in `#mrqseo-editor-analysis` through the `mrqseo_editor_analysis` action, which receives the authorized `WP_Post` or `WP_Term`. The editor assets in `assets/` are loaded directly by WordPress.
+
+## Content analysis
+
+The summary counts warnings you have not ignored. Expand a group to see the finding, why it matters and what to do. Suggestions and skipped checks do not count as warnings. If an older saved report lacks measurements, run **Analyze now** for the current details. The site dashboard and weekly email use the same site check explanations.
+
+Enable **Page checks** and **Search preview in the editor** under Modules. Open the Flagship SEO post metabox in the classic or block editor. Save your changes first. Each save queues one WP-Cron job per post, including changes signaled by the shared rendered content service. **Analyze now** asks for a fresh background read. The panel polls for a short time. Use **Refresh results** after a delayed cron run. The controls use a post-specific nonce and check the current user's editing permission.
+
+Published posts use Content_Source, including its same-site rendered permalink cache and filtered fallback. A saved draft or pending post can use filtered content when the editor who queued it still has permission. Drafts never trigger a public request. A filtered fragment may omit theme elements like the H1. Empty, private, password-protected and unavailable pages show **Content unavailable** with no findings. A newer save supersedes an in-flight report.
+
+The panel stores observations, severity, stable check IDs and fix hints per post. **Ignore** moves a check to **Ignored on this post**. **Restore** re-enables it. These choices survive another analysis. The module never rewrites content. Saved reports reflect the last completed snapshot. Reanalyze after changing a template, site language or related posts.
+
+- SEO checks cover title and description lengths, whole primary keyphrase matches in six locations, density and repetition, H1 and heading order, missing alt attributes, internal and external link counts, HTTP resources on HTTPS pages, short content, featured width and duplicate metadata. Empty alt attributes are respected. The suggested ranges of 30 to 60 title characters, 120 to 160 description characters and 300 words are editorial heuristics. Repetition is flagged at four or more matches and over three matches per hundred words.
+- English readability estimates cover Flesch reading ease, average sentence length, long paragraphs, possible passive constructions, transition phrases, repeated starts, fillers and section length. The page language takes precedence over the site locale. Other languages receive a skip note. Profiles live in data/language-profiles.php.
+- Structure hints, not ranking factors, look for a concise opening answer, question headings, lists or tables, visible author and date markup, and citations or external links. These signals cannot verify meaning, source quality or visual layout.
+
+A private taxonomy indexes hashes of published titles and descriptions. Existing posts are seeded from saved metadata in batches of 20 after an administrator visits the dashboard. This job makes no permalink requests. A full analysis replaces the estimated metadata with rendered values, respecting manual overrides. A duplicate check reflects the index at analysis time, so results may be incomplete during initial indexing. The module switch uses the existing settings schema. Opt-in uninstall removes analysis reports, ignored checks, queue state and the private index.
+
+## Reading content
+
+Use `FlagshipSEO\Content_Source::get_html( $post_id )` for rendered HTML or `get_text( $post_id )` for plain text. Treat `null` as **content unavailable** and skip content-based findings until the content can be read.
+
+Content analysis temporarily suspends core automatic embeds and blocks WordPress HTTP API calls while running content filters. The local permalink request runs separately. The sitemap shortcode contributes no text to generated descriptions. A page consisting solely of the directory can use a manual description or excerpt.
+
+The shared text and image parser prefers semantic article-body markup and standard WordPress content containers, then the main landmark. With no main landmark, a primary article or surrounding body content supplies the text and image. Recognized related-post lists are skipped. Navigation, sidebar and footer markup are excluded from full-page text and image selection. The plugin relies on semantic HTML and cannot identify every theme-specific layout.
+
+The service first applies `the_content`. A normal request returns usable filtered content or an existing rendered result. An empty uncached result queues a single-post job. No front-end or admin request performs a loopback.
+
+A background worker checks the same-origin public permalink on a cache miss, even when a filter returned a nonempty fragment. This catches partial layouts without reading another product's metadata. Redirects are disabled. A successful page is cached by post ID and modified time for a day. Failed reads are cached for five minutes and use usable filtered content when available. Private, password-protected and sitemap-shortcode content stays on the filtered path.
+
+Post saves, public taxonomy assignments and metadata edits invalidate generated descriptions, extracted images and the rendered page. Manual values are preserved. Internal SEO writes, WordPress edit locks, embed caches and anonymous page-view counters are ignored. Existing generated values refresh on subsequent edits or regeneration.
+
+- Use the filter `mrqseo_content_meta_affects_render` (boolean, key, post ID) to exclude unrelated metadata writes or include a field updated on anonymous reads.
+- Use the action `mrqseo_invalidate_content` (post ID) when custom storage changes outside WordPress save hooks.
+- Use the filter `mrqseo_verify_rendered_content` (boolean, post ID, filtered HTML) to skip the background check on a cache miss where the filtered fragment is known to be complete.
+
+## License
+
+Flagship SEO is licensed under the [GNU General Public License v2.0 or later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html). See the [changelog](CHANGELOG.md) for release notes.

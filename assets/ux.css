@@ -1,0 +1,201 @@
+.mrqseo-ux [hidden] {
+	display: none !important;
+}
+
+.mrqseo-header,
+.mrqseo-header form,
+.mrqseo-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.mrqseo-header {
+	margin-block: 14px;
+}
+
+.mrqseo-header h1 {
+	padding: 0;
+}
+
+.mrqseo-header small {
+	margin-inline-start: auto;
+	font-size: 11px;
+	color: #1d2327;
+	padding: 2px 5px;
+	border: 1px solid black;
+	border-radius: 4px;
+}
+
+.mrqseo-tabs {
+	margin-block: 10px 18px;
+	gap: 4px 18px;
+}
+
+.mrqseo-tabs a {
+	padding-block: 6px;
+}
+
+.mrqseo-tabs [aria-current] {
+	color: #1d2327;
+	font-weight: 600;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 5px;
+}
+
+.mrqseo-switches {
+	max-width: 800px;
+}
+
+.mrqseo-switches .mrqseo-field {
+	background: white;
+	padding: 16px;
+	border: 1px solid #c3c4c7;
+	border-bottom: none;
+}
+
+.mrqseo-switches .mrqseo-field:last-of-type {
+	border-bottom: 1px solid #c3c4c7;
+}
+
+.mrqseo-field .description {
+	margin-top: .4em;
+	color: #3c434a;
+}
+
+.mrqseo-field input[type="checkbox"] {
+	margin-inline: .6em;
+}
+
+.mrqseo-badge {
+	display: inline-block;
+	border-radius: 4px;
+	padding: 2px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	background: #dff4e6;
+	color: #16462e;
+}
+
+.mrqseo-field .button-link {
+	margin-inline: .35em;
+	color: #125a8d;
+	text-decoration: underline;
+}
+
+.mrqseo-field summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.mrqseo-field[data-risk="high"] .description strong {
+	color: #8a2424;
+}
+
+.mrqseo-definition [role="tooltip"] {
+	display: block;
+	max-width: 32rem;
+	padding: .75em 1em;
+	margin: .5em 0;
+	background: #182833;
+	color: white;
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.mrqseo-ux :is(button, a, summary):focus-visible {
+	outline: 2px solid #125a8d;
+	outline-offset: 3px;
+}
+
+.mrqseo-intro,
+.mrqseo-options,
+.mrqseo-editor .mrqseo-field {
+	max-width: 48rem;
+}
+
+.mrqseo-options .mrqseo-field,
+.mrqseo-editor .mrqseo-field,
+#mrqseo-view .mrqseo-field {
+	padding-block: 14px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.mrqseo-options .mrqseo-field :is(input[type=text], textarea),
+.mrqseo-editor .mrqseo-field :is(input[type=text], input[type=url], textarea) {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin-block: 6px;
+}
+
+.mrqseo-field img:not([hidden]) {
+	display: block;
+	margin-block: 10px;
+}
+
+.mrqseo-editor .mrqseo-field .description {
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.mrqseo-editor .mrqseo-meter[data-over="true"] {
+	color: #863d12;
+	font-weight: 600;
+}
+
+.mrqseo-status {
+	display: inline-flex;
+	gap: 5px;
+	align-items: center;
+	margin-inline-end: .45rem;
+	color: #1d2327;
+}
+
+.mrqseo-parts {
+	display: grid;
+	grid-template-columns: minmax(8rem, auto) 1fr;
+	gap: .5rem 1rem;
+	max-width: 52rem;
+	margin: .75rem 0;
+	line-height: 1.55;
+}
+
+.mrqseo-parts dt {
+	font-weight: 600;
+}
+
+.mrqseo-parts dd {
+	margin: 0;
+}
+
+.mrqseo-summary {
+	padding: .8rem 1rem;
+	background: #f0f6fc;
+	border-inline-start: 4px solid #2271b1;
+}
+
+.mrqseo-task {
+	border-bottom: 1px solid #dcdcde;
+	padding-block: 1rem;
+}
+
+.mrqseo-task .mrqseo-field {
+	margin: .5rem 0;
+}
+
+.mrqseo-health .mrqseo-field {
+	margin-block: .8rem;
+}
+
+@media screen and (max-width: 782px) {
+	.mrqseo-parts {
+		display: block;
+	}
+
+	.mrqseo-parts dd {
+		margin-bottom: .65rem;
+	}
+}

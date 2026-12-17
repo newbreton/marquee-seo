@@ -1,0 +1,67 @@
+# Flagship SEO
+
+## Unreleased
+
+Image replacements now report scheduling failures, record pending writes before editing, and support manual history removal. Uninstall continues past individual term deletion failures.
+
+## 0.9.0
+
+UX-3 brings shared controls and plain wording to site details, page moves, cleanup, picture descriptions, page checks and health. The editor starts with the number of improvements. Each finding explains its impact and next step. Icons accompany visible status labels.
+
+Added a homepage WebSite module using the existing WordPress identity. Added a Missing pages form for known broken addresses without logging visits. New rules default to a temporary move. Settings version 10 adds the site details switch and accepts version 9 backups.
+
+## 0.8.0
+
+UX-2 moves the five search and sharing modules to the shared fields and copy registry. Editor previews now give plain length advice. Editors can choose their own view from their WordPress profile. Fresh installations apply the recommended settings immediately and open the dashboard. Setup remains optional under Tools. Reactivation keeps saved choices. The settings schema remains at 9.
+
+## 0.7.0
+
+UX-1 adds six admin screens, old-link forwarding, Simple and Advanced views, shared fields, copy files, glossary help, a capped activity log with undo handlers, permanent notice dismissal and a wizard registry. Tools can export and restore settings. Links shows saved analysis totals. The settings schema remains at 9. The activity table has its own schema version.
+
+## 0.6.0
+
+Add the Health module, four-step first-run wizard, persistent checklist, technical score, grouped issues and content warning totals. Run local checks on demand and weekly with WP-Cron. Offer an optional weekly email to the site administrator, disabled by default. Settings schema 9 adds Health preferences while preserving existing module and sitemap settings.
+
+## 0.5.0
+
+Add the Content analysis module to the SEO editor. Queue rendered page checks after saves or on request. Keep per-post reports and ignore choices. Add English readability profiles, structure hints, a private duplicate index, bounded metadata backfill and fixture-based tests. The settings schema remains at 8.
+
+## 0.4.0
+
+Add Image SEO with opt-in render-time templates for missing alt, image titles and captions. Preserve explicit empty alt and existing text. Add Media Library status and filtering, a paginated inline alt editor and a background replacement workflow with dry-run previews, per-field logs and undo. Settings schema 8 preserves earlier options.
+
+## 0.3.0
+
+Add the Cleanup module with independently enabled URL redirects, head cleanup, comment feed controls, search filtering, RSS attribution and external link policies. Include an optional full-page HTML pass. All behaviors start off. Settings schema 7 preserves earlier options.
+
+## 0.2.8
+
+Replace vendor detection with generic rendered-page verification, shared content invalidation and semantic text and image selection.
+
+## 0.2.7
+
+Verify editor access, cache invalidation, multisite uninstall and browser controls. Return focus after removing a social image.
+
+## 0.2.6
+
+Reuse indexed redirect rows, filter and paginate rules, bound HTML directory rendering and split health queues into chunks.
+
+## 0.2.5
+
+Protect stricter robots settings and shared indexing. Report observed head metadata across early flushes.
+
+## 0.2.4
+
+Add queue leases, scheduled recovery, diagnostics, live progress and per-check identifiers.
+
+## 0.2.3
+
+Improve page selection, refresh builder content, verify generated descriptions and retry misses.
+
+## 0.2.2
+
+Retain unverified native sitemap entries, recover missing events and discard superseded checks.
+
+## 0.2.1
+
+Guard post aliases and reverse WordPress canonical redirects.
