@@ -2,9 +2,13 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/hide-from-previews",
+	"title": "Hide From Previews",
 	"category": "flagship-seo",
 	"icon": "hidden",
-	"supports": { "html": false },
+	"description": "Wraps other blocks so search results may show a shorter preview without those words.",
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

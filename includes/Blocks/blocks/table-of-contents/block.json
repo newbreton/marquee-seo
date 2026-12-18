@@ -2,10 +2,19 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/table-of-contents",
+	"title": "Table of Contents",
 	"category": "flagship-seo",
 	"icon": "list-view",
-	"attributes": { "heading": { "type": "string", "default": "" } },
-	"supports": { "html": false },
+	"description": "An automatic list of the headings on the page that jumps to each one.",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

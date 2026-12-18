@@ -2,9 +2,13 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/breadcrumbs",
+	"title": "Breadcrumbs",
 	"category": "flagship-seo",
 	"icon": "admin-links",
-	"supports": { "html": false },
+	"description": "A trail of links showing where the current page sits on the site.",
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

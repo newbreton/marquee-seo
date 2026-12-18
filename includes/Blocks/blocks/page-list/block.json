@@ -2,9 +2,13 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/page-list",
+	"title": "Page List",
 	"category": "flagship-seo",
 	"icon": "excerpt-view",
-	"supports": { "html": false },
+	"description": "A list of public pages to help visitors find their way around.",
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

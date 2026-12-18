@@ -2,10 +2,19 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/quick-answer",
+	"title": "Quick Answer",
 	"category": "flagship-seo",
 	"icon": "format-chat",
-	"attributes": { "answer": { "type": "string", "default": "" } },
-	"supports": { "html": false },
+	"description": "A short direct answer shown at the top of a page.",
+	"attributes": {
+		"answer": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

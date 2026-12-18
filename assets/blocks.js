@@ -49,8 +49,9 @@
 		} );
 	}
 
-	function removeButton( list, index, setter ) {
+	function removeButton( label, list, index, setter ) {
 		return el( components.Button, {
+			'aria-label': t( label ).replace( '%d', String( index + 1 ) ),
 			isDestructive: true,
 			variant: 'link',
 			onClick: function () {
@@ -102,7 +103,7 @@
 							props.setAttributes( { facts: replaceItem( facts, index, value ) } );
 						}
 					} ),
-					removeButton( facts, index, function ( next ) {
+					removeButton( 'removeFact', facts, index, function ( next ) {
 						props.setAttributes( { facts: next } );
 					} )
 				);
@@ -145,7 +146,7 @@
 						value: value.answer || '',
 						onChange: withKey( 'answer' )
 					} ),
-					removeButton( items, index, function ( next ) {
+					removeButton( 'removeQuestion', items, index, function ( next ) {
 						props.setAttributes( { items: next } );
 					} )
 				);
@@ -187,7 +188,7 @@
 						value: value.url || '',
 						onChange: withKey( 'url' )
 					} ),
-					removeButton( sources, index, function ( next ) {
+					removeButton( 'removeSource', sources, index, function ( next ) {
 						props.setAttributes( { sources: next } );
 					} )
 				);

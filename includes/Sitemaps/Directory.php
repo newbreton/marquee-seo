@@ -114,11 +114,14 @@ final class Directory {
 	 * Read only chunks belonging to this completed generation.
 	 *
 	 * @param array $state Directory manifest.
+	 * @param bool  $pages_only Use the independent Page List cache and pager.
 	 */
-	private static function read_chunks( array $state ): ?string {
-		$html = '';
+	public static function read_chunks( array $state, bool $pages_only = false ): ?string {
+		$prefix = $pages_only ? 'mrqseo_sitemap_pagelist_' : 'mrqseo_sitemap_chunk_';
+		$param  = $pages_only ? 'mrqseo_page_list' : 'mrqseo_directory';
+		$html   = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only page number.
-		$requested = isset( $_GET['mrqseo_directory'] ) ? absint( $_GET['mrqseo_directory'] ) : 1;
+		$requested = isset( $_GET[ $param ] ) ? absint( $_GET[ $param ] ) : 1;
 		$total     = (int) ceil( $state['chunks'] / 10 );
 		$page      = max( 1, min( $total, $requested ) );
 		$start     = ( $page - 1 ) * 10;
@@ -128,12 +131,12 @@ final class Directory {
 				$keys = array();
 				$end  = $stop;
 				for ( $j = $i; $j < $end; ++$j ) {
-					$keys[] = '_transient_mrqseo_sitemap_chunk_' . $j;
-					$keys[] = '_transient_timeout_mrqseo_sitemap_chunk_' . $j;
+					$keys[] = '_transient_' . $prefix . $j;
+					$keys[] = '_transient_timeout_' . $prefix . $j;
 				}
 				wp_prime_option_caches( $keys );
 			}
-			$chunk = get_transient( 'mrqseo_sitemap_chunk_' . $i );
+			$chunk = get_transient( $prefix . $i );
 			if ( ( $chunk['token'] ?? null ) !== $state['token'] ) {
 				return null;
 			}
@@ -149,10 +152,10 @@ final class Directory {
 			)
 		);
 		if ( $page > 1 ) {
-			$html .= '<a rel="prev" href="' . esc_url( add_query_arg( 'mrqseo_directory', $page - 1 ) ) . '">' . esc_html( Copy::text( 'sitemaps.previous' ) ) . '</a> ';
+			$html .= '<a rel="prev" href="' . esc_url( add_query_arg( $param, $page - 1 ) ) . '">' . esc_html( Copy::text( 'sitemaps.previous' ) ) . '</a> ';
 		}
 		if ( $page < $total ) {
-			$html .= '<a rel="next" href="' . esc_url( add_query_arg( 'mrqseo_directory', $page + 1 ) ) . '">' . esc_html( Copy::text( 'sitemaps.next' ) ) . '</a>';
+			$html .= '<a rel="next" href="' . esc_url( add_query_arg( $param, $page + 1 ) ) . '">' . esc_html( Copy::text( 'sitemaps.next' ) ) . '</a>';
 		}
 		return $html;
 	}

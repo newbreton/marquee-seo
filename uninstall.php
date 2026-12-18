@@ -33,6 +33,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Modules\SearchAppearance::AUTHOR_JOB );
 	wp_unschedule_hook( FlagshipSEO\Social\Images::JOB );
 	wp_unschedule_hook( 'mrqseo_sitemap_build' );
+	wp_unschedule_hook( 'mrqseo_page_list_build' );
 	wp_unschedule_hook( 'mrqseo_image_replace' );
 	wp_unschedule_hook( FlagshipSEO\Health\Runner::WEEKLY );
 	wp_unschedule_hook( FlagshipSEO\Health\Runner::JOB );
@@ -40,7 +41,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Analysis\Index::JOB );
 	wp_unschedule_hook( 'mrqseo_check_sitemap_pages' );
 	wp_unschedule_hook( FlagshipSEO\Migration\Importer::JOB );
-	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
+	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_page_list_build', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
 		delete_option( $job . '_lease' );
 		delete_option( $job . '_last' );
 		delete_option( $job . '_error' );
@@ -94,7 +95,7 @@ $mrqseo_cleanup_site = static function (): void {
 			if ( preg_match( '/^mrqseo_(?:images_run_[a-f0-9-]{36}|(?:migration_snapshot|images_chunk)_[a-f0-9-]{36}_[0-9]+)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
-			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:migration_csv_[0-9]+|html_[0-9]+_[a-f0-9]{32}|sitemap_(?:chunk|health)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
+			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:migration_csv_[0-9]+|html_[0-9]+_[a-f0-9]{32}|sitemap_(?:chunk|health|pagelist)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
 		}
@@ -132,6 +133,11 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( FlagshipSEO\Migration\Importer::STATE );
 	delete_option( FlagshipSEO\Migration\Importer::SNAPSHOT );
 	delete_option( FlagshipSEO\Migration\Importer::UNDO );
+	$pages = get_transient( 'mrqseo_page_list' );
+	for ( $i = 0; $i < (int) ( $pages['chunks'] ?? 0 ); ++$i ) {
+		delete_transient( 'mrqseo_sitemap_pagelist_' . $i );
+	}
+	delete_transient( 'mrqseo_page_list' );
 	$directory = get_transient( 'mrqseo_sitemap_html' );
 	$chunks    = (int) ( $directory['chunks'] ?? 0 );
 	for ( $i = 0; $i < $chunks; ++$i ) {

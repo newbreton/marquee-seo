@@ -24,7 +24,15 @@ final class Shortcodes {
 	public static function toc( $atts = array() ): string {
 		$atts    = shortcode_atts( array( 'heading' => '' ), is_array( $atts ) ? $atts : array(), 'mrqseo_toc' );
 		$heading = isset( $atts['heading'] ) && is_string( $atts['heading'] ) ? sanitize_text_field( $atts['heading'] ) : '';
-		return Toc::placeholder( $heading );
+		if ( doing_filter( 'the_content' ) ) {
+			return Toc::placeholder( $heading );
+		}
+
+		// A builder may render this shortcode before its surrounding headings exist.
+		wp_enqueue_script( 'mrqseo-builder-toc' );
+		wp_enqueue_style( 'mrqseo-blocks' );
+		$title = '' === $heading ? \FlagshipSEO\UX\Copy::text( 'blocks.toc-default' ) : $heading;
+		return '<span hidden data-mrqseo-toc="' . esc_attr( $title ) . '"></span>';
 	}
 
 	/**

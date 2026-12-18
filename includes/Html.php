@@ -13,13 +13,12 @@ use WP_HTML_Tag_Processor;
 final class Html {
 
 	/**
-	 * Add captions at processor bookmarks, then edit attributes on a fresh cursor.
+	 * Create a token cursor that also exposes exact tag boundaries.
 	 *
-	 * @param string   $html Content markup.
-	 * @param callable $visit Returns attribute edits and optional plain caption.
+	 * @param string $html Markup to scan.
 	 */
-	public static function images( string $html, callable $visit ): string {
-		$tags    = new class( $html ) extends WP_HTML_Tag_Processor {
+	public static function cursor( string $html ): WP_HTML_Tag_Processor {
+		return new class( $html ) extends WP_HTML_Tag_Processor {
 			/**
 			 * Resolve the current tag boundary on WordPress 6.5+.
 			 *
@@ -36,6 +35,16 @@ final class Html {
 				return '>' === $this->html[ $end - 1 ] ? $end : $end + 1;
 			}
 		};
+	}
+
+	/**
+	 * Add captions at processor bookmarks, then edit attributes on a fresh cursor.
+	 *
+	 * @param string   $html Content markup.
+	 * @param callable $visit Returns attribute edits and optional plain caption.
+	 */
+	public static function images( string $html, callable $visit ): string {
+		$tags    = self::cursor( $html );
 		$edits   = array();
 		$insert  = array();
 		$figures = array();

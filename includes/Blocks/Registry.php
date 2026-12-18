@@ -37,8 +37,7 @@ final class Registry {
 		add_action( 'init', array( $this, 'register' ) );
 		add_filter( 'block_categories_all', array( $this, 'category' ) );
 		add_filter( 'the_content', array( Toc::class, 'filter' ), 20 );
-		add_action( 'save_post', array( PageList::class, 'clear' ) );
-		add_action( 'deleted_post', array( PageList::class, 'clear' ) );
+		PageList::register();
 		Shortcodes::register();
 	}
 
@@ -71,6 +70,7 @@ final class Registry {
 
 		wp_register_style( 'mrqseo-blocks', plugins_url( 'assets/blocks.css', $this->file ), array(), $version );
 		wp_register_style( 'mrqseo-blocks-editor-style', plugins_url( 'assets/blocks-editor.css', $this->file ), array( 'mrqseo-blocks' ), $version );
+		wp_register_script( 'mrqseo-builder-toc', plugins_url( 'assets/builder-toc.js', $this->file ), array(), $version, true );
 		wp_register_script( 'mrqseo-blocks-editor', plugins_url( 'assets/blocks.js', $this->file ), array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n' ), $version, true );
 		wp_add_inline_script( 'mrqseo-blocks-editor', 'window.mrqseoBlocks = ' . wp_json_encode( self::strings() ) . ';', 'before' );
 
@@ -106,6 +106,9 @@ final class Registry {
 				'pageListPreview'       => Copy::text( 'blocks.editor-page-list-preview' ),
 				'fact'                  => Copy::text( 'blocks.editor-fact' ),
 				'addFact'               => Copy::text( 'blocks.editor-add-fact' ),
+				'removeFact'            => Copy::text( 'blocks.remove-fact' ),
+				'removeQuestion'        => Copy::text( 'blocks.remove-question' ),
+				'removeSource'          => Copy::text( 'blocks.remove-source' ),
 				'remove'                => Copy::text( 'blocks.editor-remove' ),
 				'question'              => Copy::text( 'blocks.editor-question' ),
 				'answer'                => Copy::text( 'blocks.editor-answer' ),

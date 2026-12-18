@@ -2,10 +2,19 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/questions-answers",
+	"title": "Questions and Answers",
 	"category": "flagship-seo",
 	"icon": "editor-help",
-	"attributes": { "items": { "type": "array", "default": [] } },
-	"supports": { "html": false },
+	"description": "A list of common questions with their answers, shown as open/close rows.",
+	"attributes": {
+		"items": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

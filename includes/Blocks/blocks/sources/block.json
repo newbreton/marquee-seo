@@ -2,10 +2,19 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "flagship-seo/sources",
+	"title": "Sources",
 	"category": "flagship-seo",
 	"icon": "book-alt",
-	"attributes": { "sources": { "type": "array", "default": [] } },
-	"supports": { "html": false },
+	"description": "A list of links to where the information came from.",
+	"attributes": {
+		"sources": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"html": false
+	},
 	"editorScript": "mrqseo-blocks-editor",
 	"style": "mrqseo-blocks",
 	"editorStyle": "mrqseo-blocks-editor-style",

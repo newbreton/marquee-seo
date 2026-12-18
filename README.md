@@ -205,9 +205,9 @@ Flagship SEO adds nine blocks to the WordPress block editor. Find them under the
 - **Table of Contents** builds a clickable list from the headings on the page.
 - **Hide From Previews** wraps other blocks so search results may show a shorter preview without those words. It adds the data-nosnippet attribute.
 - **Breadcrumbs** shows where the current page sits on your site.
-- **Page List** shows your published pages as a simple list.
+- **Page List** shows public pages using your sitemap exclusions. It builds in the background, up to 100 pages per event. The first visit after a change may show a waiting message until WordPress runs its scheduled tasks. A child whose parent is outside its batch appears at the top level.
 
-Two of these also work as shortcodes for page builders that do not use the block editor: `[mrqseo_toc]` for the contents list and `[mrqseo_nosnippet]hidden words[/mrqseo_nosnippet]` for Hide From Previews.
+Two of these also work as shortcodes for page builders that do not use the block editor: `[mrqseo_toc]` for the contents list and `[mrqseo_nosnippet]hidden words[/mrqseo_nosnippet]` for Hide From Previews. Place the contents shortcode on its own line. Builders that bypass the WordPress content filter use a small script to find headings in the rendered page. Headings inside Hide From Previews stay out of the list.
 
 Advanced view adds a Blocks tab under Content with an optional switch that adds hidden search labels to pages using Questions and Answers or Key Facts. It is off by default.
 

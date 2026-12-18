@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Corrected local review dates, table of contents links, hidden headings, builder support and accessible removal labels. Page List now follows sitemap exclusions and refreshes in background batches.
+
 Add nine plain-language blocks (Quick Answer, Key Facts, Questions and Answers, Sources, Reviewed Date, Table of Contents, Hide From Previews, Breadcrumbs and Page List) with server-side rendering, shortcodes for the contents list and hide-from-previews, and an off-by-default advanced option for extra search labels from questions and facts.
 
 Tools now previews and imports settings from four SEO plugins in background batches, with progress, a report and undo. Advanced view adds validated CSV import and export.

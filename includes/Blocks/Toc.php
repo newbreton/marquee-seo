@@ -7,6 +7,7 @@
 
 namespace FlagshipSEO\Blocks;
 
+use FlagshipSEO\Html;
 use FlagshipSEO\UX\Copy;
 
 /** Replace contents markers with a list built from the page headings. */
@@ -41,6 +42,7 @@ final class Toc {
 		}
 
 		list( $content, $anchors ) = self::scan( $content );
+		$paragraphs                = self::paragraphs( $content );
 
 		$output = '';
 		$offset = 0;
@@ -56,13 +58,13 @@ final class Toc {
 			}
 			$payload = substr( $content, $start + strlen( self::PREFIX ), $end - $start - strlen( self::PREFIX ) );
 			$after   = $end + strlen( self::SUFFIX );
-			$output .= substr( $content, $offset, $start - $offset );
 			$nav     = self::nav( $anchors, self::heading( $payload ) );
-			if ( str_ends_with( $output, '<p>' ) && 0 === substr_compare( $content, '</p>', $after, 4 ) ) {
-				$output = substr( $output, 0, -3 );
-				$after += 4;
+			$before  = $start;
+			if ( isset( $paragraphs[ $start ] ) ) {
+				list( $before, $after, $leading ) = $paragraphs[ $start ];
+				$nav                              = $leading . $nav;
 			}
-			$output .= $nav;
+			$output .= substr( $content, $offset, $before - $offset ) . $nav;
 			$offset  = $after;
 		}
 
@@ -76,71 +78,120 @@ final class Toc {
 	 * @return array{0: string, 1: list<array{level: int, id: string, text: string}>} Updated HTML and anchors.
 	 */
 	private static function scan( string $content ): array {
-		$headings  = array();
-		$processor = new \WP_HTML_Tag_Processor( $content );
-		$open      = '';
-		$text      = '';
+		// Reserve even later anchors and IDs on non-heading elements.
+		$used     = array();
+		$headings = array();
+		$updated  = Html::cursor( $content );
+		$skip     = '';
+		$depth    = 0;
+		$open     = '';
 
-		while ( $processor->next_token() ) {
-			$name = (string) $processor->get_token_name();
-			if ( '' !== $open ) {
-				if ( $processor->is_tag_closer() && $name === $open ) {
-					$headings[] = array(
-						'level' => (int) substr( $open, 1 ),
-						'text'  => trim( (string) preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) ),
-					);
-					$open       = '';
-					$text       = '';
-				} elseif ( '#text' === $name ) {
-					$text .= $processor->get_modifiable_text();
+		$position = 0;
+		while ( $updated->next_token() ) {
+			$name  = $updated->get_token_name();
+			$close = $updated->is_tag_closer();
+			if ( ! $close && $updated->get_tag() ) {
+				++$position;
+				$id          = (string) $updated->get_attribute( 'id' );
+				$duplicate   = isset( $used[ $id ] );
+				$used[ $id ] = true;
+			}
+			if ( $depth ) {
+				if ( $skip === $name ) {
+					$depth += $close ? -1 : 1;
 				}
 				continue;
 			}
-			if ( ! $processor->is_tag_closer() && in_array( $name, array( 'H2', 'H3', 'H4' ), true ) ) {
-				$open = $name;
-				$text = '';
+			if ( ! $close && $updated->get_tag() && null !== $updated->get_attribute( 'data-nosnippet' ) && in_array( $name, array( 'SPAN', 'DIV', 'SECTION', 'ARTICLE', 'MAIN', 'ASIDE', 'P', 'H2', 'H3', 'H4' ), true ) ) {
+					$skip  = $name;
+					$depth = 1;
+					continue;
 			}
-		}
-
-		if ( ! $headings ) {
-			return array( $content, array() );
+			if ( '' !== $open ) {
+				if ( '#text' === $name ) {
+					$text .= $updated->get_modifiable_text();
+				} elseif ( $close && $name === $open ) {
+					$text = trim( (string) preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) );
+					if ( '' !== $text ) {
+						$headings[ $index ] = array(
+							'level' => (int) substr( $open, 1 ),
+							'id'    => $anchor,
+							'text'  => $text,
+						);
+					}
+					$open = '';
+				}
+				continue;
+			}
+			if ( ! $close && in_array( $name, array( 'H2', 'H3', 'H4' ), true ) ) {
+				$open   = $name;
+				$index  = $position;
+				$anchor = $duplicate ? '' : $id;
+				$text   = '';
+			}
 		}
 
 		$anchors = array();
-		$used    = array();
+		$updated = Html::cursor( $content );
 		$index   = 0;
-		$updated = new \WP_HTML_Tag_Processor( $content );
-
 		while ( $updated->next_tag() ) {
-			$tag = (string) $updated->get_tag();
-			if ( ! in_array( $tag, array( 'H2', 'H3', 'H4' ), true ) || ! isset( $headings[ $index ] ) ) {
+			++$index;
+			if ( ! isset( $headings[ $index ] ) ) {
 				continue;
 			}
 			$heading = $headings[ $index ];
-			$id      = (string) $updated->get_attribute( 'id' );
-			if ( '' === $id || isset( $used[ $id ] ) ) {
+			if ( '' === $heading['id'] ) {
 				$base = sanitize_title( $heading['text'] );
-				if ( '' === $base ) {
-					$base = 'section';
-				}
+				$base = '' === $base ? 'section' : $base;
 				$id   = $base;
 				$next = 2;
 				while ( isset( $used[ $id ] ) ) {
 					$id = $base . '-' . $next;
 					++$next;
 				}
+				$heading['id'] = $id;
+				$used[ $id ]   = true;
 				$updated->set_attribute( 'id', $id );
 			}
-			$used[ $id ] = true;
-			$anchors[]   = array(
-				'level' => $heading['level'],
-				'id'    => $id,
-				'text'  => $heading['text'],
-			);
-			++$index;
+			$anchors[] = $heading;
 		}
-
 		return array( $updated->get_updated_html(), $anchors );
+	}
+
+	/**
+	 * Move a contents list outside its paragraph without dropping any surrounding text.
+	 *
+	 * @param string $content Rendered content.
+	 */
+	private static function paragraphs( string $content ): array {
+		$tags   = Html::cursor( $content );
+		$ranges = array();
+		$start  = null;
+		while ( $tags->next_tag(
+			array(
+				'tag_name'    => 'P',
+				'tag_closers' => 'visit',
+			)
+		) ) {
+			if ( ! $tags->is_tag_closer() ) {
+				$start = $tags->boundary( false );
+				$inner = $tags->boundary( true );
+			} elseif ( null !== $start ) {
+				$end    = $tags->boundary( true );
+				$value  = substr( $content, $inner, $tags->boundary( false ) - $inner );
+				$marker = strpos( $value, self::PREFIX );
+				if ( false !== $marker ) {
+					$finish = strpos( $value, self::SUFFIX, $marker );
+					if ( false !== $finish && false === strpos( $value, self::PREFIX, $marker + 1 ) ) {
+						$rest                       = substr( $value, 0, $marker ) . substr( $value, $finish + strlen( self::SUFFIX ) );
+						$leading                    = '' === trim( $rest ) ? '' : substr( $content, $start, $inner - $start ) . $rest . '</p>';
+						$ranges[ $inner + $marker ] = array( $start, $end, $leading );
+					}
+				}
+				$start = null;
+			}
+		}
+		return $ranges;
 	}
 
 	/**
@@ -149,7 +200,7 @@ final class Toc {
 	 * @param string $payload Base64 payload.
 	 */
 	private static function heading( string $payload ): string {
-		if ( '' === $payload || 1 !== preg_match( '/\A[a-f0-9]+\z/', $payload ) ) {
+		if ( '' === $payload || 0 !== strlen( $payload ) % 2 || 1 !== preg_match( '/\A[a-f0-9]+\z/', $payload ) ) {
 			return '';
 		}
 		$decoded = hex2bin( $payload );

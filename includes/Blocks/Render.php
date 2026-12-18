@@ -37,17 +37,9 @@ final class Render {
 			return '';
 		}
 
-		$time = strtotime( $value . ' 12:00:00' );
-
-		if ( false === $time ) {
-			return '';
-		}
-
-		if ( function_exists( 'wp_date' ) ) {
-			return (string) wp_date( (string) get_option( 'date_format' ), $time );
-		}
-
-		return (string) date_i18n( (string) get_option( 'date_format' ), $time );
+		$zone = wp_timezone();
+		$date = new \DateTimeImmutable( $value . ' 12:00:00', $zone );
+		return (string) wp_date( (string) get_option( 'date_format' ), $date->getTimestamp(), $zone );
 	}
 
 	/**
@@ -147,7 +139,7 @@ final class Render {
 				continue;
 			}
 
-			$clean = esc_url( $url, array( 'http', 'https' ) );
+			$clean = esc_url_raw( $url, array( 'http', 'https' ) );
 
 			if ( '' === $clean ) {
 				continue;
