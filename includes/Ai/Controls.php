@@ -65,7 +65,10 @@ final class Controls {
 				)
 			);
 			echo '<h2>' . esc_html( Copy::text( 'ai-discovery.robots-preview' ) ) . '</h2><p>' . esc_html( Copy::text( 'ai-discovery.robots-preview-note' ) ) . '</p>';
-			echo '<pre class="mrqseo-ai-preview" data-mrqseo-robots-preview>' . esc_html( Robots::section( Options::settings( $options ) ) ) . '</pre>';
+			$base    = Robots::base();
+			$public  = $enabled && get_option( 'blog_public' );
+			$preview = $public ? Robots::filter( $base ) : $base;
+			echo '<pre class="mrqseo-ai-preview" data-mrqseo-robots-preview data-base="' . esc_attr( $base ) . '" data-enabled="' . ( $public ? '1' : '0' ) . '">' . esc_html( $preview ) . '</pre>';
 		}
 		submit_button( Copy::text( 'ui.save' ) );
 		echo '</form>';

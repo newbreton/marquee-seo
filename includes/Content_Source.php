@@ -176,6 +176,20 @@ final class Content_Source {
 	}
 
 	/**
+	 * Return filtered post content without scheduling or making a loopback request.
+	 *
+	 * @param WP_Post $post Post to render locally.
+	 */
+	public static function filtered_html( WP_Post $post ): string {
+		if ( post_password_required( $post ) ) {
+			return '';
+		}
+		$directory = false;
+		$filtered  = self::filter_content( $post, $directory );
+		return $directory || ! Html::has_content( $filtered ) ? '' : $filtered;
+	}
+
+	/**
 	 * Return plain text from the rendered content, or null if it has no text.
 	 *
 	 * @param int $post_id Post to read.

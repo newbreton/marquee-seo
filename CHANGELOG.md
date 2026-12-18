@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add the internal links module: automatic link indexing on save and through a bounded background backfill, a plain dashboard card for pages with no or few links to them, basic and advanced reports for repeated link text and links to moved or hidden pages, CSV export, editor suggestions with copy-link buttons, and a Help page explaining why links between pages matter.
+
+Preserve existing robots restrictions, apply preset changes consistently, count simultaneous visits separately and cache the full priority guide in background batches.
+
 Add the AI tools module with three plain presets for AI search and training robots, advanced per-bot choices, a live robots preview, a physical robots file warning, an optional virtual llms.txt guide built from priority pages, daily bot visit counts without addresses, a dashboard card and a setup question.
 
 Corrected local review dates, table of contents links, hidden headings, builder support and accessible removal labels. Page List now follows sitemap exclusions and refreshes in background batches.

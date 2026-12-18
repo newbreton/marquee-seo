@@ -1,0 +1,31 @@
+.mrqseo-internal-card {
+	max-width: 60em;
+}
+
+.mrqseo-internal-stat {
+	border: 1px solid #dcdcde;
+	padding: .75em 1em;
+	margin: .75em 0;
+	background: #fff;
+}
+
+.mrqseo-internal-count {
+	font-size: 1.4em;
+	font-weight: 700;
+	margin: .25em 0;
+}
+
+.mrqseo-link-report {
+	list-style: disc;
+	margin: .5em 0 1.5em 1.5em;
+}
+
+.mrqseo-internal-suggestions {
+	border-top: 1px solid #dcdcde;
+	margin-top: 1em;
+	padding-top: .5em;
+}
+
+.mrqseo-suggestions li {
+	margin: .4em 0;
+}

@@ -43,8 +43,8 @@ final class AiDiscovery implements Module {
 
 	/** Register robots rules, virtual guide, visit counts, wizard step and assets. */
 	public function boot(): void {
-		add_filter( 'robots_txt', array( Robots::class, 'filter' ), 20, 2 );
-		add_action( 'template_redirect', array( Llms::class, 'serve' ), 0 );
+		add_filter( 'robots_txt', array( Robots::class, 'filter' ), PHP_INT_MAX, 2 );
+		Llms::register();
 		Log::register();
 		add_action( 'mrqseo_register_wizard_steps', array( Wizard::class, 'register' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );

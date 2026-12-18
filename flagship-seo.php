@@ -22,6 +22,7 @@ use FlagshipSEO\Modules\Cleanup;
 use FlagshipSEO\Modules\Editor;
 use FlagshipSEO\Modules\Health;
 use FlagshipSEO\Modules\ImageSeo;
+use FlagshipSEO\Modules\InternalLinks;
 use FlagshipSEO\Modules\Meta;
 use FlagshipSEO\Modules\Migration;
 use FlagshipSEO\Modules\Redirects;
@@ -67,6 +68,7 @@ function mrqseo_boot(): void {
 		new Editor( $settings, __FILE__ ),
 		new Blocks( __FILE__ ),
 		new AiDiscovery( __FILE__ ),
+		new InternalLinks( __FILE__ ),
 		new Analysis( $settings, __FILE__ ),
 		new Health( $settings, __FILE__ ),
 		new SearchAppearance( $settings, $conflicts ),

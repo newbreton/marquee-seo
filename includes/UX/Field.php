@@ -131,7 +131,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'ai-discovery', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'ai-discovery', 'internal-links', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(

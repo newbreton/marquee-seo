@@ -12,7 +12,7 @@ use FlagshipSEO\Settings;
 
 /** Help pages, searchable glossary and contextual WordPress help tabs. */
 final class Help {
-	private const VIEWS     = array( 'glossary', 'automatic', 'questions', 'blocks' );
+	private const VIEWS     = array( 'glossary', 'automatic', 'questions', 'blocks', 'internal-links' );
 	private const FAQ_COUNT = 10;
 
 	/** Register the Help tab under Tools. */
@@ -76,6 +76,8 @@ final class Help {
 			self::questions();
 		} elseif ( 'blocks' === $view ) {
 			self::blocks();
+		} elseif ( 'internal-links' === $view ) {
+			self::internal_links();
 		} else {
 			self::glossary();
 		}
@@ -179,6 +181,12 @@ final class Help {
 			echo '<dt>' . esc_html( Copy::text( 'blocks.name-' . $slug ) ) . '</dt><dd>' . esc_html( Copy::text( 'blocks.desc-' . $slug ) ) . ' ' . esc_html( Copy::text( 'blocks.help-' . $slug ) ) . '</dd>';
 		}
 		echo '</dl><p>' . esc_html( Copy::text( 'help.blocks-shortcodes' ) ) . '</p>';
+	}
+
+	/** Explain why links between pages help visitors and search engines. */
+	private static function internal_links(): void {
+		echo '<h2>' . esc_html( Copy::text( 'help.internal-links-title' ) ) . '</h2>';
+		echo '<p>' . esc_html( Copy::text( 'help.internal-links-intro' ) ) . '</p>';
 	}
 
 	/**

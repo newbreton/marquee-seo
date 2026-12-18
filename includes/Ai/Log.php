@@ -21,7 +21,7 @@ final class Log {
 
 	/** Register request counting and the prune schedule. */
 	public static function register(): void {
-		add_action( 'template_redirect', array( self::class, 'record' ), 20 );
+		add_action( 'template_redirect', array( self::class, 'record' ), -1 );
 		add_action( self::PRUNE_JOB, array( self::class, 'prune' ) );
 		add_action( 'init', array( self::class, 'schedule' ) );
 	}
@@ -46,11 +46,16 @@ final class Log {
 		if ( '' === $bot ) {
 			return;
 		}
-		$key            = self::key( 0 );
-		$counts         = get_option( $key, array() );
-		$counts         = is_array( $counts ) ? $counts : array();
-		$counts[ $bot ] = (int) ( $counts[ $bot ] ?? 0 ) + 1;
-		update_option( $key, $counts, false );
+		global $wpdb;
+		$key = self::key() . '_' . $bot;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The unique option name makes first visits and increments atomic.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, 1, 'no') ON DUPLICATE KEY UPDATE option_value = option_value + 1",
+				$key
+			)
+		);
+		wp_cache_delete( $key, 'options' );
 	}
 
 	/**
@@ -66,7 +71,7 @@ final class Log {
 		$length = 0;
 		foreach ( Options::bots() as $id => $bot ) {
 			$token = $bot['agent'];
-			if ( '' !== $token && false !== stripos( $agent, $token ) && strlen( $token ) > $length ) {
+			if ( '' !== $token && preg_match( '/(?<![a-z0-9_-])' . preg_quote( $token, '/' ) . '(?![a-z0-9_-])/i', $agent ) && strlen( $token ) > $length ) {
 				$best   = (string) $id;
 				$length = strlen( $token );
 			}
@@ -80,8 +85,7 @@ final class Log {
 	 * @param int $offset Days ago.
 	 */
 	public static function key( int $offset = 0 ): string {
-		$day = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
-		return self::PREFIX . wp_date( 'Ymd', time() - ( $offset * $day ) );
+		return self::PREFIX . current_datetime()->modify( sprintf( '%+d days', -$offset ) )->format( 'Ymd' );
 	}
 
 	/**
@@ -91,16 +95,30 @@ final class Log {
 	 * @return array<string, int> Bot totals.
 	 */
 	public static function counts( int $days = 7 ): array {
+		global $wpdb;
 		$totals = array();
-		for ( $offset = 0; $offset < $days; $offset++ ) {
-			$counts = get_option( self::key( $offset ), array() );
-			if ( ! is_array( $counts ) ) {
+		if ( $days < 1 ) {
+			return $totals;
+		}
+		$first = self::key( min( $days, self::KEEP_DAYS ) - 1 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Fetch the full date range in one indexed read on the admin dashboard.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name BETWEEN %s AND %s",
+				$first,
+				self::key() . '_zzzz'
+			)
+		);
+		foreach ( $rows as $row ) {
+			$suffix = substr( $row->option_name, strlen( self::PREFIX ) );
+			if ( ! preg_match( '/^\d{8}(?:_([a-z0-9-]+))?$/D', $suffix, $match ) ) {
 				continue;
 			}
-			foreach ( $counts as $bot => $count ) {
-				$count = (int) $count;
-				if ( $count > 0 ) {
-					$totals[ (string) $bot ] = (int) ( $totals[ (string) $bot ] ?? 0 ) + $count;
+			// Older versions stored one array per day. Keep those counts until they expire.
+			$counts = isset( $match[1] ) ? array( $match[1] => $row->option_value ) : get_option( $row->option_name );
+			foreach ( (array) $counts as $bot => $count ) {
+				if ( (int) $count > 0 && isset( Options::bots()[ $bot ] ) ) {
+					$totals[ $bot ] = ( $totals[ $bot ] ?? 0 ) + (int) $count;
 				}
 			}
 		}
@@ -111,11 +129,10 @@ final class Log {
 	/** Delete days older than the retention window. */
 	public static function prune(): void {
 		global $wpdb;
-		$day    = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
-		$cutoff = wp_date( 'Ymd', time() - ( self::KEEP_DAYS * $day ) );
+		$cutoff = self::key( self::KEEP_DAYS - 1 );
 		$prefix = self::PREFIX;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads only this plugin's dated count option names.
-		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s", $wpdb->esc_like( $prefix ) . '%', $prefix . $cutoff ) );
+		$names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name < %s", $wpdb->esc_like( $prefix ) . '%', $cutoff ) );
 		foreach ( (array) $names as $name ) {
 			delete_option( (string) $name );
 		}

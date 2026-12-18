@@ -29,6 +29,7 @@ final class Settings {
 				Modules\Editor::ID                   => true,
 				Modules\Blocks::ID                   => true,
 				Modules\AiDiscovery::ID              => true,
+				Modules\InternalLinks::ID            => true,
 				Modules\Analysis::ID                 => true,
 				Modules\Health::ID                   => true,
 				Modules\SearchAppearance::ID         => true,
@@ -228,6 +229,9 @@ final class Settings {
 		}
 		if ( ! self::$restoring ) {
 			$input = UX\Presets::apply( $input, $current );
+			if ( is_array( $input['ai-discovery'] ?? null ) ) {
+				$input['ai-discovery'] = AiOptions::merge( $current['ai-discovery'], $input['ai-discovery'] );
+			}
 		}
 		return $this->sanitize( self::$restoring ? array_replace( $current, $input ) : array_replace_recursive( $current, $input ) );
 	}

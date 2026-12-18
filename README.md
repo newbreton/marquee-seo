@@ -215,9 +215,17 @@ Advanced view adds a Blocks tab under Content with an optional switch that adds 
 
 Technical > AI tools asks one plain question: "Do you want AI tools to use your content?" It offers three answers: let AI search tools find the site without training on it (recommended), allow everything, or block AI tools. Advanced view lets you tick individual known tools, shows a live preview of the rules added to the virtual robots.txt file, and warns when a real robots.txt file exists. The setup wizard asks the same question.
 
-An optional guide file at /llms.txt lists the pages you marked as important. It is off by default because no major search engine requires it. Enable it in Advanced view. The file is generated on request and never written to disk.
+An optional guide file at /llms.txt lists the pages you marked as important. It is off by default because no major search engine requires it. Enable it in Advanced view. WordPress builds the guide in the background in batches of 100. While it rebuilds, requests receive HTTP 503 with a 60-second retry interval. Password-protected, noindex, excluded and redirected pages are omitted. The guide requires working WordPress cron.
 
 Each day the plugin counts visits from known AI tools by user agent name only. No addresses are stored. Signed-in users, admin requests and cron runs are not counted, and counts older than 90 days are removed. The dashboard card "Which robots visited your site" shows the last seven days as simple bars with a note that cached pages may be undercounted and that names can be faked.
+
+## Links between pages
+
+The internal links module reads the links on each published page automatically, on save and through a background pass over existing pages. It never stores page text or visitor data for this.
+
+The Dashboard card "Links between your pages" shows two plain counts: pages that no other page links to, and pages with very few links to them. Links opens the report with those pages and a signed spreadsheet download. Advanced view adds reports for link words used for more than one page, links to moved addresses, and links to pages hidden from search.
+
+In the editor, a "You could link to these pages" section suggests related pages ranked locally from titles, topics and keyphrases, with priority pages boosted. Each suggestion has a copy-link button. No wizard step is needed. The Help page explains why links between pages matter.
 
 ## Reading content
 

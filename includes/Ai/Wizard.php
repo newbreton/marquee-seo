@@ -73,22 +73,20 @@ final class Wizard {
 	}
 
 	/**
-	 * Save one valid preset and reset bot choices to the preset defaults.
+	 * Apply a different preset or keep the current custom choices.
 	 *
 	 * @param array $input Submitted answers.
 	 */
 	public static function save( array $input ): bool {
-		$value = isset( $input['preset'] ) && is_string( $input['preset'] ) ? $input['preset'] : Options::DEFAULT_PRESET;
+		if ( ! $input ) {
+			return true;
+		}
+		$value = isset( $input['preset'] ) && is_string( $input['preset'] ) ? $input['preset'] : '';
 		if ( ! in_array( $value, Options::PRESETS, true ) ) {
 			return false;
 		}
 		$current = Settings::site()->get();
-		$ai      = Options::settings(
-			array(
-				'preset' => Options::preset( $value ),
-				'llms'   => ! empty( $current['ai-discovery']['llms'] ),
-			)
-		);
+		$ai      = Options::merge( $current['ai-discovery'], array( 'preset' => $value ) );
 		if ( ( $current['ai-discovery'] ?? array() ) === $ai ) {
 			return true;
 		}

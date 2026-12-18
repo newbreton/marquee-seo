@@ -86,9 +86,10 @@ final class Navigation {
 				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
 				'identity', 'meta', 'appearance', 'social' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects', 'ai-discovery' => 'technical',
-				'reports', 'missing' => 'links',
+				'reports', 'missing', 'internal-links', 'internal-links-more' => 'links',
 				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
 				'ai-visits' => 'dashboard',
+				'internal-links-card' => 'dashboard',
 				default => 'dashboard',
 			};
 		}

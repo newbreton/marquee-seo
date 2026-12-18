@@ -64,11 +64,15 @@
 			const badge = field.querySelector( '.mrqseo-badge' );
 			const value = field.dataset.recommended;
 			const checkbox = input.type === 'checkbox';
+			const radios = input.type === 'radio' ? Array.from( field.querySelectorAll( 'input[type=radio]' ) ) : [];
+			const recommended = radios.find( radio => radio.value === value );
 			function update() {
-				badge.hidden = checkbox ? input.checked !== ( value === '1' ) : input.value !== value;
+				badge.hidden = recommended ? ! recommended.checked : checkbox ? input.checked !== ( value === '1' ) : input.value !== value;
 			}
 			reset.addEventListener( 'click', () => {
-				if ( checkbox ) {
+				if ( recommended ) {
+					recommended.checked = true;
+				} else if ( checkbox ) {
 					input.checked = value === '1';
 				} else {
 					input.value = value;
@@ -76,16 +80,17 @@
 						input.dataset.imageUrl = '';
 					}
 				}
-				input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
-				input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+				( recommended || input ).dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				( recommended || input ).dispatchEvent( new Event( 'change', { bubbles: true } ) );
 				if ( input.type === 'hidden' ) {
 					( field.querySelector( '[data-social-choose]' ) || reset ).focus();
 				} else {
-					input.focus();
+					( recommended || input ).focus();
 				}
 			} );
 			input.addEventListener( 'input', update );
 			input.addEventListener( 'change', update );
+			radios.slice( 1 ).forEach( radio => radio.addEventListener( 'change', update ) );
 			update();
 		} );
 	}

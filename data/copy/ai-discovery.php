@@ -27,7 +27,7 @@ return array(
 	'ai-discovery.bots-intro'             => array( 'label' => __( 'For advanced users: tick the tools allowed to read your pages. Changing the answer above updates these ticks. The preview below updates as you change them.', 'flagship-seo' ) ),
 	'ai-discovery.robots-comment'         => array( 'label' => __( '# Flagship SEO rules for AI tools', 'flagship-seo' ) ),
 	'ai-discovery.robots-preview'         => array( 'label' => __( 'Preview of the {{robots.txt}} file', 'flagship-seo' ) ),
-	'ai-discovery.robots-preview-note'    => array( 'label' => __( 'The preview updates as you change choices, and other rules are added when a visitor asks for the file.', 'flagship-seo' ) ),
+	'ai-discovery.robots-preview-note'    => array( 'label' => __( 'Allowed tools follow your existing rules. This preview includes WordPress rules and updates as you change choices. A real file or server settings can change what visitors see.', 'flagship-seo' ) ),
 	'ai-discovery.physical'               => array( 'label' => __( 'There is a real {{robots.txt}} file in your site folder. WordPress does not use these settings while that file exists. Remove it or edit it by hand.', 'flagship-seo' ) ),
 	'ai-discovery.llms'                   => array(
 		'label' => __( 'Add a guide file for AI tools ({{llms.txt}})', 'flagship-seo' ),

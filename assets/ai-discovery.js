@@ -31,22 +31,28 @@
 
 			if ( input && input.type === 'checkbox' ) {
 				input.checked = !! ( data.presets[ value ] && data.presets[ value ][ bot.id ] );
+				input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 			}
 		} );
 	}
 
 	function render() {
 		var current = preset();
-		var blocks = [ data.comment ];
+		var blocks = [];
 
 		data.bots.forEach( function ( bot ) {
 			var input = document.getElementById( 'mrqseo-ai-bot-' + bot.id );
 			var allowed = input && input.type === 'checkbox' ? input.checked : !! ( data.presets[ current ] && data.presets[ current ][ bot.id ] );
 
-			blocks.push( 'User-agent: ' + bot.agent + '\n' + ( allowed ? 'Allow: /' : 'Disallow: /' ) );
+			if ( ! allowed ) {
+				blocks.push( 'User-agent: ' + bot.agent + '\nDisallow: /' );
+			}
 		} );
 
-		preview.textContent = blocks.join( '\n\n' ) + '\n';
+		var base = preview.dataset.base;
+		preview.textContent = blocks.length && preview.dataset.enabled === '1'
+			? base.trimEnd() + '\n\n' + data.comment + '\n' + blocks.join( '\n\n' ) + '\n'
+			: base;
 	}
 
 	document.addEventListener( 'change', function ( event ) {

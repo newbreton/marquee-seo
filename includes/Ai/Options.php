@@ -87,6 +87,21 @@ final class Options {
 	}
 
 	/**
+	 * Preserve custom choices until the editor actually changes the preset.
+	 *
+	 * @param array $current Saved AI options.
+	 * @param array $input Submitted fields.
+	 */
+	public static function merge( array $current, array $input ): array {
+		if ( ! in_array( $input['preset'] ?? null, self::PRESETS, true ) ) {
+			unset( $input['preset'] );
+		} elseif ( $current['preset'] !== $input['preset'] ) {
+			$current['bots'] = self::defaults( $input['preset'] );
+		}
+		return self::settings( array_replace_recursive( $current, $input ) );
+	}
+
+	/**
 	 * Normalize stored or submitted settings.
 	 *
 	 * @param mixed $raw Saved settings.
