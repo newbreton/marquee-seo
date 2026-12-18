@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Tools now previews and imports settings from four SEO plugins in background batches, with progress, a report and undo. Advanced view adds validated CSV import and export.
+
 Setup offers a short path and a ten-step walkthrough with saved progress, normal forms, background checks and a summary of active features and remaining tasks.
 
 New sites use recommended cleanup and existing WordPress site details. Search previews have three presets. Simple view shows a short action list and recent changes. Administrators can review suggested fixes and undo eligible changes from Activity.

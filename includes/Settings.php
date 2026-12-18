@@ -34,6 +34,7 @@ final class Settings {
 				Modules\Cleanup::ID                  => true,
 				Modules\Redirects::ID                => true,
 				Modules\Workspace::ID                => true,
+				Modules\Migration::ID                => true,
 			)
 		);
 	}
@@ -50,7 +51,7 @@ final class Settings {
 	 *
 	 * @var bool
 	 */
-	private bool $restoring = false;
+	private static bool $restoring = false;
 
 	/**
 	 * Use the normal option sanitizers for an explicit full restore.
@@ -58,11 +59,11 @@ final class Settings {
 	 * @param array $data Validated portable settings.
 	 */
 	public function restore( array $data ): void {
-		$this->restoring = true;
+		self::$restoring = true;
 		try {
 			update_option( self::OPTION, $this->sanitize_submission( $data ) );
 		} finally {
-			$this->restoring = false;
+			self::$restoring = false;
 		}
 	}
 
@@ -217,10 +218,10 @@ final class Settings {
 		if ( ! is_array( $input ) ) {
 			return $current;
 		}
-		if ( ! $this->restoring ) {
+		if ( ! self::$restoring ) {
 			$input = UX\Presets::apply( $input, $current );
 		}
-		return $this->sanitize( $this->restoring ? array_replace( $current, $input ) : array_replace_recursive( $current, $input ) );
+		return $this->sanitize( self::$restoring ? array_replace( $current, $input ) : array_replace_recursive( $current, $input ) );
 	}
 
 	/**

@@ -63,6 +63,7 @@ final class Detection {
 			'cleanup'           => $site,
 			'redirects'         => $site,
 			'workspace'         => $content,
+			'migration'         => $content,
 			'seo-conflicts'     => static fn() => function_exists( 'get_option' ),
 		) as $id => $condition ) {
 			if ( ! isset( self::$tests[ $id ] ) ) {

@@ -37,6 +37,12 @@ Use **Tools > Modules** to enable or disable site details for search engines, SE
 
 Uninstall always clears scheduled plugin jobs. With data deletion enabled it also removes database-backed rendered HTML transients, their timeouts and tracked external-cache entries. Older untracked external-cache entries expire on their original schedule, at most one day after creation.
 
+## Moving from another SEO plugin
+
+In Tools, preview titles, descriptions, social settings, search phrases, page moves and templates from Yoast SEO, Rank Math, AIOSEO or SEOPress. Existing values are kept unless you choose to replace them. Review the report before switching off the old plugin. You can undo the last source import, including a stopped import.
+
+Advanced view adds CSV downloads and uploads. Upload at most 500 rows and 1 MiB per file. Rows with existing settings are skipped by default. If you allow replacement, blank cells clear values. Save a download first because CSV changes cannot be undone here.
+
 ## Tell search engines who you are
 
 Under **Appearance > Tell search engines who you are**, edit your site name and short description. These are the same WordPress settings used by the optional wizard. Your theme may also display them. They stay in WordPress if Flagship SEO is deleted.

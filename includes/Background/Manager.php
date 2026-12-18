@@ -136,13 +136,20 @@ final class Manager {
 		}
 		echo '<h2>' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.jobs' ) ) . '</h2>';
 		$jobs = array(
-			'mrqseo_regenerate_descriptions' => \FlagshipSEO\UX\Copy::text( 'ui.job-descriptions' ),
-			'mrqseo_check_sitemap_pages'     => \FlagshipSEO\UX\Copy::text( 'ui.job-sitemap' ),
-			'mrqseo_sitemap_build'           => \FlagshipSEO\UX\Copy::text( 'ui.job-html' ),
+			'mrqseo_regenerate_descriptions'    => \FlagshipSEO\UX\Copy::text( 'ui.job-descriptions' ),
+			'mrqseo_check_sitemap_pages'        => \FlagshipSEO\UX\Copy::text( 'ui.job-sitemap' ),
+			'mrqseo_sitemap_build'              => \FlagshipSEO\UX\Copy::text( 'ui.job-html' ),
+			\FlagshipSEO\Migration\Importer::JOB => \FlagshipSEO\UX\Copy::text( 'migration.job' ),
 		);
 		foreach ( $jobs as $job => $label ) {
 			$last = get_option( $job . '_last' );
-			$when = wp_get_scheduled_event( $job, 'mrqseo_regenerate_descriptions' === $job ? array( get_option( 'mrqseo_description_progress' )['token'] ?? '' ) : array() );
+			$args = array();
+			if ( 'mrqseo_regenerate_descriptions' === $job ) {
+				$args = array( get_option( 'mrqseo_description_progress' )['token'] ?? '' );
+			} elseif ( \FlagshipSEO\Migration\Importer::JOB === $job ) {
+				$args = array( get_option( \FlagshipSEO\Migration\Importer::STATE )['token'] ?? '' );
+			}
+			$when = wp_get_scheduled_event( $job, $args );
 			echo '<p>' . esc_html( sprintf( \FlagshipSEO\UX\Copy::text( 'ui.job-line' ), $label, $last ? wp_date( 'Y-m-d H:i:s', $last ) : \FlagshipSEO\UX\Copy::text( 'ui.job-never' ), $when ? wp_date( 'Y-m-d H:i:s', $when->timestamp ) : \FlagshipSEO\UX\Copy::text( 'ui.job-none' ) ) ) . '</p>';
 			if ( get_option( $job . '_error' ) ) {
 				echo '<p role="alert">' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.job-error' ) ) . '</p>';

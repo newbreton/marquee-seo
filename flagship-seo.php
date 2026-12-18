@@ -21,6 +21,7 @@ use FlagshipSEO\Modules\Editor;
 use FlagshipSEO\Modules\Health;
 use FlagshipSEO\Modules\ImageSeo;
 use FlagshipSEO\Modules\Meta;
+use FlagshipSEO\Modules\Migration;
 use FlagshipSEO\Modules\Redirects;
 use FlagshipSEO\Modules\SearchAppearance;
 use FlagshipSEO\Modules\Schema;
@@ -56,9 +57,10 @@ function mrqseo_boot(): void {
 	$conflicts = new SeoConflicts();
 	$settings  = mrqseo_settings();
 	FlagshipSEO\UX\Changes::boot( $settings );
+	$meta    = new Meta( $settings, $conflicts );
 	$modules = new ModuleLoader(
 		$conflicts,
-		new Meta( $settings, $conflicts ),
+		$meta,
 		new Schema( $conflicts ),
 		new Editor( $settings, __FILE__ ),
 		new Analysis( $settings, __FILE__ ),
@@ -69,13 +71,14 @@ function mrqseo_boot(): void {
 		new Redirects( $settings ),
 		new Cleanup( $settings ),
 		new ImageSeo( $settings, __FILE__ ),
-		new Workspace( $settings, __FILE__ )
+		new Workspace( $settings, __FILE__ ),
+		new Migration( __FILE__ )
 	);
 
 	$enabled = $settings->get()['modules'];
 	$modules->boot( $enabled );
 	if ( empty( $enabled[ Meta::ID ] ) && ( ! empty( $enabled[ SearchAppearance::ID ] ) || ! empty( $enabled[ Sitemaps::ID ] ) ) ) {
-		add_action( 'wp', array( new Meta( $settings, $conflicts ), 'indexing_only' ) );
+		add_action( 'wp', array( $meta, 'indexing_only' ) );
 	}
 
 	if ( is_admin() ) {

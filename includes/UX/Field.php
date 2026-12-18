@@ -52,6 +52,7 @@ final class Field {
 			'workspace.search'         => '',
 			'workspace.filter'         => '',
 			'workspace.priority'       => false,
+			'migration.replace'        => false,
 		);
 		foreach ( \FlagshipSEO\Health\Options::REVIEWS as $review ) {
 			$basic[ 'health.review-' . $review ] = false;
@@ -105,7 +106,7 @@ final class Field {
 				array(
 					'recommended' => $recommended,
 					'level'       => array_key_exists( $id, $basic ) ? 'basic' : 'advanced',
-					'risk'        => in_array( $id, array( 'editor.noindex', 'search-appearance.author', 'redirects.code', 'cleanup.patterns', 'cleanup.full_page' ), true ) ? 'high' : 'none',
+					'risk'        => in_array( $id, array( 'editor.noindex', 'search-appearance.author', 'redirects.code', 'cleanup.patterns', 'cleanup.full_page', 'migration.replace' ), true ) ? 'high' : 'none',
 				)
 			);
 		}
@@ -124,7 +125,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(

@@ -22,6 +22,7 @@ require_once __DIR__ . '/includes/Modules/SearchAppearance.php';
 require_once __DIR__ . '/includes/Appearance/Rules.php';
 require_once __DIR__ . '/includes/Social/Images.php';
 require_once __DIR__ . '/includes/Social/Options.php';
+require_once __DIR__ . '/includes/Migration/Importer.php';
 
 $mrqseo_cleanup_site = static function (): void {
 	global $wpdb;
@@ -38,7 +39,8 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Analysis\Worker::JOB );
 	wp_unschedule_hook( FlagshipSEO\Analysis\Index::JOB );
 	wp_unschedule_hook( 'mrqseo_check_sitemap_pages' );
-	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB ) as $job ) {
+	wp_unschedule_hook( FlagshipSEO\Migration\Importer::JOB );
+	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
 		delete_option( $job . '_lease' );
 		delete_option( $job . '_last' );
 		delete_option( $job . '_error' );
@@ -75,21 +77,24 @@ $mrqseo_cleanup_site = static function (): void {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Discover only plugin-owned transient names.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT option_id, option_name FROM {$wpdb->options} WHERE option_id > %d AND (option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s) ORDER BY option_id LIMIT 100",
+				"SELECT option_id, option_name FROM {$wpdb->options} WHERE option_id > %d AND (option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s) ORDER BY option_id LIMIT 100",
 				$cursor,
 				$wpdb->esc_like( '_transient_mrqseo_sitemap_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_mrqseo_sitemap_' ) . '%',
 				$wpdb->esc_like( '_transient_mrqseo_html_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_mrqseo_html_' ) . '%',
+				$wpdb->esc_like( '_transient_mrqseo_migration_csv_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_mrqseo_migration_csv_' ) . '%',
+				$wpdb->esc_like( 'mrqseo_migration_snapshot_' ) . '%',
 				$wpdb->esc_like( 'mrqseo_images_' ) . '%'
 			)
 		);
 		foreach ( $rows as $row ) {
 			$cursor = (int) $row->option_id;
-			if ( preg_match( '/^mrqseo_images_(?:run_[a-f0-9-]{36}|chunk_[a-f0-9-]{36}_[0-9]+)$/D', $row->option_name ) ) {
+			if ( preg_match( '/^mrqseo_(?:images_run_[a-f0-9-]{36}|(?:migration_snapshot|images_chunk)_[a-f0-9-]{36}_[0-9]+)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
-			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:html_[0-9]+_[a-f0-9]{32}|sitemap_(?:chunk|health)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
+			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:migration_csv_[0-9]+|html_[0-9]+_[a-f0-9]{32}|sitemap_(?:chunk|health)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
 		}
@@ -112,7 +117,7 @@ $mrqseo_cleanup_site = static function (): void {
 	foreach ( array( FlagshipSEO\Analysis\Worker::RESULT, FlagshipSEO\Analysis\Worker::PENDING, FlagshipSEO\Analysis\Worker::IGNORED ) as $key ) {
 		delete_metadata( 'post', 0, $key, '', true );
 	}
-	foreach ( array( 'mrqseo_mode', 'mrqseo_dismissed', 'mrqseo_walkthrough' ) as $preference ) {
+	foreach ( array( 'mrqseo_mode', 'mrqseo_dismissed', 'mrqseo_walkthrough', 'mrqseo_migration_csv' ) as $preference ) {
 		delete_metadata( 'user', 0, $wpdb->prefix . $preference, '', true );
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drop only this site's journal after explicit opt-in.
@@ -124,6 +129,9 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( FlagshipSEO\Health\Runner::REPORT );
 	delete_option( FlagshipSEO\Settings::OPTION );
 	delete_option( FlagshipSEO\Meta\Regeneration::STATE );
+	delete_option( FlagshipSEO\Migration\Importer::STATE );
+	delete_option( FlagshipSEO\Migration\Importer::SNAPSHOT );
+	delete_option( FlagshipSEO\Migration\Importer::UNDO );
 	$directory = get_transient( 'mrqseo_sitemap_html' );
 	$chunks    = (int) ( $directory['chunks'] ?? 0 );
 	for ( $i = 0; $i < $chunks; ++$i ) {

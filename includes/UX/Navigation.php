@@ -87,7 +87,7 @@ final class Navigation {
 				'identity', 'meta', 'appearance', 'social' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects' => 'technical',
 				'reports', 'missing' => 'links',
-				'modules', 'wizard', 'transfer', 'diagnostics', 'help' => 'tools',
+				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
 				default => 'dashboard',
 			};
 		}
