@@ -98,7 +98,7 @@ final class Regeneration {
 		check_admin_referer( self::JOB );
 		$operation = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
 		if ( ! self::control( $operation ) ) {
-			wp_die( esc_html__( 'The background job is busy. Try again in a moment.', 'flagship-seo' ), '', array( 'response' => 409 ) );
+			wp_die( esc_html( Copy::text( 'meta.busy' ) ), '', array( 'response' => 409 ) );
 		}
 		wp_safe_redirect( \FlagshipSEO\UX\Navigation::url( 'diagnostics' ) );
 		exit;

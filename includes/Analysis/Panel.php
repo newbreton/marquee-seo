@@ -49,8 +49,12 @@ final class Panel {
 			return;
 		}
 		$report = get_post_meta( $id, Worker::RESULT, true );
-		if ( ! $report || empty( $report['checks'] ) ) {
-			echo '<p role="status">' . esc_html( Copy::text( 'analysis.unavailable' ) ) . '</p>';
+		if ( ! $report ) {
+			echo '<p role="status">' . esc_html( Copy::text( 'analysis.start' ) ) . '</p>';
+			return;
+		}
+		if ( empty( $report['checks'] ) ) {
+			self::unavailable( 'analysis.unavailable' );
 			return;
 		}
 		$ignored  = self::ignored( $id );
@@ -85,6 +89,9 @@ final class Panel {
 						$row = Report::describe( $row );
 						Feedback::status( $restore ? 'ignored' : $row['severity'] );
 						Feedback::parts( $row['message'], $row['why'], $row['hint'], 'warning' === $row['severity'] );
+						if ( ! $restore && 'warning' === $row['severity'] ) {
+							\FlagshipSEO\UX\Fixes::button( 'analysis-' . $row['id'], $id );
+						}
 						?>
 						<button type="button" class="button-link" data-command="<?php echo $restore ? 'restore' : 'ignore'; ?>" data-check="<?php echo esc_attr( $row['id'] ); ?>"><?php echo $restore ? esc_html( Copy::text( 'analysis.restore' ) ) : esc_html( Copy::text( 'analysis.ignore' ) ); ?></button>
 					</li>
@@ -105,6 +112,19 @@ final class Panel {
 		return is_array( $stored ) ? $stored : array();
 	}
 
+	/**
+	 * Explain why no page checks can be shown.
+	 *
+	 * @param string $id Copy entry for this outcome.
+	 */
+	private static function unavailable( string $id ): void {
+		$copy = Copy::get( $id );
+		echo '<div role="status">';
+		Feedback::status( 'unknown' );
+		Feedback::parts( $copy['label'], $copy['why'], $copy['fix'], true );
+		echo '</div>';
+	}
+
 	/** Queue a refresh, retrieve status or toggle a known check for this post. */
 	public static function request(): void {
 		$id = isset( $_POST['post_id'] ) && is_string( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
@@ -121,7 +141,9 @@ final class Panel {
 					wp_send_json_error( null, 503 );
 				}
 			} else {
-				wp_send_json_success( '<p role="status">' . esc_html( Copy::text( 'analysis.unavailable' ) ) . '</p>' );
+				ob_start();
+				self::unavailable( 'analysis.restricted' );
+				wp_send_json_success( ob_get_clean() );
 			}
 		} elseif ( in_array( $command, array( 'ignore', 'restore' ), true ) ) {
 			$check  = isset( $_POST['check'] ) ? sanitize_key( wp_unslash( $_POST['check'] ) ) : '';

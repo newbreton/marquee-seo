@@ -134,19 +134,18 @@ final class Manager {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		echo '<h2>' . esc_html__( 'Background jobs', 'flagship-seo' ) . '</h2>';
+		echo '<h2>' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.jobs' ) ) . '</h2>';
 		$jobs = array(
-			'mrqseo_regenerate_descriptions' => __( 'Descriptions', 'flagship-seo' ),
-			'mrqseo_check_sitemap_pages'     => __( 'XML sitemap', 'flagship-seo' ),
-			'mrqseo_sitemap_build'           => __( 'HTML sitemap', 'flagship-seo' ),
+			'mrqseo_regenerate_descriptions' => \FlagshipSEO\UX\Copy::text( 'ui.job-descriptions' ),
+			'mrqseo_check_sitemap_pages'     => \FlagshipSEO\UX\Copy::text( 'ui.job-sitemap' ),
+			'mrqseo_sitemap_build'           => \FlagshipSEO\UX\Copy::text( 'ui.job-html' ),
 		);
 		foreach ( $jobs as $job => $label ) {
 			$last = get_option( $job . '_last' );
 			$when = wp_get_scheduled_event( $job, 'mrqseo_regenerate_descriptions' === $job ? array( get_option( 'mrqseo_description_progress' )['token'] ?? '' ) : array() );
-			/* translators: 1: Queue name, 2: Last execution, 3: Next scheduled execution. */
-			echo '<p>' . esc_html( sprintf( __( '%1$s. Last run %2$s. Next run %3$s.', 'flagship-seo' ), $label, $last ? wp_date( 'Y-m-d H:i:s', $last ) : __( 'never', 'flagship-seo' ), $when ? wp_date( 'Y-m-d H:i:s', $when->timestamp ) : __( 'none', 'flagship-seo' ) ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( \FlagshipSEO\UX\Copy::text( 'ui.job-line' ), $label, $last ? wp_date( 'Y-m-d H:i:s', $last ) : \FlagshipSEO\UX\Copy::text( 'ui.job-never' ), $when ? wp_date( 'Y-m-d H:i:s', $when->timestamp ) : \FlagshipSEO\UX\Copy::text( 'ui.job-none' ) ) ) . '</p>';
 			if ( get_option( $job . '_error' ) ) {
-				echo '<p role="alert">' . esc_html__( 'Scheduling failed. Check WP-Cron and resume the job.', 'flagship-seo' ) . '</p>';
+				echo '<p role="alert">' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.job-error' ) ) . '</p>';
 			}
 		}
 	}

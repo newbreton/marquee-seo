@@ -14,25 +14,26 @@ return array(
 		'help'  => __( 'Help search engines find the pages you want people to visit.', 'flagship-seo' ),
 	),
 	'sitemaps.built'      => array( 'label' => __( 'Updated the public list of pages.', 'flagship-seo' ) ),
+	'sitemaps.applied'    => array( 'label' => __( 'Updated the page list settings.', 'flagship-seo' ) ),
 	'sitemaps.intro'      => array(
 		'label' => __( 'WordPress creates a {{sitemap}} to help search engines find your public pages. We leave out password-protected pages and pages you hide from search engines.', 'flagship-seo' ),
 	),
 	'sitemaps.posts'      => array(
 		'label' => __( 'Include {name}', 'flagship-seo' ),
-		'help'  => __( 'Show public pages of this kind in the list.', 'flagship-seo' ),
+		'help'  => __( 'Add public pages of this kind so search engines can find them.', 'flagship-seo' ),
 	),
 	'sitemaps.taxonomies' => array(
 		'label' => __( 'Include {name}', 'flagship-seo' ),
-		'help'  => __( 'Include pages that group posts under these names.', 'flagship-seo' ),
+		'help'  => __( 'Add pages that list posts by this group, such as a category or tag.', 'flagship-seo' ),
 	),
 	'sitemaps.authors'    => array(
 		'label' => __( 'Include author pages', 'flagship-seo' ),
-		'help'  => __( 'Include public pages that list posts by one writer when those pages can appear in search.', 'flagship-seo' ),
+		'help'  => __( 'Add each writer’s list of posts unless you have hidden it from search results.', 'flagship-seo' ),
 	),
 	'sitemaps.exclude'    => array(
 		'label'   => __( 'Leave out specific pages', 'flagship-seo' ),
-		'help'    => __( 'Enter one full page address per line to leave it out of both the search engine list and the visitor list.', 'flagship-seo' ),
-		'why'     => __( 'Removing a page here does not hide it from search results.', 'flagship-seo' ),
+		'help'    => __( 'Enter one full page address per line to remove those pages from both lists.', 'flagship-seo' ),
+		'why'     => __( 'This removes pages from the lists for visitors and search engines. People can still find them in search results.', 'flagship-seo' ),
 		'example' => __( 'https://example.com/thank-you/', 'flagship-seo' ),
 	),
 	'sitemaps.code'       => array(
@@ -98,7 +99,7 @@ return array(
 		'label' => __( 'The site returned error %d. Check that the address opens.', 'flagship-seo' ),
 	),
 	'sitemaps.reader'     => array(
-		'label' => __( 'We could not read this list safely. Ask your host to check the file and XML support.', 'flagship-seo' ),
+		'label' => __( 'We could not read this list safely. Ask your host to check that your site can create the page list.', 'flagship-seo' ),
 	),
 	'sitemaps.bad'        => array(
 		'label' => __( 'The list is empty or unreadable. Open it to check for problems.', 'flagship-seo' ),
@@ -117,5 +118,8 @@ return array(
 	),
 	'sitemaps.visible'    => array(
 		'label' => __( 'WordPress allows search engines to list this site.', 'flagship-seo' ),
+	),
+	'sitemaps.enable'     => array(
+		'label' => __( 'Turn on page lists for search engines and keep your current visibility choices.', 'flagship-seo' ),
 	),
 );

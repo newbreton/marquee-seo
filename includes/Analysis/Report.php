@@ -44,6 +44,9 @@ final class Report {
 		$pass    = 'pass' === $row['severity'] || 'passed' === $variant;
 		$key     = $pass ? 'passed' : $variant;
 		$values  = array();
+		if ( '' === $key && 1 === ( $row['facts']['n'] ?? null ) && isset( $copy['single'] ) ) {
+			$key = 'single';
+		}
 		foreach ( $row['facts'] ?? array() as $name => $value ) {
 			$values[ '{' . $name . '}' ] = (string) $value;
 		}
@@ -60,7 +63,7 @@ final class Report {
 			}
 		}
 		$row['message'] = strtr( $message, $values );
-		$row['why']     = $copy[ $variant . 'why' ] ?? $copy['why'] ?? Copy::text( 'analysis.generic-why' );
+		$row['why']     = $copy[ $key . 'why' ] ?? $copy['why'] ?? Copy::text( 'analysis.generic-why' );
 		$row['hint']    = $pass ? Copy::text( 'analysis.keep' ) : ( $copy[ $variant . 'fix' ] ?? $copy['fix'] ?? Copy::text( 'analysis.generic-fix' ) );
 		if ( $legacy && ! $pass && in_array( $row['id'], array( 'title-length', 'description-length', 'h1' ), true ) ) {
 			$row['why']  = $copy['impact'] ?? $row['why'];

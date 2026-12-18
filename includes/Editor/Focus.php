@@ -60,8 +60,19 @@ final class Focus {
 	public static function save( WP_Post|WP_Term $subject, array $values ): void {
 		$type = $subject instanceof WP_Post ? 'post' : 'term';
 		$id   = $subject instanceof WP_Post ? $subject->ID : $subject->term_id;
-		if ( isset( $values['keyphrases'], $values['primary'] ) && is_string( $values['keyphrases'] ) && is_string( $values['primary'] ) ) {
-			$selection = self::normalize( preg_split( '/\R/u', $values['keyphrases'], self::LIMIT * 4 ), $values['primary'] );
+		if ( is_string( $values['keyphrases'] ?? null ) && is_string( $values['primary'] ?? '' ) ) {
+			$phrases   = preg_split( '/\R/u', $values['keyphrases'], self::LIMIT * 4 );
+			$selection = self::normalize( $phrases, $values['primary'] ?? '' );
+			// Simple view keeps the saved choice only while it remains in the list.
+			if ( ! isset( $values['primary'] ) && $selection['phrases'] ) {
+				$saved = self::key( self::get( $subject )['primary'] );
+				foreach ( $selection['phrases'] as $phrase ) {
+					if ( self::key( $phrase ) === $saved ) {
+						$selection['primary'] = $phrase;
+						break;
+					}
+				}
+			}
 			if ( $selection['phrases'] ) {
 				update_metadata( $type, $id, self::KEYPHRASES, wp_slash( $selection ) );
 			} else {

@@ -9,7 +9,11 @@ namespace FlagshipSEO\UX;
 
 return array(
 	'301'              => __( 'A code that tells browsers and search engines a page has moved permanently.', 'flagship-seo' ),
+	'302'              => __( 'A code that tells browsers and search engines a page has moved for now.', 'flagship-seo' ),
+	'307'              => __( 'A temporary move that tells browsers and search engines to keep the same kind of request.', 'flagship-seo' ),
+	'308'              => __( 'A permanent move that tells browsers and search engines to keep the same kind of request.', 'flagship-seo' ),
 	'404'              => __( 'A code that means a page could not be found at this address.', 'flagship-seo' ),
+	'410'              => __( 'A code that tells browsers and search engines a page has been removed for good.', 'flagship-seo' ),
 	'canonical'        => __( 'The main address you want search engines to show when several pages have the same content.', 'flagship-seo' ),
 	'noindex'          => __( 'A request to leave a page out of search results.', 'flagship-seo' ),
 	'nofollow'         => __( 'A note to search engines that you do not want to endorse a link.', 'flagship-seo' ),

@@ -112,12 +112,14 @@ $mrqseo_cleanup_site = static function (): void {
 	foreach ( array( FlagshipSEO\Analysis\Worker::RESULT, FlagshipSEO\Analysis\Worker::PENDING, FlagshipSEO\Analysis\Worker::IGNORED ) as $key ) {
 		delete_metadata( 'post', 0, $key, '', true );
 	}
-	foreach ( array( 'mrqseo_mode', 'mrqseo_dismissed' ) as $preference ) {
+	foreach ( array( 'mrqseo_mode', 'mrqseo_dismissed', 'mrqseo_walkthrough' ) as $preference ) {
 		delete_metadata( 'user', 0, $wpdb->prefix . $preference, '', true );
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drop only this site's journal after explicit opt-in.
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'mrqseo_activity' ) );
 	delete_option( 'mrqseo_activity_schema' );
+	delete_option( 'mrqseo_recommendations' );
+	delete_option( 'mrqseo_profile' );
 	delete_option( FlagshipSEO\Health\Runner::STATE );
 	delete_option( FlagshipSEO\Health\Runner::REPORT );
 	delete_option( FlagshipSEO\Settings::OPTION );

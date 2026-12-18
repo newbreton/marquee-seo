@@ -5,37 +5,16 @@
 		return;
 	}
 	const wizard = root.querySelector( '[data-health-wizard]' );
-	if ( wizard ) {
-		const steps = Array.from( wizard.querySelectorAll( 'fieldset' ) );
-		const previous = wizard.querySelector( '[data-previous]' );
-		const next = wizard.querySelector( '[data-next]' );
-		const finish = wizard.querySelector( '[data-finish]' );
-		let step = 0;
-		function show( index ) {
-			step = index;
-			steps.forEach( ( field, position ) => { field.hidden = position !== index; } );
-			previous.hidden = index === 0;
-			next.hidden = index === steps.length - 1;
-			finish.hidden = ! next.hidden;
-			if ( index > 0 ) {
-				const legend = steps[ index ].querySelector( 'legend' );
-				legend.tabIndex = -1;
-				legend.focus();
-			}
-		}
-		previous.addEventListener( 'click', () => show( step - 1 ) );
-		next.addEventListener( 'click', () => {
-			if ( finish.form.reportValidity() ) {
-				show( step + 1 );
-			}
+	const format = wizard?.querySelector( 'select[name="answers[format]"]' );
+	const preview = wizard?.querySelector( '[data-example]' );
+	if ( format && preview ) {
+		const titles = JSON.parse( preview.dataset.example );
+		format.addEventListener( 'change', () => {
+			preview.textContent = titles[ format.value ] || '';
 		} );
-		finish.form.addEventListener( 'submit', ( event ) => {
-			if ( ! next.hidden ) {
-				event.preventDefault();
-				next.click();
-			}
-		} );
-		show( 0 );
+	}
+	if ( wizard && ! wizard.querySelector( '[data-walk-results]' ) ) {
+		return;
 	}
 
 	// Keep unsaved wizard and checklist edits intact while polling saved status.
@@ -59,12 +38,9 @@
 			if ( ! result.success ) {
 				return;
 			}
-			if ( wizard ) {
-				wizard.querySelector( '[data-health-sitemap]' ).textContent = result.data.sitemap;
-			}
 			if ( ! result.data.pending ) {
 				pending.hidden = true;
-				if ( ! wizard && ! dirty ) {
+				if ( ! dirty ) {
 					window.location.reload();
 				}
 			} else if ( ++attempts < 12 ) {

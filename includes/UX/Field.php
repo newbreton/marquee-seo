@@ -28,26 +28,30 @@ final class Field {
 			'tagline'    => '',
 		);
 		$basic    = array(
-			'schema.title'                        => $identity['site_title'],
-			'schema.tagline'                      => $identity['tagline'],
-			'health.digest'                       => false,
-			'image-seo.alt'                       => false,
-			'image-seo.description'               => '',
-			'image-seo.missing-only'              => false,
-			'redirects.source'                    => '',
-			'redirects.target'                    => '',
-			'redirects.code'                      => 302,
-			'redirects.enabled'                   => true,
-			'redirects.filter'                    => '',
-			'redirects.response'                  => 0,
-			'editor.title'                        => '',
-			'editor.description'                  => '',
-			'editor.keyphrases'                   => '',
-			'editor.primary'                      => '',
-			'editor.noindex'                      => false,
-			'social.image'                        => Options::settings( null )['image'],
-			'social.override'                     => 0,
-			'search-appearance.max-image-preview' => Rules::SNIPPETS['max-image-preview'],
+			'schema.title'             => $identity['site_title'],
+			'schema.tagline'           => $identity['tagline'],
+			'health.digest'            => false,
+			'image-seo.alt'            => false,
+			'image-seo.description'    => '',
+			'image-seo.missing-only'   => false,
+			'redirects.source'         => '',
+			'redirects.target'         => '',
+			'redirects.code'           => 302,
+			'redirects.enabled'        => true,
+			'redirects.filter'         => '',
+			'redirects.response'       => 0,
+			'editor.title'             => '',
+			'editor.description'       => '',
+			'editor.keyphrases'        => '',
+			'editor.noindex'           => false,
+			'social.image'             => Options::settings( null )['image'],
+			'social.override'          => 0,
+			'search-appearance.preset' => 'all',
+			'cleanup.recommended'      => true,
+			'help.search'              => '',
+			'workspace.search'         => '',
+			'workspace.filter'         => '',
+			'workspace.priority'       => false,
 		);
 		foreach ( \FlagshipSEO\Health\Options::REVIEWS as $review ) {
 			$basic[ 'health.review-' . $review ] = false;
@@ -55,6 +59,7 @@ final class Field {
 		$advanced = array(
 			'image-seo.find'             => '',
 			'image-seo.replace'          => '',
+			'editor.primary'             => '',
 			'editor.canonical'           => '',
 			'editor.nofollow'            => false,
 			'editor.priority'            => false,
@@ -67,8 +72,9 @@ final class Field {
 			'sitemaps.authors'           => Policy::settings( null )['authors'],
 			'sitemaps.exclude'           => Policy::settings( null )['exclude'],
 			'search-appearance.taxonomy' => false,
+			'workspace.months'           => \FlagshipSEO\Workspace\Options::DEFAULT_MONTHS,
 		);
-		foreach ( \FlagshipSEO\Cleanup\Rules::settings( null ) as $key => $value ) {
+		foreach ( \FlagshipSEO\Cleanup\Rules::settings( Presets::CLEAN ) as $key => $value ) {
 			$advanced[ 'cleanup.' . $key ] = $value;
 		}
 		foreach ( \FlagshipSEO\Images\Templates::defaults() as $key => $value ) {
@@ -118,7 +124,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(

@@ -19,7 +19,7 @@ final class SeoConflicts implements Module {
 
 	/** Return the module's settings label. */
 	public function label(): string {
-		return __( 'SEO conflict warnings', 'flagship-seo' );
+		return \FlagshipSEO\UX\Copy::text( 'seo-conflicts.switch' );
 	}
 
 	/** Hook the warning into the site dashboard. */

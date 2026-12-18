@@ -18,6 +18,18 @@ final class Glossary {
 	private const MARKER        = '/\{\{([^{}]+)\}\}/u';
 
 	/**
+	 * Glossary as written in data/glossary.php.
+	 *
+	 * @var array|null
+	 */
+	private static ?array $definitions = null;
+
+	/** Return the original terms and definitions for display. */
+	public static function definitions(): array {
+		return self::$definitions ??= require dirname( __DIR__, 2 ) . '/data/glossary.php';
+	}
+
+	/**
 	 * Remove markers when interactive content cannot appear.
 	 *
 	 * @param string $text Plain copy.
@@ -33,8 +45,7 @@ final class Glossary {
 	 * @param bool   $buttons_only Place help outside a label.
 	 */
 	public static function render( string $text, bool $buttons_only = false ): string {
-		static $terms;
-		$terms ??= array_change_key_case( require dirname( __DIR__, 2 ) . '/data/glossary.php' );
+		$terms  = array_change_key_case( self::definitions() );
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen()?->id : '';
 		$parts  = preg_split( self::MARKER, $text, -1, PREG_SPLIT_DELIM_CAPTURE );
 		$html   = '';

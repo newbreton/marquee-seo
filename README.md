@@ -12,6 +12,14 @@ Flagship SEO helps WordPress site owners manage search results, social previews,
 
 For a manual installation, place this repository's plugin files in `wp-content/plugins/flagship-seo/`.
 
+On first activation, the plugin reads your WordPress site name, short description, icon and whether several writers have published posts. It uses your live WordPress details and keeps the original values to suggest missing information later. One dismissible notice lists the features turned on for you. Turn off any you do not need. Reactivation respects your choices.
+
+In Simple view, **Dashboard** shows the latest health score when a check has finished, up to three priorities and your ten latest changes. Choose **Fix it** to review the exact proposal before confirming. **Review** takes you to a setting or page that needs your judgment. Turning on page lists never changes your site privacy. A more specific page move can be removed only when the general rule already sends those visitors to the same place in the same way.
+
+Picture suggestions come from recent page checks. Check the wording against the picture before you confirm. Only missing descriptions on recognized local media can be filled. Blank descriptions saved for decorative pictures are protected. A library change cannot rewrite a description embedded in page content. Run another check after editing the page.
+
+**Dashboard > Activity** records changes to saved settings and content. Cleanup and automatic picture display choices are recorded when applied, without a separate entry for each visitor. Undo checks for later edits first. Imports and settings groups with more than 2 MB of previous data have a history entry without an undo copy. For bulk pictures, undo starts a background job. See picture history for progress.
+
 The Settings menu shortcut and old bookmarks still work. A new installation uses the recommended settings immediately. The first visit opens the dashboard. Setup is optional under **Tools > Setup wizard**. Choose **Advanced** in the header and press **Change view** for more controls. Your view and notice dismissals apply only to your account on this site. Resetting a field changes its value in the form. Save the form to keep it.
 
 | Screen | Where to look |
@@ -19,13 +27,13 @@ The Settings menu shortcut and old bookmarks still work. A new installation uses
 | Dashboard | Health, checklist and the last 500 activity entries. Undo appears for changes with a registered handler. |
 | Content | Editor overview and image settings. |
 | Appearance | Search appearance, sharing, site identity and advanced title templates. |
-| Technical | Page lists, page moves and advanced cleanup. |
+| Technical | Page lists, page moves and recommended cleanup. |
 | Links | Link totals, missing pages and saved moves. |
 | Tools | Modules and setup wizard. Advanced also shows diagnostics, the uninstall preference under Modules, and settings import and export. |
 
 Export saves JSON on your device. Import replaces matching settings including redirect rules. Use a trusted backup from the same settings schema and check media IDs on the destination site. Health preferences, the uninstall choice, account preferences, activity and post data stay on the site.
 
-Use **Tools > Modules** to enable or disable site details for search engines, SEO metadata, the SEO editor, Search Appearance, Social, Sitemaps, Redirects, Cleanup, Image SEO, Content analysis, Health, and conflict warnings. All twelve modules are enabled by default. Every Cleanup control starts off. **Diagnostics** shows the active plugins detected for the current site. Checks cover Yoast SEO, Rank Math, All in One SEO, SEOPress, Slim SEO, and The SEO Framework under their standard plugin paths, including network activations. On multisite, settings are saved per site. Enable **Delete data on uninstall** for each site whose Flagship SEO settings and metadata should be removed when you delete the plugin.
+Use **Tools > Modules** to enable or disable site details for search engines, SEO metadata, the SEO editor, Search Appearance, Social, Sitemaps, Redirects, Cleanup, Image SEO, Content analysis, Health, and conflict warnings. All twelve modules are enabled by default. Recommended cleanup starts on for new sites. **Diagnostics** shows the active plugins detected for the current site. Checks cover Yoast SEO, Rank Math, All in One SEO, SEOPress, Slim SEO, and The SEO Framework under their standard plugin paths, including network activations. On multisite, settings are saved per site. Enable **Delete data on uninstall** for each site whose Flagship SEO settings and metadata should be removed when you delete the plugin.
 
 Uninstall always clears scheduled plugin jobs. With data deletion enabled it also removes database-backed rendered HTML transients, their timeouts and tracked external-cache entries. Older untracked external-cache entries expire on their original schedule, at most one day after creation.
 
@@ -37,7 +45,9 @@ The site details module uses those public values and the home address to describ
 
 ## Health and optional setup
 
-To review the defaults, open **Flagship SEO > Tools > Setup wizard**. Review the WordPress site title and tagline, choose a default sharing image, inspect search visibility and the sitemap status, select author page coverage in Advanced and choose modules. Finish saves the native WordPress identity fields and the existing Social, Sitemaps and Modules settings. Search visibility stays under WordPress Reading Settings. You can skip setup without changing site settings or reopen it later.
+Open **Tools > Setup wizard** to resume or rerun setup. **Do it for me** uses activation defaults and keeps previous choices. It asks about your site and, when needed, search visibility. **Walk me through it** explains all ten steps. Next saves your answers. Back and Skip leave saved choices unchanged. Use recommended saves the suggested choices for that step. Progress belongs to each administrator. Saved settings apply to everyone.
+
+Only a separate confirmation changes the WordPress request to discourage search engines. Refresh the page after background checks finish. Without JavaScript, enter picture numbers from the Media Library. The logo describes your site to search engines and does not change your theme.
 
 Health schedules a first scan on an administrator visit and a recurring weekly WP-Cron event. **Run site checks** queues a manual scan. The dashboard shows the last complete result while work is pending. Use **Refresh results** if WP-Cron finishes after polling ends. Disabling Health cancels scheduled checks and keeps the previous report. Re-enable it under Modules.
 
@@ -69,7 +79,7 @@ Diagnostics refreshes active counts every ten seconds. A three-minute WP-Cron re
 
 ## Editing a page
 
-The Flagship SEO panel shows computer and phone previews. Leave the title or description blank to use the suggested text. Enter one topic phrase per line. The first phrase is the main one unless you choose another. Hiding a page from search engines does not restrict access to the page.
+The Flagship SEO panel shows computer and phone previews. Leave the title or description blank to use the suggested text. Enter one topic phrase per line. The first phrase is the main one unless you choose another in Advanced. Simple keeps your saved choice while it stays on the list. Hiding a page from search engines does not restrict access to the page.
 
 The length labels are writing guides. A title up to 60 characters or a description up to 155 receives **Good length**. Longer text shows **A bit long**, then **Too long** above 69 or 179 characters respectively. Blank previews have no length label. Search engines choose how much text actually appears.
 
@@ -77,7 +87,7 @@ Switch to Advanced for preferred addresses, link instructions, priority, individ
 
 ## Search appearance
 
-Open **Flagship SEO → Appearance → Search previews** to choose a picture size. Switch to Advanced for global preview limits and rules about which pages search engines may list. Override snippet settings on the post or term edit screen. The default image preview is large and search results use noindex by default. Select other routes and individual taxonomies to apply noindex to them. Author archives can stay available, use noindex, or redirect permanently to the homepage. When author archives are left available, Flagship SEO applies noindex to single-author archives. The plugin primes WordPress’s author cache in the background. If the cache is empty, the archive and sitemap both use WordPress’s cached `is_multi_author()` check immediately.
+Open **Flagship SEO → Appearance → Search previews** and choose **Show everything**, **Show shorter previews** or **Show no previews**. Short previews allow 100 characters, five seconds of video and a small picture. These choices keep the separate image search setting and per-page overrides. Use Advanced for individual limits and page visibility. Override snippet settings on the post or term edit screen. The default image preview is large and search results use noindex by default. Select other routes and individual taxonomies to apply noindex to them. Author archives can stay available, use noindex, or redirect permanently to the homepage. When author archives are left available, Flagship SEO applies noindex to single-author archives. The plugin primes WordPress’s author cache in the background. If the cache is empty, the archive and sitemap both use WordPress’s cached `is_multi_author()` check immediately.
 
 `nosnippet` and `max-snippet` also limit regular search snippets. Google documents both as controls for content shown in AI Overviews and AI Mode. [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
 
@@ -101,7 +111,7 @@ WP-Cron scans, applies and undoes in batches of up to 20 images. Refresh status 
 
 ## Cleanup
 
-Open **Flagship SEO → Technical → Page cleanup** in Advanced. Each control is independent and off by default. The Modules tab pauses all cleanup without losing the saved values. Updating from schema 6 preserves existing settings. The Settings API processes the form with its group nonce and `manage_options` capability. Cleanup creates no separate tables, files or jobs.
+Open **Flagship SEO → Technical → Page cleanup** to switch recommended cleanup on or off. It hides the WordPress version and short-link tags and headers. Advanced lets you adjust those choices separately. The master switch leaves all other choices alone. The Modules tab pauses all cleanup without losing the saved values. Updating from schema 6 preserves existing settings. The Settings API processes the form with its group nonce and `manage_options` capability. Cleanup creates no separate tables, files or jobs.
 
 ### URLs and search
 
@@ -153,9 +163,9 @@ Directories paginate after ten batches of up to 100 entries. Add `[mrqseo_sitema
 
 ## SEO editor
 
-The **Flagship SEO** metabox works on public post types in both the block and classic editors. The same fields appear on full term edit screens. Enter a manual title, description, or canonical URL to override its generated value. Desktop and mobile previews use the generated placeholders as defaults and update as you type. The character counts are guides.
+The **Flagship SEO** metabox works on public post types in both the block and classic editors. The same fields appear on full term edit screens. Enter a manual title, description, or canonical URL to override its generated value. Desktop and mobile previews use the generated placeholders as defaults and update as you type. The length labels are writing guides.
 
-Enter up to ten focus keyphrases, one per line. Choose a primary keyphrase or leave it blank to use the first phrase. A new primary keyphrase is added to the list on save. The editor checks a private taxonomy index for matching primary phrases on other public or editable posts. The priority toggle is stored independently of the SEO overrides.
+Under **Main topic words**, enter up to ten phrases, one per line. In Advanced, use **Most important phrase** to choose which one to check. If you enter a new phrase there, saving adds it to the list. If you remove the selected phrase in Simple, the first remaining phrase takes its place. The editor warns you if another public post or a post you can edit uses the same main phrase.
 
 Daily background maintenance removes up to 25 unused keyphrase hashes per batch, including old entries. It keeps hashes linked to drafts or other unpublished posts.
 

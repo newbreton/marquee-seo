@@ -25,6 +25,10 @@ final class Controls {
 	 */
 	public static function settings( array $settings, bool $enabled = true ): void {
 		Field::intro( 'search-appearance', $enabled );
+		\FlagshipSEO\UX\Presets::form( $settings['snippets'] );
+		if ( ! Mode::advanced() ) {
+			return;
+		}
 		$prefix = Settings::OPTION . '[appearance]';
 		$rules  = $settings['indexing'];
 		?>

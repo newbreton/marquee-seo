@@ -180,14 +180,26 @@ final class Activity {
 
 	/** Show only the current page, without exposing undo payloads. */
 	public static function render(): void {
+		self::table( false );
+	}
+
+	/**
+	 * Show a short dashboard list or the full paged history.
+	 *
+	 * @param bool $recent Only the last ten entries.
+	 */
+	public static function table( bool $recent ): void {
 		global $wpdb;
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		self::install();
-		$page = min( 20, max( 1, absint( Navigation::param( 'paged' ) ) ) );
+		$page = $recent ? 1 : min( 20, max( 1, absint( Navigation::param( 'paged' ) ) ) );
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id,created,module,description,handler,undone FROM %i ORDER BY id DESC LIMIT 26 OFFSET %d', $wpdb->prefix . 'mrqseo_activity', ( $page - 1 ) * 25 ) );
-		echo '<p>' . esc_html( Copy::text( 'ui.history' ) ) . '</p><table class="widefat striped"><thead><tr>';
+		if ( ! $recent ) {
+			echo '<p>' . esc_html( Copy::text( 'ui.history' ) ) . '</p>';
+		}
+		echo '<table class="widefat striped"><thead><tr>';
 		foreach ( array( 'time', 'module', 'change', 'undo' ) as $key ) {
 			echo '<th scope="col">' . esc_html( Copy::text( 'ui.' . $key ) ) . '</th>';
 		}
@@ -195,15 +207,15 @@ final class Activity {
 		if ( ! $rows ) {
 			echo '<tr><td colspan="4">' . esc_html( Copy::text( 'ui.empty' ) ) . '</td></tr>';
 		}
-		foreach ( array_slice( $rows, 0, 25 ) as $row ) {
+		foreach ( array_slice( $rows, 0, $recent ? 10 : 25 ) as $row ) {
 			$label = Copy::text( $row->module . '.switch' );
 			echo '<tr><td>' . esc_html( wp_date( 'Y-m-d H:i:s', $row->created ) ) . '</td><td>' . esc_html( $label ? $label : $row->module ) . '</td><td>' . esc_html( $row->description ) . '</td><td>';
 			if ( 1 === (int) $row->undone ) {
-				echo esc_html( Copy::text( 'ui.undone' ) );
+				echo esc_html( Copy::text( 'picture_batch' === $row->handler ? 'image-seo.undo-requested' : 'ui.undone' ) );
 			} elseif ( ! $row->undone && isset( self::$handlers[ $row->handler ] ) ) {
 				?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<?php wp_nonce_field( 'mrqseo_undo_' . $row->id ); ?>
+					<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'mrqseo_undo_' . $row->id ) ); ?>">
 					<input type="hidden" name="action" value="mrqseo_undo">
 					<input type="hidden" name="entry" value="<?php echo absint( $row->id ); ?>">
 					<button class="button"><?php echo esc_html( Copy::text( 'ui.undo' ) ); ?></button>
@@ -213,7 +225,9 @@ final class Activity {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-		Tools::pages( 'activity', $page, count( $rows ) > 25 );
+		if ( ! $recent ) {
+			Tools::pages( 'activity', $page, count( $rows ) > 25 );
+		}
 	}
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 
@@ -233,6 +247,16 @@ final class Activity {
 	 * @param mixed $new_value New option.
 	 */
 	public static function settings( $old, $new_value ): void {
+		// WordPress uses add_option when the prior value equals the registered default.
+		if ( Detection::writing() ) {
+			return;
+		}
+		if ( Settings::OPTION === $old ) {
+			$old = Settings::site()->defaults();
+		}
+		if ( ! is_array( $new_value ) || ! Changes::settings( $old, $new_value ) ) {
+			return;
+		}
 		foreach ( $new_value['modules'] ?? array() as $key => $value ) {
 			$before = $old['modules'][ $key ] ?? true;
 			if ( $before !== $value ) {

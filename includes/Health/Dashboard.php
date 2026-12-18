@@ -10,10 +10,13 @@ namespace FlagshipSEO\Health;
 use FlagshipSEO\UX\Copy;
 
 use FlagshipSEO\UX\Feedback;
+use FlagshipSEO\UX\Fixes;
 use FlagshipSEO\UX\Field;
 use FlagshipSEO\UX\Mode;
 
 use FlagshipSEO\Settings;
+use FlagshipSEO\Analysis\Report;
+use FlagshipSEO\Analysis\Worker;
 
 /** Render cached results and link to their owners. */
 final class Dashboard {
@@ -68,7 +71,7 @@ final class Dashboard {
 			return array( $copy['label'] . '. ' . Copy::text( 'health.unknown' ), $copy['why'], $retry );
 		}
 		$good = 'pass' === $severity;
-		return array( $good ? $copy['passed'] : $copy['help'], $copy['why'], $good ? Copy::text( 'health.keep' ) : $copy['fix'] );
+		return array( $good ? $copy['passed'] : $copy['help'], $good ? $copy['passedwhy'] : $copy['why'], $good ? Copy::text( 'health.keep' ) : $copy['fix'] );
 	}
 
 	/** Task name, relevant destination and corrective advice, in priority order. */
@@ -155,6 +158,15 @@ final class Dashboard {
 			<div>
 				<h2><?php echo esc_html( Copy::text( 'health.score' ) ); ?></h2>
 				<?php if ( $report ) : ?>
+					<?php
+					$levels = array_column( $checks, 'severity' );
+					foreach ( array( 'critical', 'warning', 'unknown', 'pass' ) as $level ) {
+						if ( in_array( $level, $levels, true ) ) {
+							Feedback::status( $level );
+							break;
+						}
+					}
+					?>
 					<strong class="mrqseo-health-score"><?php echo absint( $report['score'] ); ?>/100</strong>
 					<p><?php echo esc_html( Copy::text( 'health.score-help' ) ); ?></p>
 					<?php
@@ -174,6 +186,12 @@ final class Dashboard {
 			</div>
 		</section>
 		<?php
+		if ( 'health' === $view && ! Mode::advanced() ) {
+			self::simple( $report, $tasks );
+			echo '</div>';
+			return;
+		}
+		Fixes::button( 'health-duplicate-move' );
 		foreach ( array( 'critical', 'warning', 'unknown', 'pass' ) as $level ) {
 			$issues = array_filter( $checks, static fn( $item ) => $item['severity'] === $level );
 			if ( ! $issues ) {
@@ -198,6 +216,7 @@ final class Dashboard {
 					echo '<details><summary>' . esc_html( Copy::text( 'health.details' ) ) . '</summary><code>' . esc_html( $issue['detail'] ) . '</code></details>';
 				}
 				if ( ! $good ) {
+					Fixes::button( 'health-' . $id );
 					echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
 				}
 			}
@@ -211,6 +230,84 @@ final class Dashboard {
 			self::checklist( $settings, $tasks, $checks );
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Put at most three actionable items ahead of the short history.
+	 *
+	 * @param array $report Saved report.
+	 * @param array $tasks Links to the responsible settings.
+	 */
+	private static function simple( array $report, array $tasks ): void {
+		$checks = Checks::local() + ( $report['checks'] ?? array() );
+		$items  = array();
+		$links  = array();
+		foreach ( array( 'critical', 'warning', 'unknown' ) as $level ) {
+			foreach ( $checks as $id => $check ) {
+				if ( $level !== $check['severity'] || ! isset( $tasks[ $id ] ) ) {
+					continue;
+				}
+				$key  = 'health-' . $id;
+				$item = array( $key, 0, self::explain( $id, $level ), $tasks[ $id ][1], $level );
+				if ( Fixes::plan( $key ) ) {
+					$items[] = $item;
+				} else {
+					$links[] = $item;
+				}
+			}
+		}
+		foreach ( array( 'sitemap', 'duplicate-move' ) as $name ) {
+			$key  = 'health-' . $name;
+			$plan = Fixes::plan( $key );
+			if ( $plan && ! in_array( $key, array_column( $items, 0 ), true ) ) {
+				$copy    = Copy::get( 'health.fix-' . $name );
+				$items[] = array( $key, 0, array( $copy['label'], $copy['why'], $copy['fix'] ), '', 'warning' );
+			}
+		}
+		foreach ( $report['issues'] ?? array() as $name => $issue ) {
+			foreach ( $issue['examples'] as $post ) {
+				$url = get_edit_post_link( $post, 'raw' );
+				if ( ! $url || ! current_user_can( 'edit_post', $post ) || in_array( $name, (array) get_post_meta( $post, Worker::IGNORED, true ), true ) ) {
+					continue;
+				}
+				$rows = get_post_meta( $post, Worker::RESULT, true )['checks'] ?? array();
+				foreach ( $rows as $row ) {
+					if ( $name !== $row['id'] || 'warning' !== $row['severity'] ) {
+						continue;
+					}
+					$row  = Report::describe( $row );
+					$key  = 'analysis-' . $name;
+					$item = array( $key, $post, array( get_the_title( $post ) . ' — ' . $row['message'], $row['why'], $row['hint'] ), $url, 'warning' );
+					if ( Fixes::plan( $key, $post ) ) {
+						$items[] = $item;
+					} else {
+						$links[] = $item;
+					}
+					break 2;
+				}
+			}
+			if ( count( $items ) >= 3 || count( $links ) >= 12 ) {
+				break;
+			}
+		}
+		$top = array_slice( array_merge( $items, $links ), 0, 3 );
+		echo '<section class="mrqseo-health-card"><h2>' . esc_html( Copy::text( 'health.next-step' ) ) . '</h2>';
+		if ( ! $top ) {
+			echo '<p>' . esc_html( Copy::text( $report ? 'health.review-next' : 'health.waiting' ) ) . '</p>';
+		}
+		foreach ( $top as list( $key, $post, $parts, $url, $level ) ) {
+			echo '<div class="mrqseo-next-fix">';
+			Feedback::status( $level );
+			Feedback::parts( $parts[0], $parts[1], $parts[2], true );
+			if ( ! Fixes::button( $key, $post ) && $url ) {
+				echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html( Copy::text( 'ui.review' ) ) . '</a>';
+			}
+			echo '</div>';
+		}
+		echo '<p><a href="' . esc_url( self::url( 'checklist' ) ) . '">' . esc_html( Copy::text( 'health.checklist' ) ) . '</a></p></section>';
+		echo '<section class="mrqseo-health-card"><h2>' . esc_html( Copy::text( 'health.recent' ) ) . '</h2>';
+		\FlagshipSEO\UX\Activity::table( true );
+		echo '<a href="' . esc_url( self::url( 'activity' ) ) . '">' . esc_html( Copy::text( 'ui.activity' ) ) . '</a></section>';
 	}
 
 	/**
@@ -244,6 +341,7 @@ final class Dashboard {
 				foreach ( $issue['examples'] as $id ) {
 					$url = get_edit_post_link( $id, 'raw' );
 					if ( $url && current_user_can( 'edit_post', $id ) ) {
+						Fixes::button( 'analysis-' . $key, $id );
 						echo '<a href="' . esc_url( $url . '#mrqseo-editor' ) . '">' . esc_html( get_the_title( $id ) . ' #' . $id ) . '</a> ';
 					}
 				}
@@ -263,11 +361,7 @@ final class Dashboard {
 	 * @param array $checks Cached check results.
 	 */
 	private static function checklist( array $settings, array $tasks, array $checks ): void {
-		$done           = $settings['health']['reviews'];
-		$done['social'] = ! empty( $settings['social']['image'] ) && wp_attachment_is_image( $settings['social']['image'] );
-		foreach ( $checks as $id => $check ) {
-			$done[ $id ] = 'pass' === $check['severity'];
-		}
+		$done       = self::completed( $settings, $checks );
 		$priorities = array(
 			'critical' => 0,
 			'warning'  => 1,
@@ -317,5 +411,21 @@ final class Dashboard {
 			?>
 		</form>
 		<?php
+	}
+
+	/**
+	 * Share checklist completion with the walkthrough.
+	 *
+	 * @param array $settings Current settings.
+	 * @param array $checks Site checks.
+	 */
+	public static function completed( array $settings, array $checks ): array {
+		$done           = $settings['health']['reviews'];
+		$done['social'] = ! empty( $settings['social']['image'] ) && wp_attachment_is_image( $settings['social']['image'] );
+		foreach ( $checks as $id => $check ) {
+			$done[ $id ] = 'pass' === $check['severity'];
+		}
+
+		return $done;
 	}
 }

@@ -16,11 +16,15 @@ return array(
 		'example' => __( 'A page about growing herbs can mention which herbs grow indoors.', 'flagship-seo' ),
 	),
 	'meta.generated'   => array( 'label' => __( 'Created a short search summary for a page.', 'flagship-seo' ) ),
+	'meta.applied'     => array( 'label' => __( 'Updated how search titles are built.', 'flagship-seo' ) ),
 	'meta.intro'       => array(
 		'label' => __( 'Choose how page titles look in search results. A title you write in the editor always comes first.', 'flagship-seo' ),
 	),
 	'meta.tokens'      => array(
-		'label' => __( 'Use the codes below to build a title. For example, {title} becomes the page title, {separator} adds a divider and {site} adds your site name.', 'flagship-seo' ),
+		'label' => __( 'Use {title} for the page name, {separator} for a divider and {site} for your site name. For example, {title} {separator} {site} could become Growing herbs - Garden Notes.', 'flagship-seo' ),
+	),
+	'meta.busy'        => array(
+		'label' => __( 'Another update is running. Wait a moment and try again.', 'flagship-seo' ),
 	),
 	'meta.home'        => array(
 		'label' => __( 'Home page title', 'flagship-seo' ),
@@ -28,7 +32,7 @@ return array(
 	),
 	'meta.singular'    => array(
 		'label'   => __( 'Default page title', 'flagship-seo' ),
-		'help'    => __( 'Use the page title and site name for posts and pages unless you choose a different pattern below.', 'flagship-seo' ),
+		'help'    => __( 'Choose how to combine the page title and site name for most posts and pages.', 'flagship-seo' ),
 		'example' => __( 'Growing herbs - Garden Notes', 'flagship-seo' ),
 	),
 	'meta.search'      => array(
@@ -41,17 +45,17 @@ return array(
 	),
 	'meta.archive'     => array(
 		'label' => __( 'Title for groups of posts', 'flagship-seo' ),
-		'help'  => __( 'Name the group of posts and your site.', 'flagship-seo' ),
+		'help'  => __( 'Show the name of the group and your site name above a list of posts.', 'flagship-seo' ),
 	),
 	'meta.type'        => array(
 		'label' => __( 'Title for {name}', 'flagship-seo' ),
-		'help'  => __( 'Leave this blank to use the default page title above.', 'flagship-seo' ),
+		'help'  => __( 'Choose a title for this kind of content, or leave this blank to use the default above.', 'flagship-seo' ),
 	),
 	'meta.types'       => array(
 		'label' => __( 'Different titles for specific kinds of content', 'flagship-seo' ),
 	),
 	'meta.bar'         => array(
-		'label' => __( 'SEO output', 'flagship-seo' ),
+		'label' => __( 'What search engines see', 'flagship-seo' ),
 	),
 	'meta.title'       => array(
 		'label' => __( 'Search result title', 'flagship-seo' ),
@@ -69,7 +73,7 @@ return array(
 		'label' => __( 'Not sent', 'flagship-seo' ),
 	),
 	'meta.empty'       => array(
-		'label' => __( 'Sent without a value', 'flagship-seo' ),
+		'label' => __( 'Sent with no text', 'flagship-seo' ),
 	),
 	'meta.unavailable' => array(
 		'label' => __( 'Content unavailable', 'flagship-seo' ),

@@ -319,16 +319,18 @@ final class Library {
 		return hash( 'sha256', (string) wp_json_encode( get_post_meta( $id, Templates::ALT, false ) ) );
 	}
 
-	/** Save a single reviewed alt field. */
-	public function save(): void {
-		check_ajax_referer( 'mrqseo_image_alt' );
-		$id      = isset( $_POST['id'] ) && is_string( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		$version = isset( $_POST['version'] ) ? sanitize_key( wp_unslash( $_POST['version'] ) ) : '';
-		if ( ! $id || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $id ) || 'attachment' !== get_post_type( $id ) || ! wp_attachment_is_image( $id ) || ! isset( $_POST['alt'] ) || ! is_string( $_POST['alt'] ) || ! hash_equals( self::revision( $id ), $version ) ) {
-			wp_send_json_error();
+	/**
+	 * Serialize reviewed changes with the replacement worker and verify the exact prior state.
+	 *
+	 * @param int         $id Attachment ID.
+	 * @param string      $version Hash of the reviewed list of field values.
+	 * @param string|null $value New description, or null to undo a fill.
+	 */
+	public static function write( int $id, string $version, ?string $value ): bool {
+		if ( ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $id ) || ! wp_attachment_is_image( $id ) ) {
+			return false;
 		}
-		$value = sanitize_text_field( wp_unslash( $_POST['alt'] ) );
-		$saved = \FlagshipSEO\Background\Manager::exclusive(
+		return \FlagshipSEO\Background\Manager::exclusive(
 			Replace::JOB,
 			static function () use ( $id, $version, $value ) {
 				global $wpdb;
@@ -346,9 +348,15 @@ final class Library {
 					if ( ! hash_equals( self::revision( $id ), $version ) || count( get_post_meta( $id, Templates::ALT, false ) ) > 1 ) {
 						return false;
 					}
-					update_post_meta( $id, Templates::ALT, wp_slash( $value ) );
-					if ( ! metadata_exists( 'post', $id, Templates::ALT ) || get_post_meta( $id, Templates::ALT, true ) !== $value ) {
-						return false;
+					if ( null === $value ) {
+						if ( ! delete_post_meta( $id, Templates::ALT ) || metadata_exists( 'post', $id, Templates::ALT ) ) {
+							return false;
+						}
+					} else {
+						update_post_meta( $id, Templates::ALT, wp_slash( $value ) );
+						if ( ! metadata_exists( 'post', $id, Templates::ALT ) || get_post_meta( $id, Templates::ALT, true ) !== $value ) {
+							return false;
+						}
 					}
 					$commit = $sqlite || false !== $wpdb->query( 'COMMIT' );
 					return $commit;
@@ -361,8 +369,32 @@ final class Library {
 				// phpcs:enable WordPress.DB.DirectDatabaseQuery
 			}
 		);
+	}
+
+	/** Save a single reviewed alt field. */
+	public function save(): void {
+		check_ajax_referer( 'mrqseo_image_alt' );
+		$id      = isset( $_POST['id'] ) && is_string( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$version = isset( $_POST['version'] ) ? sanitize_key( wp_unslash( $_POST['version'] ) ) : '';
+		if ( ! $id || ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $id ) || 'attachment' !== get_post_type( $id ) || ! wp_attachment_is_image( $id ) || ! isset( $_POST['alt'] ) || ! is_string( $_POST['alt'] ) || ! hash_equals( self::revision( $id ), $version ) ) {
+			wp_send_json_error();
+		}
+		$before = get_post_meta( $id, Templates::ALT, false );
+		$value  = sanitize_text_field( wp_unslash( $_POST['alt'] ) );
+		$saved  = self::write( $id, $version, $value );
 		if ( ! $saved ) {
 			wp_send_json_error();
+		}
+		if ( ! $before && '' !== $value ) {
+			\FlagshipSEO\UX\Activity::log(
+				'image-seo',
+				Copy::text( 'image-seo.filled' ) . ' #' . $id,
+				'picture_text',
+				array(
+					'id'    => $id,
+					'value' => $value,
+				)
+			);
 		}
 		wp_send_json_success(
 			array(

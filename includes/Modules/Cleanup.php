@@ -216,6 +216,6 @@ final class Cleanup implements Module {
 
 	/** Register admin navigation even when the feature is paused. */
 	public function register_pages(): void {
-		Navigation::register_page( 'technical', 'cleanup', 'cleanup.page', static fn( $s ) => \FlagshipSEO\Cleanup\Controls::render( $s['cleanup'], $s['modules']['cleanup'] ), 'advanced' );
+		Navigation::register_page( 'technical', 'cleanup', 'cleanup.page', static fn( $s ) => \FlagshipSEO\Cleanup\Controls::render( $s['cleanup'], $s['modules']['cleanup'] ) );
 	}
 }

@@ -19,7 +19,7 @@ return array(
 	),
 	'image-seo.alt'                  => array(
 		'label'   => __( 'Suggest missing picture descriptions', 'flagship-seo' ),
-		'help'    => __( 'Use the file name or your chosen wording when a picture has no description.', 'flagship-seo' ),
+		'help'    => __( 'Use the file name or your own wording to describe pictures that have no description.', 'flagship-seo' ),
 		'warning' => __( 'Check your file names first. A name like IMG123 may confuse readers.', 'flagship-seo' ),
 	),
 	'image-seo.title'                => array(
@@ -50,7 +50,7 @@ return array(
 	),
 	'image-seo.description'          => array(
 		'label' => __( 'Picture description', 'flagship-seo' ),
-		'help'  => __( 'Describe what the picture shows or save an empty box for decoration.', 'flagship-seo' ),
+		'help'  => __( 'Explain what the picture adds to the page, or save an empty box if it is only decoration.', 'flagship-seo' ),
 	),
 	'image-seo.find'                 => array(
 		'label' => __( 'Words to find', 'flagship-seo' ),
@@ -58,7 +58,7 @@ return array(
 	),
 	'image-seo.replace'              => array(
 		'label' => __( 'New words', 'flagship-seo' ),
-		'help'  => __( 'Leave this empty to remove the words you searched for.', 'flagship-seo' ),
+		'help'  => __( 'Enter the new wording, or leave this blank to remove the words you found.', 'flagship-seo' ),
 	),
 	'image-seo.match-alt'            => array(
 		'label' => __( 'Search picture descriptions', 'flagship-seo' ),
@@ -73,8 +73,8 @@ return array(
 		'help'  => __( 'Check the words that appear under pictures.', 'flagship-seo' ),
 	),
 	'image-seo.missing-only'         => array(
-		'label' => __( 'Only pictures missing descriptions', 'flagship-seo' ),
-		'help'  => __( 'Exclude pictures already marked as decoration.', 'flagship-seo' ),
+		'label' => __( 'Show pictures that still need a description', 'flagship-seo' ),
+		'help'  => __( 'Skip pictures that have a description or that you marked as decoration.', 'flagship-seo' ),
 	),
 	'image-seo.alt-label'            => array(
 		'label' => __( 'Picture description', 'flagship-seo' ),
@@ -242,5 +242,20 @@ return array(
 	),
 	'image-seo.job-undo-this-run'    => array(
 		'label' => __( 'Undo these changes', 'flagship-seo' ),
+	),
+	'image-seo.applied'              => array(
+		'label' => __( 'Updated the automatic picture settings.', 'flagship-seo' ),
+	),
+	'image-seo.filled'               => array(
+		'label' => __( 'Filled a missing picture description in the media library.', 'flagship-seo' ),
+	),
+	'image-seo.proposal'             => array(
+		'label' => __( 'If this text describes the picture accurately, save it in the media library. It may appear wherever you reuse the picture. Text saved inside a page stays unchanged.', 'flagship-seo' ),
+	),
+	'image-seo.undo-requested'       => array(
+		'label' => __( 'Undo requested. Check picture history for progress.', 'flagship-seo' ),
+	),
+	'image-seo.undo-done'            => array(
+		'label' => __( 'Finished checking which picture changes could be reversed. See picture history for any skipped edits.', 'flagship-seo' ),
 	),
 );

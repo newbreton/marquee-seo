@@ -65,19 +65,12 @@ final class Health implements Module {
 	 */
 	public function assets( string $hook ): void {
 		$tab = Navigation::current();
-		if ( ! current_user_can( 'manage_options' ) || ! in_array( $tab, array( 'health', 'checklist', 'wizard' ), true ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! in_array( $tab, array( 'health', 'checklist' ), true ) ) {
 			return;
 		}
 		$version = get_file_data( $this->file, array( 'version' => 'Version' ) )['version'];
 		wp_enqueue_style( 'mrqseo-health', plugins_url( 'assets/health.css', $this->file ), array(), $version );
 		wp_enqueue_script( 'mrqseo-health', plugins_url( 'assets/health.js', $this->file ), array(), $version, true );
-		if ( 'wizard' === $tab ) {
-			if ( current_user_can( 'upload_files' ) ) {
-				wp_enqueue_media();
-			}
-			wp_enqueue_script( 'mrqseo-social', plugins_url( 'assets/social.js', $this->file ), array( 'wp-i18n' ), $version, true );
-			wp_set_script_translations( 'mrqseo-social', 'flagship-seo' );
-		}
 	}
 
 	/** Return saved progress only. No HTTP requests during AJAX. */
@@ -153,7 +146,7 @@ final class Health implements Module {
 				$tab,
 				$copy,
 				static function ( $options, $modules ) use ( $tab ) {
-					if ( $options['modules']['health'] ) {
+					if ( 'wizard' === $tab || $options['modules']['health'] ) {
 						Dashboard::render( $options, $modules, $tab );
 					} else {
 						echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.paused' ) ) . '</a></p>';

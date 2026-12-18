@@ -1,0 +1,97 @@
+.mrqseo-seo-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: help;
+}
+
+.mrqseo-seo-status .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.mrqseo-seo-status[data-level="good"] .dashicons {
+	color: #007017;
+}
+
+.mrqseo-seo-status[data-level="better"] .dashicons {
+	color: #996800;
+}
+
+.mrqseo-seo-status[data-level="attention"] .dashicons {
+	color: #b32d2e;
+}
+
+.column-mrqseo_seo {
+	width: 170px;
+}
+
+.mrqseo-list-filter {
+	display: inline-block;
+	vertical-align: top;
+	margin-right: 6px;
+}
+
+.mrqseo-list-filter .mrqseo-field,
+.mrqseo-workspace-filters .mrqseo-field {
+	display: inline-block;
+	vertical-align: top;
+	margin: 0 12px 8px 0;
+	max-width: 340px;
+}
+
+.mrqseo-list-filter .mrqseo-field .description,
+.mrqseo-workspace-filters .mrqseo-field .description {
+	margin-top: 2px;
+	font-size: 12px;
+}
+
+.mrqseo-workspace-filters {
+	margin: 12px 0 16px;
+}
+
+.mrqseo-bulk td {
+	vertical-align: top;
+}
+
+.mrqseo-bulk .mrqseo-field {
+	margin: 0;
+	max-width: 340px;
+}
+
+.mrqseo-bulk .mrqseo-field .description {
+	margin-top: 2px;
+	font-size: 12px;
+}
+
+.mrqseo-bulk input[type="text"],
+.mrqseo-bulk textarea {
+	width: 100%;
+	min-width: 180px;
+}
+
+.mrqseo-bulk-message {
+	display: inline-block;
+	margin-left: 6px;
+}
+
+.mrqseo-stale .button {
+	margin-left: 8px;
+}
+
+.inline-edit-row .mrqseo-field {
+	margin-bottom: 10px;
+}
+
+@media screen and (max-width: 782px) {
+	.mrqseo-bulk .mrqseo-field {
+		max-width: none;
+	}
+
+	.mrqseo-seo-status {
+		white-space: normal;
+	}
+}

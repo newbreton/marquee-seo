@@ -144,11 +144,10 @@ final class Tools {
 		if ( 'import' !== $operation || ! is_array( $data ) || ( $data['version'] ?? null ) !== Settings::VERSION || array_diff_key( $data, $portable ) || array_diff_key( $portable, $data ) || array_intersect_key( $this->settings->sanitize( $data ), $portable ) !== $data || $this->settings->sanitize_submission( $data )['social']['image'] !== $data['social']['image'] ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}
-		$this->settings->restore( $data );
+		Changes::transfer( $this->settings, $portable, $data );
 		if ( $this->portable() !== $data ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}
-		Activity::log( 'ui', Copy::text( 'ui.imported' ) );
 		wp_safe_redirect( Navigation::url( 'modules' ) );
 		exit;
 	}

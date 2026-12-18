@@ -13,7 +13,7 @@ use FlagshipSEO\UX\Activity;
 use FlagshipSEO\UX\Copy;
 use FlagshipSEO\UX\Field;
 use FlagshipSEO\UX\Navigation;
-use FlagshipSEO\UX\Wizard;
+
 
 /** Homepage WebSite data, with no assumed business or personal details. */
 final class Schema implements Module {
@@ -40,7 +40,6 @@ final class Schema implements Module {
 	public function boot(): void {
 		add_action( 'wp', array( $this, 'register_head' ) );
 		add_action( 'admin_post_mrqseo_identity', array( self::class, 'save' ) );
-		add_action( 'mrqseo_register_wizard_steps', array( self::class, 'step' ) );
 	}
 
 	/** Only advertise a public homepage. */
@@ -68,6 +67,36 @@ final class Schema implements Module {
 		$data         = require dirname( __DIR__, 2 ) . '/data/site-schema.php';
 		$data['name'] = wp_specialchars_decode( $values['site_title'], ENT_QUOTES );
 		$data['url']  = home_url( '/' );
+		$icon         = get_site_icon_url();
+		if ( $icon ) {
+			$data['image'] = esc_url_raw( $icon );
+		}
+		$profile = get_option( 'mrqseo_profile', array() );
+		if ( ! empty( $profile['owner'] ) || ! empty( $profile['logo'] ) || ! empty( $profile['links'] ) ) {
+			$publisher = array(
+				'@type' => match ( $profile['owner'] ?? '' ) {
+					'person' => 'Person',
+					'organization' => 'Organization',
+					default => 'Thing',
+				},
+				'name'  => $data['name'],
+			);
+			if ( ! empty( $profile['logo'] ) ) {
+				$url = wp_get_attachment_image_url( $profile['logo'], 'full' );
+				if ( $url ) {
+					$publisher['logo'] = esc_url_raw( $url );
+				}
+			}
+			if ( ! empty( $profile['links'] ) ) {
+				$publisher['sameAs'] = $profile['links'];
+			}
+			if ( 'Thing' === $publisher['@type'] ) {
+				unset( $publisher['@type'], $publisher['name'] );
+				$data += $publisher;
+			} else {
+				$data['publisher'] = $publisher;
+			}
+		}
 		if ( '' !== $values['tagline'] ) {
 			$data['description'] = wp_specialchars_decode( $values['tagline'], ENT_QUOTES );
 		}
@@ -82,13 +111,13 @@ final class Schema implements Module {
 		);
 	}
 
-	/** Optional wizard integration. */
-	public static function step(): void {
-		Wizard::register_step( 'identity', 10, Copy::text( 'schema.page' ), Copy::text( 'schema.intro' ), Copy::text( 'schema.action' ), array( self::class, 'fields' ), array( self::class, 'save' ), array( self::class, 'values' ), array( self::class, 'values' ), true );
-	}
-
 	/** Use the same identity controls in setup and settings. */
 	public static function fields(): void {
+		$icon = get_site_icon_url( 64 );
+		if ( $icon ) {
+			echo '<p><img width="64" height="64" src="' . esc_url( $icon ) . '" alt="' . esc_attr( Copy::text( 'schema.icon' ) ) . '"></p>';
+		}
+		echo '<p>' . esc_html( Copy::text( is_multi_author() ? 'schema.many' : 'schema.single' ) ) . '</p>';
 		foreach ( self::values() as $key => $value ) {
 			Field::render(
 				'site_title' === $key ? 'schema.title' : 'schema.tagline',

@@ -60,6 +60,7 @@ final class Panel {
 		$address = $this->value( $subject, 'canonical' );
 		?>
 		<div class="mrqseo-editor mrqseo-ux" data-mrqseo-editor
+			data-saved-primary="<?php echo esc_attr( $focus['primary'] ); ?>"
 			data-good="<?php echo esc_attr( Copy::text( 'editor.good' ) ); ?>"
 			data-long="<?php echo esc_attr( Copy::text( 'editor.long' ) ); ?>"
 			data-over="<?php echo esc_attr( Copy::text( 'editor.over' ) ); ?>"

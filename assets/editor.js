@@ -5,6 +5,28 @@
 	const selector = '[data-mrqseo-editor]';
 	const panels = new WeakMap();
 	const titleToken = 'MRQSEO_EDITOR_SOURCE_TITLE';
+	const ampMarker = '\uE000mrqseo-amp\uE000';
+
+	function normalizePhrase(value) {
+		if (typeof value !== 'string') {
+			return '';
+		}
+		const decoder = document.createElement('textarea');
+		decoder.innerHTML = value;
+		const template = document.createElement('template');
+		template.innerHTML = decoder.value.split('&').join(ampMarker);
+		template.content.querySelectorAll('script, style').forEach((node) => node.remove());
+		const text = (template.content.textContent || '').split(ampMarker).join('&');
+		return Array.from(text.replace(/[\s\p{Z}]+/gu, ' ').trim()).slice(0, 120).join('').trim();
+	}
+
+	function foldPhrase(value) {
+		let folded = '';
+		for (const character of value) {
+			folded += character === '\u0131' ? character : character.toLowerCase().toUpperCase().toLowerCase();
+		}
+		return folded;
+	}
 
 	function sourceTitle(panel) {
 		if (panel.dataset.objectType === 'term') {
@@ -90,11 +112,22 @@
 		}
 
 		function focusPhrases() {
-			return keyphrases.value.split(/\r?\n/).map((phrase) => phrase.trim()).filter(Boolean);
+			const unique = new Map();
+			for (const line of keyphrases.value.split(/\r\n|[\n\r\v\f\x85\u2028\u2029]/)) {
+				const phrase = normalizePhrase(line);
+				const key = foldPhrase(phrase);
+				if (phrase && !unique.has(key)) {
+					unique.set(key, phrase);
+				}
+				if (unique.size === 10) {
+					break;
+				}
+			}
+			return Array.from(unique.values());
 		}
 
 		function updateOptions() {
-			const entries = Array.from(new Set(focusPhrases())).slice(0, 10).map((phrase) => {
+			const entries = focusPhrases().map((phrase) => {
 				const option = document.createElement('option');
 				option.value = phrase;
 				return option;
@@ -136,7 +169,11 @@
 		}
 
 		function scheduleLookup() {
-			const phrase = primary.value.trim() || focusPhrases()[0] || '';
+			const phrases = focusPhrases();
+			const saved = foldPhrase(panel.dataset.savedPrimary || '');
+			const typed = primary ? normalizePhrase(primary.value) : '';
+			const selected = typed || phrases.find((text) => foldPhrase(text) === saved);
+			const phrase = selected || phrases[0] || '';
 			if (phrase === previousPhrase) {
 				return;
 			}

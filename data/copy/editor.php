@@ -20,11 +20,11 @@ return array(
 	),
 	'editor.title'       => array(
 		'label' => __( 'Search result title', 'flagship-seo' ),
-		'help'  => __( 'Give people a reason to open this page or leave this blank to use the suggested title.', 'flagship-seo' ),
+		'help'  => __( 'Write the heading people see in search results, or leave this blank to use the suggested title.', 'flagship-seo' ),
 	),
 	'editor.description' => array(
 		'label'   => __( 'Search result description', 'flagship-seo' ),
-		'help'    => __( 'Summarize what visitors will find or leave this blank to use the suggested text.', 'flagship-seo' ),
+		'help'    => __( 'Describe the page in a sentence, or leave this blank to use the suggested summary.', 'flagship-seo' ),
 		'example' => __( 'Learn how to grow basil on a sunny windowsill.', 'flagship-seo' ),
 	),
 	'editor.canonical'   => array(
@@ -34,12 +34,12 @@ return array(
 	),
 	'editor.noindex'     => array(
 		'label'   => __( 'Hide from search engines', 'flagship-seo' ),
-		'help'    => __( 'Ask search engines to leave this page out of search results.', 'flagship-seo' ),
+		'help'    => __( 'Turn this on to ask search engines to leave this page out of their results.', 'flagship-seo' ),
 		'warning' => __( 'Anyone with the address can still open a public page.', 'flagship-seo' ),
 	),
 	'editor.nofollow'    => array(
-		'label' => __( 'Ask search engines to ignore links on this page', 'flagship-seo' ),
-		'help'  => __( 'Ask search engines not to follow links from this page to other pages.', 'flagship-seo' ),
+		'label' => __( 'Ask search engines to skip links on this page', 'flagship-seo' ),
+		'help'  => __( 'Use this when you do not want search engines to follow any of the links on this page.', 'flagship-seo' ),
 	),
 	'editor.priority'    => array(
 		'label' => __( 'Mark as an important page', 'flagship-seo' ),
@@ -47,13 +47,13 @@ return array(
 	),
 	'editor.keyphrases'  => array(
 		'label'   => __( 'Main topic words', 'flagship-seo' ),
-		'help'    => __( 'Enter up to ten phrases people might search for, one per line.', 'flagship-seo' ),
-		'why'     => __( 'We check how clearly the page covers your main topic.', 'flagship-seo' ),
+		'help'    => __( 'Enter up to ten phrases people might search for, one per line, to check how well this page covers your topic.', 'flagship-seo' ),
+		'why'     => __( 'We check the first phrase unless you chose another one in Advanced.', 'flagship-seo' ),
 		'example' => __( 'How to grow basil', 'flagship-seo' ),
 	),
 	'editor.primary'     => array(
 		'label' => __( 'Most important phrase', 'flagship-seo' ),
-		'help'  => __( 'Pick a phrase from your list or leave this blank to use the first one.', 'flagship-seo' ),
+		'help'  => __( 'Choose which phrase to check, or leave this blank to use the first one in your list.', 'flagship-seo' ),
 	),
 	'editor.desktop'     => array(
 		'label' => __( 'Computer preview', 'flagship-seo' ),

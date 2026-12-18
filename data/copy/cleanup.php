@@ -14,7 +14,7 @@ return array(
 		'help'  => __( 'Apply your saved choices for links and extra page code.', 'flagship-seo' ),
 	),
 	'cleanup.intro'             => array(
-		'label' => __( 'Remove extras you do not use or change how links work. All changes start off. Test one change at a time.', 'flagship-seo' ),
+		'label' => __( 'Hide extra information that visitors do not need. You can adjust individual choices in Advanced.', 'flagship-seo' ),
 	),
 	'cleanup.addresses'         => array(
 		'label' => __( 'Page addresses and searches', 'flagship-seo' ),
@@ -29,8 +29,8 @@ return array(
 		'label' => __( 'Links to other sites', 'flagship-seo' ),
 	),
 	'cleanup.replytocom'        => array(
-		'label'   => __( 'Shorten comment reply addresses', 'flagship-seo' ),
-		'help'    => __( 'Send visitors to the same page without the extra code for replying to a comment.', 'flagship-seo' ),
+		'label'   => __( 'Use shorter links for comment replies', 'flagship-seo' ),
+		'help'    => __( 'Send visitors back to the page without the extra text WordPress adds to reply links.', 'flagship-seo' ),
 		'warning' => __( 'Some visitors may no longer be able to reply directly to a comment.', 'flagship-seo' ),
 	),
 	'cleanup.attachments'       => array(
@@ -50,7 +50,7 @@ return array(
 	),
 	'cleanup.search'            => array(
 		'label' => __( 'Block unwanted searches', 'flagship-seo' ),
-		'help'  => __( 'Show a page removed message for searches that match the phrases below.', 'flagship-seo' ),
+		'help'  => __( 'Show a message that the page is gone when someone searches for a phrase on your list.', 'flagship-seo' ),
 	),
 	'cleanup.patterns'          => array(
 		'label'   => __( 'Search phrases to block', 'flagship-seo' ),
@@ -65,7 +65,7 @@ return array(
 	),
 	'cleanup.shortlinks'        => array(
 		'label' => __( 'Hide shortcuts to page addresses', 'flagship-seo' ),
-		'help'  => __( 'Stop advertising shorter addresses while keeping existing links working.', 'flagship-seo' ),
+		'help'  => __( 'Stop sharing the short version of each page address while keeping old links working.', 'flagship-seo' ),
 	),
 	'cleanup.rsd'               => array(
 		'label'   => __( 'Hide the link for publishing apps', 'flagship-seo' ),
@@ -85,8 +85,8 @@ return array(
 		'help'  => __( 'Stop sending new comments to feed readers while keeping post updates available.', 'flagship-seo' ),
 	),
 	'cleanup.rss'               => array(
-		'label' => __( 'Credit your site in post updates', 'flagship-seo' ),
-		'help'  => __( 'Add a link back to your site when someone reads a post in a feed reader.', 'flagship-seo' ),
+		'label' => __( 'Include a link to the original post', 'flagship-seo' ),
+		'help'  => __( 'Add a link back to your post when someone reads it in an app for site updates.', 'flagship-seo' ),
 	),
 	'cleanup.footer'            => array(
 		'label' => __( 'Credit line', 'flagship-seo' ),
@@ -100,7 +100,7 @@ return array(
 	),
 	'cleanup.nofollow'          => array(
 		'label' => __( 'Avoid recommending certain sites', 'flagship-seo' ),
-		'help'  => __( 'Tell search engines that a link to a listed site is not an endorsement.', 'flagship-seo' ),
+		'help'  => __( 'Tell search engines when a link points to a site you do not recommend.', 'flagship-seo' ),
 	),
 	'cleanup.sponsored'         => array(
 		'label' => __( 'Mark paid links', 'flagship-seo' ),
@@ -127,7 +127,7 @@ return array(
 	),
 	'cleanup.full_page'         => array(
 		'label'   => __( 'Include menus and the rest of the page', 'flagship-seo' ),
-		'help'    => __( 'Apply your link choices to the whole page if they do not work in your layout.', 'flagship-seo' ),
+		'help'    => __( 'Apply your link choices to menus and other parts of the page outside the main text.', 'flagship-seo' ),
 		'warning' => __( 'This uses more memory. Check the page after saving.', 'flagship-seo' ),
 	),
 	'cleanup.credit'            => array(
@@ -139,5 +139,13 @@ return array(
 	),
 	'cleanup.unavailable'       => array(
 		'label' => __( 'This page is no longer available.', 'flagship-seo' ),
+	),
+	'cleanup.recommended'       => array(
+		'label' => __( 'Recommended cleanup', 'flagship-seo' ),
+		'help'  => __( 'Hide the WordPress version and extra short links without changing where your links go.', 'flagship-seo' ),
+		'why'   => __( 'This leaves your feeds, comments and other link choices alone. Use Advanced to change one setting at a time.', 'flagship-seo' ),
+	),
+	'cleanup.applied'           => array(
+		'label' => __( 'Applied your page cleanup choices.', 'flagship-seo' ),
 	),
 );

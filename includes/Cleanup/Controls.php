@@ -22,6 +22,10 @@ final class Controls {
 	 */
 	public static function render( array $values, bool $enabled ): void {
 		Field::intro( 'cleanup', $enabled );
+		\FlagshipSEO\UX\Presets::form( $values, true );
+		if ( ! \FlagshipSEO\UX\Mode::advanced() ) {
+			return;
+		}
 		$sections = array(
 			'addresses' => array( 'replytocom', 'attachments', 'search', 'patterns' ),
 			'extras'    => array( 'generator', 'shortlinks', 'rsd', 'wlw', 'emoji' ),

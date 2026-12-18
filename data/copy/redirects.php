@@ -16,7 +16,7 @@ return array(
 		'warning' => __( 'Review your saved rules before turning this off.', 'flagship-seo' ),
 	),
 	'redirects.intro'         => array(
-		'label' => __( 'When you move a page, old links may stop working. Send visitors to the new address so they can still find what they need.', 'flagship-seo' ),
+		'label' => __( 'When you move a page, old links can lead to an error. Enter the old address and the working address to send visitors to the right page.', 'flagship-seo' ),
 	),
 	'redirects.missing'       => array(
 		'label' => __( 'Missing pages', 'flagship-seo' ),
@@ -75,40 +75,55 @@ return array(
 	),
 	'redirects.source'        => array(
 		'label'   => __( 'Old address', 'flagship-seo' ),
-		'help'    => __( 'Enter the address people still try to visit.', 'flagship-seo' ),
+		'help'    => __( 'Paste the old link that people still use to reach your site.', 'flagship-seo' ),
 		'why'     => __( 'Use the same capital letters. We ignore a final slash. Extra details after a question mark only match when you enter them exactly.', 'flagship-seo' ),
 		'example' => __( '/old-page/', 'flagship-seo' ),
 	),
 	'redirects.target'        => array(
 		'label'   => __( 'New address', 'flagship-seo' ),
-		'help'    => __( 'Enter the working address or leave it blank if you choose to remove the page.', 'flagship-seo' ),
+		'help'    => __( 'Paste the working link, or leave this blank if you chose to show a page removed message.', 'flagship-seo' ),
 		'why'     => __( 'We do not pass extra details from the old address to the new one.', 'flagship-seo' ),
 		'example' => __( '/new-page/', 'flagship-seo' ),
 	),
 	'redirects.enabled'       => array(
-		'label' => __( 'Use this move now', 'flagship-seo' ),
-		'help'  => __( 'Turn this off to keep the rule without sending visitors anywhere.', 'flagship-seo' ),
+		'label' => __( 'Turn this rule on', 'flagship-seo' ),
+		'help'  => __( 'Turn this off to pause the move without deleting it.', 'flagship-seo' ),
 	),
 	'redirects.code'          => array(
 		'label'   => __( 'What should happen?', 'flagship-seo' ),
-		'help'    => __( 'Test with a temporary move before making it permanent.', 'flagship-seo' ),
+		'help'    => __( 'Choose a temporary move first so you can test the new link before making it permanent.', 'flagship-seo' ),
 		'why'     => __( 'A temporary move is easier to change. Choose a permanent move when the old page will never return.', 'flagship-seo' ),
 		'warning' => __( 'Browsers can remember a permanent move even after you change it.', 'flagship-seo' ),
 	),
 	'redirects.301'           => array(
 		'label' => __( 'Move permanently', 'flagship-seo' ),
 	),
+	'redirects.301-advanced'  => array(
+		'label' => __( 'Move permanently ({{301}})', 'flagship-seo' ),
+	),
 	'redirects.302'           => array(
 		'label' => __( 'Move temporarily', 'flagship-seo' ),
+	),
+	'redirects.302-advanced'  => array(
+		'label' => __( 'Move temporarily ({{302}})', 'flagship-seo' ),
 	),
 	'redirects.307'           => array(
 		'label' => __( 'Temporary move that keeps the way the page was requested', 'flagship-seo' ),
 	),
+	'redirects.307-advanced'  => array(
+		'label' => __( 'Temporary move that keeps the way the page was requested ({{307}})', 'flagship-seo' ),
+	),
 	'redirects.308'           => array(
 		'label' => __( 'Permanent move that keeps the way the page was requested', 'flagship-seo' ),
 	),
+	'redirects.308-advanced'  => array(
+		'label' => __( 'Permanent move that keeps the way the page was requested ({{308}})', 'flagship-seo' ),
+	),
 	'redirects.410'           => array(
 		'label' => __( 'Show a page removed message', 'flagship-seo' ),
+	),
+	'redirects.410-advanced'  => array(
+		'label' => __( 'Show a page removed message ({{410}})', 'flagship-seo' ),
 	),
 	'redirects.filter'        => array(
 		'label' => __( 'Find an address', 'flagship-seo' ),
@@ -141,5 +156,17 @@ return array(
 	),
 	'redirects.loop'          => array(
 		'label' => __( 'This move would send visitors back or through another move. Link directly to the final page.', 'flagship-seo' ),
+	),
+	'redirects.created'       => array(
+		'label' => __( 'Created a page move.', 'flagship-seo' ),
+	),
+	'redirects.deleted'       => array(
+		'label' => __( 'Removed a page move.', 'flagship-seo' ),
+	),
+	'redirects.applied'       => array(
+		'label' => __( 'Updated a saved page move.', 'flagship-seo' ),
+	),
+	'redirects.redundant'     => array(
+		'label' => __( 'The main address already sends visitors to the same place. Remove the extra rule for this link.', 'flagship-seo' ),
 	),
 );

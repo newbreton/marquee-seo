@@ -195,7 +195,7 @@ final class Content_Source {
 	 */
 	private static function filter_content( WP_Post $item, bool &$directory ): string {
 		$previous = $GLOBALS['post'] ?? null;
-		$block    = static fn() => new \WP_Error( 'mrqseo_analysis_http', __( 'HTTP requests are disabled during content analysis.', 'flagship-seo' ) );
+		$block    = static fn() => new \WP_Error( 'mrqseo_analysis_http', \FlagshipSEO\UX\Copy::text( 'ui.http-off' ) );
 		$skip     = static function ( $output, $tag ) use ( &$directory ) {
 			if ( 'mrqseo_sitemap' === $tag ) {
 				$directory = true;

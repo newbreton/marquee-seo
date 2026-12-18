@@ -186,11 +186,11 @@ final class Controls {
 		<?php
 	}
 
-	/** Keep the response number available beside its meaning. */
+	/** Show response numbers only in the advanced view. */
 	private static function codes(): array {
 		$codes = array();
 		foreach ( Rules::CODES as $code ) {
-			$codes[ $code ] = Copy::text( 'redirects.' . $code ) . ' (' . $code . ')';
+			$codes[ $code ] = Copy::text( 'redirects.' . $code . ( Mode::advanced() ? '-advanced' : '' ) );
 		}
 		return $codes;
 	}

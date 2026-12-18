@@ -83,11 +83,11 @@ final class Navigation {
 	public static function url( string $tab = 'health', string $screen = '' ): string {
 		if ( '' === $screen ) {
 			$screen = match ( $tab ) {
-				'overview', 'image-seo' => 'content',
+				'overview', 'image-seo', 'bulk', 'stale' => 'content',
 				'identity', 'meta', 'appearance', 'social' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects' => 'technical',
 				'reports', 'missing' => 'links',
-				'modules', 'wizard', 'transfer', 'diagnostics' => 'tools',
+				'modules', 'wizard', 'transfer', 'diagnostics', 'help' => 'tools',
 				default => 'dashboard',
 			};
 		}

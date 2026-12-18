@@ -71,13 +71,20 @@ final class Worker {
 		if ( ! $post || ! $token ) {
 			return;
 		}
-		$rows   = array();
-		$values = array();
+		$pictures = array();
+		$rows     = array();
+		$values   = array();
 		try {
 			$eligible = is_post_publicly_viewable( $post ) || in_array( $post->post_status, array( 'draft', 'pending' ), true );
 			$html     = $eligible && '' === $post->post_password ? Content_Source::get_html( $id, (int) $token['editor'] ) : null;
 			if ( null !== $html && ! str_contains( $html, Directory::pending_message() ) ) {
-				$doc       = Document::read( $html, (string) get_permalink( $post ) );
+				$doc = Document::read( $html, (string) get_permalink( $post ) );
+				foreach ( array_unique( $doc['picture_urls'] ) as $src ) {
+					$attachment = attachment_url_to_postid( $src );
+					if ( $attachment && wp_get_attachment_url( $attachment ) === $src && ! metadata_exists( 'post', $attachment, \FlagshipSEO\Images\Templates::ALT ) ) {
+						$pictures[] = $attachment;
+					}
+				}
 				$values    = Index::values( $post, $settings, $doc['head'] );
 				$thumbnail = get_post_thumbnail_id( $id );
 				$image     = $thumbnail ? wp_get_attachment_metadata( $thumbnail ) : array();
@@ -105,8 +112,10 @@ final class Worker {
 		}
 		Index::sync( $post, $values );
 		$report = array(
-			'time'   => time(),
-			'checks' => $rows,
+			'time'     => time(),
+			'checks'   => $rows,
+			'pictures' => $rows ? $pictures : array(),
+			'modified' => $post->post_modified_gmt,
 		);
 		update_post_meta( $id, self::RESULT, wp_slash( $report ) );
 		delete_post_meta( $id, self::PENDING, $token );

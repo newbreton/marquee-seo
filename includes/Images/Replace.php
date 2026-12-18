@@ -124,7 +124,7 @@ final class Replace {
 			static function () use ( $key, $token, &$failed ) {
 				wp_cache_delete( $key, 'options' );
 				$run = get_option( $key );
-				if ( ! $run || ! user_can( $run['user'], 'manage_options' ) ) {
+				if ( ! $run || ! user_can( $run['user'], 'manage_options' ) || in_array( $run['phase'], array( 'done', 'undone' ), true ) ) {
 					return;
 				}
 				unset( $run['paused'] );
@@ -149,13 +149,14 @@ final class Replace {
 					self::scan( $run, $token );
 				} elseif ( in_array( $run['phase'], array( 'apply', 'undo' ), true ) ) {
 					self::write( $run, $token );
-					if ( 'done' === $run['phase'] ) {
-						\FlagshipSEO\UX\Activity::log( 'image-seo', \FlagshipSEO\UX\Copy::text( 'image-seo.edited' ) );
-					}
 				}
 				if ( ! update_option( $key, $run, false ) && get_option( $key ) !== $run ) {
 					$failed = true;
 					update_option( self::JOB . '_error', time(), false );
+				} elseif ( 'done' === $run['phase'] ) {
+					\FlagshipSEO\UX\Activity::log( 'image-seo', \FlagshipSEO\UX\Copy::text( 'image-seo.edited' ), 'picture_batch', array( 'token' => $token ) );
+				} elseif ( 'undone' === $run['phase'] ) {
+					\FlagshipSEO\UX\Activity::log( 'image-seo', \FlagshipSEO\UX\Copy::text( 'image-seo.undo-done' ) );
 				}
 			}
 		);

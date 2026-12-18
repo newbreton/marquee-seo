@@ -12,9 +12,31 @@ use FlagshipSEO\Cleanup\Rules as CleanupRules;
 use FlagshipSEO\Redirects\Rules as RedirectRules;
 use FlagshipSEO\Social\Options;
 use FlagshipSEO\Sitemaps\Policy;
+use FlagshipSEO\Workspace\Options as WorkspaceOptions;
 
 /** Reads, registers, and sanitizes the site's single option. */
 final class Settings {
+
+	/** Use the same module defaults for activation, forms and undo. */
+	public static function site(): self {
+		return new self(
+			array(
+				( new Modules\SeoConflicts() )->id() => true,
+				Modules\Schema::ID                   => true,
+				Modules\Meta::ID                     => true,
+				Modules\Editor::ID                   => true,
+				Modules\Analysis::ID                 => true,
+				Modules\Health::ID                   => true,
+				Modules\SearchAppearance::ID         => true,
+				Modules\Social::ID                   => true,
+				Modules\Sitemaps::ID                 => true,
+				Modules\ImageSeo::ID                 => true,
+				Modules\Cleanup::ID                  => true,
+				Modules\Redirects::ID                => true,
+				Modules\Workspace::ID                => true,
+			)
+		);
+	}
 
 	/**
 	 * Last raw and normalized values for this request.
@@ -98,8 +120,9 @@ final class Settings {
 			'sitemaps'        => Policy::settings( null ),
 			'image-seo'       => Images\Templates::defaults(),
 			'health'          => Health\Options::sanitize( null ),
-			'cleanup'         => CleanupRules::settings( null ),
+			'cleanup'         => CleanupRules::settings( UX\Presets::CLEAN ),
 			'redirects'       => array(),
+			'workspace'       => WorkspaceOptions::settings( null ),
 		);
 	}
 
@@ -162,8 +185,9 @@ final class Settings {
 				$settings['image-seo'][ $key ] = mb_substr( $this->sanitize_template( $images[ $key ] ), 0, 300, 'UTF-8' );
 			}
 		}
-		$settings['cleanup']   = CleanupRules::settings( $input['cleanup'] ?? null );
+		$settings['cleanup']   = CleanupRules::settings( $input['cleanup'] ?? ( in_array( $input['version'] ?? null, range( 1, self::VERSION - 1 ), true ) ? null : UX\Presets::CLEAN ) );
 		$settings['redirects'] = RedirectRules::normalize( $input['redirects'] ?? null );
+		$settings['workspace'] = WorkspaceOptions::settings( $input['workspace'] ?? null );
 
 		return $settings;
 	}
@@ -192,6 +216,9 @@ final class Settings {
 		}
 		if ( ! is_array( $input ) ) {
 			return $current;
+		}
+		if ( ! $this->restoring ) {
+			$input = UX\Presets::apply( $input, $current );
 		}
 		return $this->sanitize( $this->restoring ? array_replace( $current, $input ) : array_replace_recursive( $current, $input ) );
 	}

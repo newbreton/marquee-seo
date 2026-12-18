@@ -58,3 +58,15 @@
 .mrqseo-health [data-level="unknown"] {
 	border-inline-start: 4px solid #646970;
 }
+
+
+.mrqseo-walk { max-width: 46rem; line-height: 1.6; overflow-wrap: anywhere; }
+.mrqseo-walk progress { width: 100%; height: 1rem; accent-color: #12685c; }
+.mrqseo-walk h3 { margin-bottom: .35rem; }
+.mrqseo-walk h3 + p { margin-top: 0; }
+.mrqseo-walk .mrqseo-field { margin: 1rem 0; }
+.mrqseo-walk :is(input, textarea, select) { max-width: 100%; }
+.mrqseo-path, .mrqseo-example { background: #f4f7fa; padding: 1rem; margin: 1rem 0; border-left: 4px solid #12685c; }
+.mrqseo-path p { margin-bottom: 0; }
+.mrqseo-example [data-example] { font-size: 1.2rem; color: #193b91; margin: .25rem 0; }
+.mrqseo-walk-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; border-top: 1px solid #ced5db; padding-top: 1rem; }

@@ -14,6 +14,7 @@ use FlagshipSEO\UX\Activity;
 use FlagshipSEO\UX\Copy;
 use FlagshipSEO\UX\Field;
 use FlagshipSEO\UX\Glossary;
+use FlagshipSEO\UX\Help;
 use FlagshipSEO\UX\Mode;
 use FlagshipSEO\UX\Navigation;
 use FlagshipSEO\UX\Tools;
@@ -56,6 +57,7 @@ final class SettingsPage {
 		Navigation::register_page( 'appearance', 'meta', 'meta.page', fn( $options ) => $this->render_meta( $options['title_templates'], $options['modules']['meta'] ), 'advanced' );
 		Navigation::register_page( 'tools', 'transfer', 'ui.transfer', array( Tools::class, 'form' ), 'advanced' );
 		Navigation::register_page( 'tools', 'diagnostics', 'ui.diagnostics', fn( $options ) => $this->render_diagnostics( $options['modules'][ $this->conflicts->id() ] ?? false ), 'advanced' );
+		Help::register_pages();
 		do_action( 'mrqseo_register_pages' );
 		$name   = Copy::text( 'ui.name' );
 		$parent = self::SLUG . '-dashboard';
@@ -84,6 +86,7 @@ final class SettingsPage {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
+		Help::screen( Navigation::screen() );
 		wp_enqueue_style( 'mrqseo-ux', plugins_url( 'assets/ux.css', $this->file ), array(), $this->version );
 		wp_enqueue_script( 'mrqseo-ux', plugins_url( 'assets/ux.js', $this->file ), array(), $this->version, true );
 	}
@@ -92,6 +95,10 @@ final class SettingsPage {
 	public function render(): void {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
+		}
+		if ( 'dashboard' === Navigation::screen() && '1' === Navigation::param( 'review_fix' ) ) {
+			\FlagshipSEO\UX\Fixes::submit();
+			return;
 		}
 		$screen   = Navigation::screen();
 		$tabs     = Navigation::tabs( $screen );
@@ -247,17 +254,17 @@ final class SettingsPage {
 	private function render_diagnostics( bool $enabled ): void {
 		do_action( 'mrqseo_diagnostics' );
 		if ( ! $enabled ) {
-			echo '<p>' . esc_html__( 'SEO conflict warnings are disabled. Enable the module to check for active SEO plugins.', 'flagship-seo' ) . '</p>';
+			echo '<p>' . esc_html( Copy::text( 'ui.diag-off' ) ) . '</p>';
 			return;
 		}
 
 		$active = $this->conflicts->active_plugins();
 		if ( empty( $active ) ) {
-			echo '<p>' . esc_html__( 'No supported conflicting SEO plugins are active on this site.', 'flagship-seo' ) . '</p>';
+			echo '<p>' . esc_html( Copy::text( 'ui.diag-none' ) ) . '</p>';
 			return;
 		}
 		?>
-		<p><?php esc_html_e( 'These active SEO plugins may have overlapping features.', 'flagship-seo' ); ?></p>
+		<p><?php echo esc_html( Copy::text( 'ui.diag-list' ) ); ?></p>
 		<ul class="ul-disc">
 			<?php foreach ( $active as $name ) : ?>
 				<li><?php echo esc_html( $name ); ?></li>

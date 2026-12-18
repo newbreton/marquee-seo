@@ -27,6 +27,7 @@ use FlagshipSEO\Modules\Schema;
 use FlagshipSEO\Modules\SeoConflicts;
 use FlagshipSEO\Modules\Social;
 use FlagshipSEO\Modules\Sitemaps;
+use FlagshipSEO\Modules\Workspace;
 use FlagshipSEO\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,29 +38,12 @@ Autoloader::register();
 
 /** Use the same recommendations on activation and at runtime. */
 function mrqseo_settings(): Settings {
-	return new Settings(
-		array(
-			( new SeoConflicts() )->id() => true,
-			Schema::ID                   => true,
-			Meta::ID                     => true,
-			Editor::ID                   => true,
-			Analysis::ID                 => true,
-			Health::ID                   => true,
-			SearchAppearance::ID         => true,
-			Social::ID                   => true,
-			Sitemaps::ID                 => true,
-			ImageSeo::ID                 => true,
-			Cleanup::ID                  => true,
-			Redirects::ID                => true,
-		)
-	);
+	return Settings::site();
 }
 
 /** Keep existing installations and manual choices intact. */
 function mrqseo_activate(): void {
-	if ( false === get_option( Settings::OPTION, false ) ) {
-		add_option( Settings::OPTION, mrqseo_settings()->defaults() );
-	}
+	FlagshipSEO\UX\Detection::setup();
 }
 register_activation_hook( __FILE__, 'mrqseo_activate' );
 
@@ -71,7 +55,8 @@ function mrqseo_boot(): void {
 
 	$conflicts = new SeoConflicts();
 	$settings  = mrqseo_settings();
-	$modules   = new ModuleLoader(
+	FlagshipSEO\UX\Changes::boot( $settings );
+	$modules = new ModuleLoader(
 		$conflicts,
 		new Meta( $settings, $conflicts ),
 		new Schema( $conflicts ),
@@ -83,7 +68,8 @@ function mrqseo_boot(): void {
 		new Sitemaps( $settings, __FILE__ ),
 		new Redirects( $settings ),
 		new Cleanup( $settings ),
-		new ImageSeo( $settings, __FILE__ )
+		new ImageSeo( $settings, __FILE__ ),
+		new Workspace( $settings, __FILE__ )
 	);
 
 	$enabled = $settings->get()['modules'];
@@ -95,6 +81,12 @@ function mrqseo_boot(): void {
 	if ( is_admin() ) {
 		FlagshipSEO\UX\Field::defaults();
 		FlagshipSEO\UX\Notices::boot();
+		FlagshipSEO\UX\Help::boot();
+		FlagshipSEO\Health\Wizard::boot();
+		FlagshipSEO\UX\Fixes::boot( $settings );
+		add_action( 'admin_init', array( FlagshipSEO\UX\Detection::class, 'admin' ), 1 );
+		add_action( 'admin_notices', array( FlagshipSEO\UX\Detection::class, 'notice' ) );
+		add_action( 'admin_post_mrqseo_disable', array( FlagshipSEO\UX\Detection::class, 'disable' ) );
 		add_action( 'admin_post_mrqseo_mode', array( FlagshipSEO\UX\Mode::class, 'save' ) );
 		add_action( 'admin_post_mrqseo_transfer', array( new FlagshipSEO\UX\Tools( $settings ), 'transfer' ) );
 		add_action(

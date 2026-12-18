@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Setup offers a short path and a ten-step walkthrough with saved progress, normal forms, background checks and a summary of active features and remaining tasks.
+
+New sites use recommended cleanup and existing WordPress site details. Search previews have three presets. Simple view shows a short action list and recent changes. Administrators can review suggested fixes and undo eligible changes from Activity.
+
 Image replacements now report scheduling failures, record pending writes before editing, and support manual history removal. Uninstall continues past individual term deletion failures.
 
 ## 0.9.0

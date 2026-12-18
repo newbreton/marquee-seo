@@ -77,14 +77,15 @@ final class Document {
 				'date'     => false,
 			)
 			: array(
-				'paragraphs' => array(),
-				'sections'   => array(),
-				'alts'       => array(),
-				'missing'    => 0,
-				'internal'   => 0,
-				'external'   => 0,
-				'list'       => false,
-				'sources'    => false,
+				'paragraphs'   => array(),
+				'sections'     => array(),
+				'alts'         => array(),
+				'missing'      => 0,
+				'picture_urls' => array(),
+				'internal'     => 0,
+				'external'     => 0,
+				'list'         => false,
+				'sources'      => false,
 			);
 		$data    = $empty;
 		$block   = '';
@@ -158,6 +159,10 @@ final class Document {
 				$data['alts'][] = (string) $alt;
 				if ( null === $alt && ! in_array( strtolower( (string) $cursor->get_attribute( 'role' ) ), array( 'none', 'presentation' ), true ) ) {
 					++$data['missing'];
+					$src = $cursor->get_attribute( 'src' );
+					if ( is_string( $src ) && '' !== trim( $src ) && strlen( $src ) <= 2048 && ! in_array( $src, $data['picture_urls'], true ) && count( $data['picture_urls'] ) < 10 ) {
+						$data['picture_urls'][] = $src;
+					}
 				}
 			} elseif ( 'A' === $tag ) {
 				$href   = trim( (string) $cursor->get_attribute( 'href' ) );

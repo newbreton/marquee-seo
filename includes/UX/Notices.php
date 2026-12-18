@@ -41,9 +41,10 @@ final class Notices {
 	 * @param string $message Translated plain text.
 	 * @param string $type Core notice level.
 	 * @param string $link Optional destination.
+	 * @param array  $modules Automatic modules with a disable button.
 	 */
-	public static function add( string $id, string $message, string $type = 'info', string $link = '' ): void {
-		self::$items[ sanitize_key( $id ) ] = array( $message, $type, $link );
+	public static function add( string $id, string $message, string $type = 'info', string $link = '', array $modules = array() ): void {
+		self::$items[ sanitize_key( $id ) ] = array( $message, $type, $link, $modules );
 	}
 
 	/** Dismiss only for the signed-in administrator. */
@@ -84,7 +85,7 @@ final class Notices {
 			'success' => 3,
 		);
 		uasort( self::$items, static fn( $a, $b ) => ( $order[ $a[1] ] ?? 2 ) <=> ( $order[ $b[1] ] ?? 2 ) );
-		foreach ( self::$items as $id => list( $message, $type, $link ) ) {
+		foreach ( self::$items as $id => list( $message, $type, $link, $modules ) ) {
 			if ( ! empty( $hidden[ $id ] ) || self::$count >= 2 ) {
 				continue;
 			}
@@ -94,11 +95,24 @@ final class Notices {
 			<div class="notice notice-<?php echo esc_attr( $type ); ?> mrqseo-notice">
 				<p><?php echo esc_html( $message ); ?>
 				<?php if ( $link ) : ?>
-					<a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( Copy::text( 'ui.review' ) ); ?></a>
+					<a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( Copy::text( 'finish-setup' === $id ? 'wizard.prompt' : 'ui.review' ) ); ?></a>
 				<?php endif; ?>
 				</p>
+				<?php if ( $modules ) : ?>
+					<details><summary><?php echo esc_html( Copy::text( 'ui.review' ) ); ?></summary>
+					<?php foreach ( $modules as $module => $reason ) : ?>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="mrqseo_disable">
+							<input type="hidden" name="module" value="<?php echo esc_attr( $module ); ?>">
+							<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'mrqseo_disable_' . $module ) ); ?>">
+							<p><?php echo esc_html( Glossary::plain( $reason ) ); ?>
+							<button class="button"><?php echo esc_html( Copy::text( 'ui.turn-off' ) . ' ' . Copy::text( $module . '.switch' ) ); ?></button></p>
+						</form>
+					<?php endforeach; ?>
+					</details>
+				<?php endif; ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<?php wp_nonce_field( 'mrqseo_dismiss_' . $id ); ?>
+					<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'mrqseo_dismiss_' . $id ) ); ?>">
 					<input type="hidden" name="action" value="mrqseo_dismiss">
 					<input type="hidden" name="notice_id" value="<?php echo esc_attr( $id ); ?>">
 					<p><button class="button-link"><?php echo esc_html( Copy::text( 'ui.dismiss' ) ); ?></button></p>
