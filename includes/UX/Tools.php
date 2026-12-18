@@ -149,6 +149,10 @@ final class Tools {
 		if ( is_array( $data ) && ! array_key_exists( 'ai-discovery', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['ai-discovery'] ) ) {
 			$data['ai-discovery'] = $portable['ai-discovery'];
 		}
+		// Backups made before the broken links module existed preserve the destination choice.
+		if ( is_array( $data ) && ! array_key_exists( 'broken-links', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['broken-links'] ) ) {
+			$data['broken-links'] = $portable['broken-links'];
+		}
 		if ( 'import' !== $operation || ! is_array( $data ) || ( $data['version'] ?? null ) !== Settings::VERSION || array_diff_key( $data, $portable ) || array_diff_key( $portable, $data ) || array_intersect_key( $this->settings->sanitize( $data ), $portable ) !== $data || $this->settings->sanitize_submission( $data )['social']['image'] !== $data['social']['image'] ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}

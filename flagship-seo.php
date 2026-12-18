@@ -18,6 +18,7 @@ use FlagshipSEO\ModuleLoader;
 use FlagshipSEO\Modules\AiDiscovery;
 use FlagshipSEO\Modules\Analysis;
 use FlagshipSEO\Modules\Blocks;
+use FlagshipSEO\Modules\BrokenLinks;
 use FlagshipSEO\Modules\Cleanup;
 use FlagshipSEO\Modules\Editor;
 use FlagshipSEO\Modules\Health;
@@ -69,6 +70,7 @@ function mrqseo_boot(): void {
 		new Blocks( __FILE__ ),
 		new AiDiscovery( __FILE__ ),
 		new InternalLinks( __FILE__ ),
+		new BrokenLinks( __FILE__ ),
 		new Analysis( $settings, __FILE__ ),
 		new Health( $settings, __FILE__ ),
 		new SearchAppearance( $settings, $conflicts ),

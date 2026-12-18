@@ -53,7 +53,7 @@ final class InternalLinks implements Module {
 		if ( wp_script_is( 'mrqseo-editor', 'enqueued' ) && $screen && 'post' === $screen->base ) {
 			wp_enqueue_script( 'mrqseo-internal-links', plugins_url( 'assets/internal-links.js', $this->file ), array(), (string) filemtime( dirname( $this->file ) . '/assets/internal-links.js' ), true );
 		}
-		if ( '' !== Navigation::screen() ) {
+		if ( wp_script_is( 'mrqseo-internal-links', 'enqueued' ) || in_array( Navigation::current(), array( 'internal-links', 'internal-links-more', 'internal-links-card' ), true ) ) {
 			$version = (string) ( get_file_data( $this->file, array( 'version' => 'Version' ) )['version'] ?? '0.9.0' );
 			wp_enqueue_style( 'mrqseo-internal-links', plugins_url( 'assets/internal-links.css', $this->file ), array(), $version );
 		}

@@ -77,6 +77,7 @@ final class Field {
 			'workspace.months'           => \FlagshipSEO\Workspace\Options::DEFAULT_MONTHS,
 			'blocks.schema'              => \FlagshipSEO\Blocks\Options::DEFAULT_SCHEMA,
 			'ai-discovery.llms'          => \FlagshipSEO\Ai\Options::DEFAULT_LLMS,
+			'broken-links.external'      => \FlagshipSEO\BrokenLinks\Options::DEFAULT_EXTERNAL,
 		);
 		foreach ( \FlagshipSEO\Cleanup\Rules::settings( Presets::CLEAN ) as $key => $value ) {
 			$advanced[ 'cleanup.' . $key ] = $value;
@@ -131,7 +132,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'ai-discovery', 'internal-links', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'ai-discovery', 'internal-links', 'broken-links', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(

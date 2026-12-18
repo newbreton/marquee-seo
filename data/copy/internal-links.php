@@ -19,6 +19,7 @@ return array(
 	'internal-links.card-orphans'     => array( 'label' => __( 'Pages that no other page links to', 'flagship-seo' ) ),
 	'internal-links.card-few'         => array( 'label' => __( 'Pages with very few links to them', 'flagship-seo' ) ),
 	'internal-links.card-link'        => array( 'label' => __( 'See the report', 'flagship-seo' ) ),
+	'internal-links.partial'          => array( 'label' => __( 'These results may be incomplete. Some pages are still being checked, their content is unavailable, or they reached the limit of 200 links per page.', 'flagship-seo' ) ),
 	'internal-links.card-note'        => array( 'label' => __( 'Counts update in the background after you save a page.', 'flagship-seo' ) ),
 	'internal-links.orphans-intro'    => array( 'label' => __( 'These pages have no links from other pages on your site. Adding a few links helps visitors and search engines find them.', 'flagship-seo' ) ),
 	'internal-links.few-intro'        => array( 'label' => __( 'These pages have only one or two links from other pages on your site.', 'flagship-seo' ) ),

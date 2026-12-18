@@ -23,7 +23,10 @@ final class Controls {
 			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
 			return;
 		}
-		$data = Reports::data();
+		$data = Reports::data( false );
+		if ( $data['partial'] ) {
+			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
+		}
 		$link = Navigation::url( 'internal-links' );
 		echo '<section class="mrqseo-internal-card">';
 		echo '<h2>' . esc_html( Copy::text( 'internal-links.card' ) ) . '</h2>';
@@ -49,7 +52,10 @@ final class Controls {
 			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
 			return;
 		}
-		$data = Reports::data();
+		$data = Reports::data( false );
+		if ( $data['partial'] ) {
+			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
+		}
 		echo '<h2>' . esc_html( Copy::text( 'internal-links.card-orphans' ) ) . '</h2>';
 		echo '<p>' . esc_html( Copy::text( 'internal-links.orphans-intro' ) ) . '</p>';
 		self::list_pages( $data['orphans'] );
@@ -70,6 +76,9 @@ final class Controls {
 			return;
 		}
 		$data = Reports::data();
+		if ( $data['partial'] ) {
+			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
+		}
 		echo '<h2>' . esc_html( Copy::text( 'internal-links.advanced' ) ) . '</h2>';
 		echo '<h3>' . esc_html( Copy::text( 'internal-links.repeated-title' ) ) . '</h3>';
 		echo '<p>' . esc_html( Copy::text( 'internal-links.repeated-intro' ) ) . '</p>';

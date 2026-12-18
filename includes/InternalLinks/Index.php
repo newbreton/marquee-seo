@@ -10,6 +10,7 @@ namespace FlagshipSEO\InternalLinks;
 use FlagshipSEO\Background\Manager;
 use FlagshipSEO\Content_Source;
 use WP_Post;
+use FlagshipSEO\Html;
 
 /** Read internal links from rendered content and keep one meta list per page. */
 final class Index {
@@ -32,9 +33,24 @@ final class Index {
 	/** Pages processed per background batch. */
 	public const BATCH = 20;
 
+	/**
+	 * Ensure pages changed during a pause are indexed when the module resumes.
+	 *
+	 * @param mixed $old Previous settings.
+	 * @param mixed $saved Saved settings.
+	 */
+	public static function pause( mixed $old, mixed $saved ): void {
+		if ( ! empty( $old['modules']['internal-links'] ) && empty( $saved['modules']['internal-links'] ) ) {
+			delete_option( self::CURSOR );
+			wp_unschedule_hook( self::JOB );
+			wp_unschedule_hook( self::SYNC_JOB );
+		}
+	}
+
 	/** Register content hooks and the background job. */
 	public static function register(): void {
 		add_action( 'mrqseo_content_changed', array( self::class, 'changed' ), 20, 2 );
+		add_action( 'update_option_' . \FlagshipSEO\Settings::OPTION, array( self::class, 'pause' ), 10, 2 );
 		add_action( self::JOB, array( self::class, 'batch' ) );
 		add_action( self::SYNC_JOB, array( self::class, 'refresh' ), 10, 1 );
 	}
@@ -80,7 +96,7 @@ final class Index {
 	public static function refresh( int $post_id ): void {
 		$post = get_post( $post_id );
 		if ( $post instanceof WP_Post && wp_doing_cron() ) {
-			self::sync( $post, true );
+			self::sync( $post );
 		}
 	}
 
@@ -88,33 +104,25 @@ final class Index {
 	 * Replace stored outgoing links for one page.
 	 *
 	 * @param WP_Post $post  Public post.
-	 * @param bool    $fetch Whether a bounded rendered fetch is allowed.
 	 */
-	public static function sync( WP_Post $post, bool $fetch = false ): void {
+	public static function sync( WP_Post $post ): void {
 		if ( 'attachment' === $post->post_type || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			delete_post_meta( $post->ID, self::META );
 			return;
 		}
-		if ( $fetch || doing_action( self::JOB ) ) {
-			$html = Content_Source::get_html( $post->ID );
-			if ( null === $html ) {
-				return;
-			}
-		} else {
-			$html = Content_Source::filtered_html( $post );
-		}
-		if ( '' === trim( $html ) ) {
-			delete_post_meta( $post->ID, self::META );
+		$html = Content_Source::get_html( $post->ID );
+		if ( null === $html ) {
+			update_post_meta( $post->ID, self::META, 'unavailable' );
 			return;
 		}
 		$links = array_values(
 			array_filter(
-				self::extract( $html ),
+				self::extract( $html, (string) get_permalink( $post ) ),
 				static fn( array $link ): bool => (int) $link['post'] !== $post->ID
 			)
 		);
 		if ( $links ) {
-			update_post_meta( $post->ID, self::META, $links );
+			update_post_meta( $post->ID, self::META, wp_slash( $links ) );
 		} else {
 			delete_post_meta( $post->ID, self::META );
 		}
@@ -124,23 +132,29 @@ final class Index {
 	 * Extract internal anchors from rendered HTML.
 	 *
 	 * @param string $html Rendered content.
+	 * @param string $base Source permalink for relative addresses.
 	 * @return list<array{url: string, text: string, post: int}> Links.
 	 */
-	public static function extract( string $html ): array {
-		$home       = home_url( '/' );
-		$host       = strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) );
-		$scheme_raw = wp_parse_url( $home, PHP_URL_SCHEME );
-		$scheme     = is_string( $scheme_raw ) && '' !== $scheme_raw ? $scheme_raw : 'https';
-		$links      = array();
-		$processor  = new \WP_HTML_Tag_Processor( $html );
-		$open       = false;
-		$url        = '';
-		$text       = '';
+	public static function extract( string $html, string $base = '' ): array {
+		$home      = home_url( '/' );
+		$host      = strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) );
+		$root      = trailingslashit( (string) wp_parse_url( $home, PHP_URL_PATH ) );
+		$links     = array();
+		$processor = Html::cursor( $html );
+		$region    = 0;
+		$open      = false;
+		$url       = '';
+		$text      = '';
 
-		while ( $processor->next_token() ) {
-			$name   = (string) $processor->get_token_name();
+		foreach ( Html::content_tokens( $processor ) as $level => $name ) {
+			if ( $level > $region ) {
+				$region = $level;
+				$links  = array();
+				$open   = false;
+			}
 			$closer = $processor->is_tag_closer();
-			if ( ! $open ) {
+			if ( ! $open || ( 'A' === $name && ! $closer ) ) {
+				$open = false;
 				if ( 'A' !== $name || $closer ) {
 					continue;
 				}
@@ -148,32 +162,18 @@ final class Index {
 				if ( '' === $raw || '#' === $raw[0] || preg_match( '/\A(?:mailto|tel|javascript|data):/i', $raw ) ) {
 					continue;
 				}
-				if ( str_starts_with( $raw, '//' ) ) {
-					$parts = wp_parse_url( $scheme . ':' . $raw );
-					if ( ! is_array( $parts ) || ( '' !== $host && strtolower( (string) ( $parts['host'] ?? '' ) ) !== $host ) ) {
-						continue;
-					}
-					$candidate = $scheme . ':' . $raw;
-				} else {
-					$parts = wp_parse_url( $raw );
-					if ( ! is_array( $parts ) ) {
-						continue;
-					}
-					if ( isset( $parts['scheme'] ) && ! in_array( strtolower( (string) $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
-						continue;
-					}
-					if ( isset( $parts['host'] ) ) {
-						if ( '' !== $host && strtolower( (string) $parts['host'] ) !== $host ) {
-							continue;
-						}
-						$candidate = $raw;
-					} elseif ( str_starts_with( $raw, '/' ) ) {
-						$candidate = home_url( '/' . ltrim( $raw, '/' ) );
-					} else {
-						continue;
-					}
+				$raw       = preg_replace( '~^(?:\./)+~', '', $raw );
+				$candidate = \WP_Http::make_absolute_url( $raw, $base ? $base : $home );
+				$parts     = wp_parse_url( $candidate );
+				if ( ! is_array( $parts ) || isset( $parts['user'] ) ||
+					! in_array( strtolower( $parts['scheme'] ?? '' ), array( 'http', 'https' ), true ) ||
+					strtolower( $parts['host'] ?? '' ) !== $host ||
+					( $parts['port'] ?? null ) !== wp_parse_url( $home, PHP_URL_PORT ) ||
+					! str_starts_with( trailingslashit( $parts['path'] ?? '/' ), $root ) ) {
+					continue;
 				}
-				$clean = esc_url_raw( $candidate, array( 'http', 'https' ) );
+				$candidate = explode( '#', $candidate, 2 )[0];
+				$clean     = esc_url_raw( $candidate, array( 'http', 'https' ) );
 				if ( '' === $clean || strlen( $clean ) > 2048 ) {
 					continue;
 				}
@@ -196,6 +196,8 @@ final class Index {
 				if ( count( $links ) >= self::LIMIT ) {
 					break;
 				}
+			} elseif ( 'IMG' === $name ) {
+				$text .= (string) $processor->get_attribute( 'alt' );
 			} elseif ( '#text' === $name ) {
 				$text .= $processor->get_modifiable_text();
 			}
@@ -233,18 +235,26 @@ final class Index {
 				}
 				$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 				// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
-				$sql = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_status='publish' AND post_password='' AND post_type IN ({$placeholders}) ORDER BY ID LIMIT 20";
-				$ids = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( array( (int) $cursor ), $types ) ) );
+				$sql = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_status='publish' AND post_password='' AND post_type IN ({$placeholders}) ORDER BY ID LIMIT %d";
+				$ids = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( array( (int) $cursor ), $types, array( self::BATCH ) ) ) );
 				// phpcs:enable
-				$ids = is_array( $ids ) ? $ids : array();
+				if ( ! is_array( $ids ) || $wpdb->last_error ) {
+					Manager::schedule( self::JOB );
+					return;
+				}
+				$deadline = microtime( true ) + 10;
+				$more     = self::BATCH === count( $ids );
 				foreach ( $ids as $id ) {
+					if ( microtime( true ) >= $deadline ) {
+						$more = true;
+						break;
+					}
 					$cursor = (int) $id;
 					$post   = get_post( $cursor );
 					if ( $post instanceof WP_Post && is_post_publicly_viewable( $post ) ) {
 						self::sync( $post );
 					}
 				}
-				$more = self::BATCH === count( $ids );
 				update_option( self::CURSOR, $more ? $cursor : 'done', false );
 				if ( $more ) {
 					Manager::schedule( self::JOB );
@@ -254,44 +264,35 @@ final class Index {
 	}
 
 	/**
-	 * Load indexed link lists for report readers.
+	 * Read public posts in stable batches, priming post and metadata caches together.
 	 *
-	 * @return list<array{id: int, title: string, url: string, edit: string, links: array}> Rows.
+	 * @return \Generator Public posts.
 	 */
-	public static function rows(): array {
-		global $wpdb;
+	public static function pages(): \Generator {
 		$types = self::types();
 		if ( ! $types ) {
-			return array();
+			return;
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
-		$sql  = "SELECT p.ID, pm.meta_value FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID=pm.post_id WHERE pm.meta_key=%s AND p.post_status='publish' AND p.post_password='' AND p.post_type IN ({$placeholders}) ORDER BY p.ID ASC LIMIT 2000";
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( array( self::META ), $types ) ) );
-		// phpcs:enable
-		$result = array();
-		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$post = get_post( (int) $row->ID );
-			if ( ! $post instanceof WP_Post || ! is_post_publicly_viewable( $post ) ) {
-				continue;
-			}
-			$links = maybe_unserialize( $row->meta_value );
-			if ( ! is_array( $links ) ) {
-				continue;
-			}
-			$result[] = array(
-				'id'    => (int) $post->ID,
-				'title' => wp_strip_all_tags( get_the_title( $post ) ),
-				'url'   => (string) get_permalink( $post ),
-				'edit'  => (string) get_edit_post_link( $post, 'raw' ),
-				'links' => array_values(
-					array_filter(
-						$links,
-						static fn( $link ): bool => is_array( $link ) && isset( $link['url'], $link['text'] )
-					)
-				),
+		$page = 1;
+		do {
+			$posts = get_posts(
+				array(
+					'post_type'              => $types,
+					'post_status'            => 'publish',
+					'has_password'           => false,
+					'posts_per_page'         => 100,
+					'paged'                  => $page++,
+					'orderby'                => 'title ID',
+					'order'                  => 'ASC',
+					'update_post_term_cache' => false,
+				)
 			);
-		}
-		return $result;
+			foreach ( $posts as $post ) {
+				if ( is_post_publicly_viewable( $post ) ) {
+					yield $post;
+				}
+			}
+			$more = 100 === count( $posts );
+		} while ( $more );
 	}
 }

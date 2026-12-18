@@ -55,6 +55,7 @@ final class Detection {
 			'blocks'            => $content,
 			'ai-discovery'      => $site,
 			'internal-links'    => $content,
+			'broken-links'      => $content,
 			'analysis'          => $content,
 			'meta'              => $content,
 			'social'            => $content,

@@ -20,13 +20,16 @@
 			document.body.appendChild( area );
 			area.select();
 			var ok = document.execCommand && document.execCommand( 'copy' );
-			document.body.removeChild( area );
 
 			if ( ok ) {
 				done( button );
 			}
 		} catch ( error ) {
 			return;
+		} finally {
+			if ( area && area.parentNode ) {
+				area.parentNode.removeChild( area );
+			}
 		}
 	}
 

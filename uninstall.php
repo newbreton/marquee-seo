@@ -37,7 +37,9 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( 'mrqseo_page_list_build' );
 	wp_unschedule_hook( 'mrqseo_bot_prune' );
 	wp_unschedule_hook( 'mrqseo_llms_build' );
-	wp_unschedule_hook( 'mrqseo_internal_links_index' );
+	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::JOB );
+	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::SYNC_JOB );
+	wp_unschedule_hook( 'mrqseo_broken_links_check' );
 	$guide = get_transient( 'mrqseo_llms_guide' );
 	for ( $i = 1; $i <= ( $guide['pages'] ?? 0 ); ++$i ) {
 		delete_transient( 'mrqseo_sitemap_llms_' . $i );
@@ -50,7 +52,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Analysis\Index::JOB );
 	wp_unschedule_hook( 'mrqseo_check_sitemap_pages' );
 	wp_unschedule_hook( FlagshipSEO\Migration\Importer::JOB );
-	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_page_list_build', 'mrqseo_bot_prune', 'mrqseo_llms_build', 'mrqseo_internal_links_index', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
+	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_page_list_build', 'mrqseo_bot_prune', 'mrqseo_llms_build', FlagshipSEO\InternalLinks\Index::JOB, FlagshipSEO\InternalLinks\Index::SYNC_JOB, 'mrqseo_broken_links_check', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
 		delete_option( $job . '_lease' );
 		delete_option( $job . '_last' );
 		delete_option( $job . '_error' );
@@ -144,6 +146,11 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( FlagshipSEO\Migration\Importer::SNAPSHOT );
 	delete_option( FlagshipSEO\Migration\Importer::UNDO );
 	delete_option( FlagshipSEO\InternalLinks\Index::CURSOR );
+	delete_option( 'mrqseo_broken_links_report' );
+	delete_option( 'mrqseo_broken_links_work' );
+	delete_option( 'mrqseo_broken_links_slug_offers' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete only this plugin's external check cache rows.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_mrqseo_broken_ext_' ) . '%', $wpdb->esc_like( '_transient_timeout_mrqseo_broken_ext_' ) . '%' ) );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete only this plugin's dated count options.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'mrqseo_bot_day_' ) . '%' ) );
 	$pages = get_transient( 'mrqseo_page_list' );

@@ -221,11 +221,19 @@ Each day the plugin counts visits from known AI tools by user agent name only. N
 
 ## Links between pages
 
-The internal links module reads the links on each published page automatically, on save and through a background pass over existing pages. It never stores page text or visitor data for this.
+The internal links module reads the links on each published page automatically, on save and through a background pass over existing pages. It stores up to 200 internal links per page, including destination addresses, link text and destination IDs. Reports flag incomplete coverage. The CSV download streams the indexed links.
 
 The Dashboard card "Links between your pages" shows two plain counts: pages that no other page links to, and pages with very few links to them. Links opens the report with those pages and a signed spreadsheet download. Advanced view adds reports for link words used for more than one page, links to moved addresses, and links to pages hidden from search.
 
-In the editor, a "You could link to these pages" section suggests related pages ranked locally from titles, topics and keyphrases, with priority pages boosted. Each suggestion has a copy-link button. No wizard step is needed. The Help page explains why links between pages matter.
+In the editor, a "You could link to these pages" section suggests related pages ranked locally from titles, topics and keyphrases, with priority pages boosted. On large sites the editor checks recent pages plus a selection of priority pages and title matches. Each suggestion has a copy-link button. No wizard step is needed. The Help page explains why links between pages matter.
+
+## Links that lead nowhere
+
+The broken links module checks the stored link index in the background. Internal links are resolved from the WordPress database first, so checking your own links never contacts your own server over the network. External checking is off by default and appears only in Advanced view with a plain warning that it contacts other websites and can be slow.
+
+The Dashboard card "Links that lead nowhere" shows the current count. Links opens the report for links that no longer reach a working page. Each row offers "Fix it" with a preview before saving: add a forwarding rule or replace the address in normal page text. Bulk replacement changes only normal post content; pages whose text is stored somewhere else stay report-only. Every replacement stores the page ID, the exact original and replacement strings, a revision id and content hashes, and is logged in Activity so you can undo one change or a whole batch. Forwarding rule fixes are logged and undoable too.
+
+When you change the address of a published page, the Links report offers one confirmation to update pages that still point at the old address. Only pages whose normal text contains the old address are changed when you confirm.
 
 ## Reading content
 

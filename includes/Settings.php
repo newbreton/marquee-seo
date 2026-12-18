@@ -10,6 +10,7 @@ namespace FlagshipSEO;
 use FlagshipSEO\Appearance\Rules;
 use FlagshipSEO\Ai\Options as AiOptions;
 use FlagshipSEO\Blocks\Options as BlockOptions;
+use FlagshipSEO\BrokenLinks\Options as BrokenOptions;
 use FlagshipSEO\Cleanup\Rules as CleanupRules;
 use FlagshipSEO\Redirects\Rules as RedirectRules;
 use FlagshipSEO\Social\Options;
@@ -30,6 +31,7 @@ final class Settings {
 				Modules\Blocks::ID                   => true,
 				Modules\AiDiscovery::ID              => true,
 				Modules\InternalLinks::ID            => true,
+				Modules\BrokenLinks::ID              => true,
 				Modules\Analysis::ID                 => true,
 				Modules\Health::ID                   => true,
 				Modules\SearchAppearance::ID         => true,
@@ -131,6 +133,7 @@ final class Settings {
 			'workspace'       => WorkspaceOptions::settings( null ),
 			'blocks'          => BlockOptions::settings( null ),
 			'ai-discovery'    => AiOptions::settings( null ),
+			'broken-links'    => BrokenOptions::settings( null ),
 		);
 	}
 
@@ -198,6 +201,7 @@ final class Settings {
 		$settings['workspace']    = WorkspaceOptions::settings( $input['workspace'] ?? null );
 		$settings['blocks']       = BlockOptions::settings( $input['blocks'] ?? null );
 		$settings['ai-discovery'] = AiOptions::settings( $input['ai-discovery'] ?? null );
+		$settings['broken-links'] = BrokenOptions::settings( $input['broken-links'] ?? null );
 
 		return $settings;
 	}

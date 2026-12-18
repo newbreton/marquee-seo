@@ -54,12 +54,11 @@ final class Suggestions {
 				continue;
 			}
 			$score = count( array_intersect( $source_tokens, (array) ( $candidate['tokens'] ?? array() ) ) )
-				+ 2 * count( array_intersect( $source_topics, (array) ( $candidate['topics'] ?? array() ) ) )
-				+ ( ! empty( $candidate['priority'] ) ? 3 : 0 );
+				+ 2 * count( array_intersect( $source_topics, (array) ( $candidate['topics'] ?? array() ) ) );
 			if ( $score > 0 ) {
 				$scored[] = array(
 					'id'    => (int) $candidate['id'],
-					'score' => $score,
+					'score' => $score + ( ! empty( $candidate['priority'] ) ? 3 : 0 ),
 					'title' => (string) ( $candidate['title'] ?? '' ),
 				);
 			}
@@ -85,7 +84,7 @@ final class Suggestions {
 	 * @return list<array{id: int, title: string, url: string}> Suggestions.
 	 */
 	public static function items( WP_Post $post, int $limit = 8 ): array {
-		$source_tokens = self::tokens( get_the_title( $post ) . ' ' . $post->post_excerpt . ' ' . wp_strip_all_tags( substr( (string) $post->post_content, 0, 1000 ) ) );
+		$source_tokens = self::tokens( get_the_title( $post ) );
 		$phrases       = Focus::get( $post )['phrases'];
 		$phrase_tokens = self::tokens( implode( ' ', array_map( 'strval', (array) $phrases ) ) );
 		$source        = array(
@@ -102,41 +101,63 @@ final class Suggestions {
 				$linked_ids[] = (int) $link['post'];
 			}
 			if ( is_string( $link['url'] ?? null ) ) {
-				$linked_urls[ untrailingslashit( $link['url'] ) ] = true;
+				$linked_urls[ Reports::key( $link['url'] ) ] = true;
 			}
 		}
 
-		$posts      = get_posts(
-			array(
-				'post_type'      => Index::types(),
-				'post_status'    => 'publish',
-				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded suggestion pool.
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-				'no_found_rows'  => true,
-				'has_password'   => false,
-			)
+		$args  = array(
+			'post_type'      => Index::types(),
+			'post_status'    => 'publish',
+			'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded suggestion pool.
+			'orderby'        => 'modified ID',
+			'order'          => 'DESC',
+			'no_found_rows'  => true,
+			'has_password'   => false,
 		);
+		$posts = get_posts( $args );
+		if ( 200 === count( $posts ) ) {
+			// Include older priority pages and title matches outside the recent pool.
+			$extra = array(
+				'meta_key'   => Focus::PRIORITY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only on large sites.
+				'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Priority pool.
+			);
+			$posts = array_merge( $posts, get_posts( $extra + $args ) );
+			foreach ( array_slice( $source['tokens'], 0, 3 ) as $token ) {
+				$posts = array_merge(
+					$posts,
+					get_posts(
+						array(
+							's'              => $token,
+							'search_columns' => array( 'post_title' ),
+							'posts_per_page' => 30,
+						) + $args
+					)
+				);
+			}
+		}
 		$candidates = array();
 		$map        = array();
 		foreach ( $posts as $candidate ) {
-			if ( ! $candidate instanceof WP_Post || (int) $candidate->ID === (int) $post->ID || ! is_post_publicly_viewable( $candidate ) ) {
+			if ( ! $candidate instanceof WP_Post || isset( $map[ $candidate->ID ] ) || (int) $candidate->ID === (int) $post->ID || ! is_post_publicly_viewable( $candidate ) ) {
 				continue;
 			}
 			if ( '1' === (string) get_post_meta( $candidate->ID, WorkspaceQuery::NOINDEX, true ) ) {
 				continue;
 			}
-			$url               = (string) get_permalink( $candidate );
+			$url = (string) get_permalink( $candidate );
+			if ( ! $url || apply_filters( 'mrqseo_sitemap_is_redirected', false, $url ) ) {
+				continue;
+			}
 			$phrase            = Focus::get( $candidate )['phrases'];
 			$tokens            = self::tokens( implode( ' ', array_map( 'strval', (array) $phrase ) ) );
 			$row               = array(
 				'id'       => (int) $candidate->ID,
 				'title'    => wp_strip_all_tags( get_the_title( $candidate ) ),
 				'url'      => $url,
-				'tokens'   => array_values( array_unique( array_merge( self::tokens( get_the_title( $candidate ) . ' ' . $candidate->post_excerpt ), $tokens ) ) ),
+				'tokens'   => array_values( array_unique( array_merge( self::tokens( get_the_title( $candidate ) ), $tokens ) ) ),
 				'topics'   => array_values( array_unique( array_merge( self::terms_tokens( $candidate ), $tokens ) ) ),
 				'priority' => Focus::priority( $candidate ),
-				'linked'   => in_array( (int) $candidate->ID, $linked_ids, true ) || isset( $linked_urls[ untrailingslashit( $url ) ] ),
+				'linked'   => in_array( (int) $candidate->ID, $linked_ids, true ) || isset( $linked_urls[ Reports::key( $url ) ] ),
 			);
 			$candidates[]      = $row;
 			$map[ $row['id'] ] = $row;
@@ -168,9 +189,9 @@ final class Suggestions {
 			if ( ! is_taxonomy_viewable( $taxonomy ) ) {
 				continue;
 			}
-			$terms = wp_get_post_terms( $post->ID, $taxonomy, array( 'fields' => 'all' ) );
+			$terms = get_the_terms( $post, $taxonomy );
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-				if ( ! $term instanceof \WP_Term || (int) $term->term_id === $default || 'uncategorized' === $term->slug ) {
+				if ( ! $term instanceof \WP_Term || ( 'category' === $taxonomy && (int) $term->term_id === $default ) ) {
 					continue;
 				}
 				$tokens = array_merge( $tokens, self::tokens( $term->name ) );

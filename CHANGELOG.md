@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add the broken links module: automatic background checks of indexed links resolved from the database first, optional external checks off by default in Advanced view, a plain dashboard count and Links report, previewable forwarding or replacement fixes, exact post content replacements with revision ids and per-change and per-batch undo in the activity log, report-only builder content, and a single-confirmation offer to update links after a page address changes.
+
+Correct relative link handling, exclude layout links, protect spreadsheet downloads and remove report and export cutoffs.
+
 Add the internal links module: automatic link indexing on save and through a bounded background backfill, a plain dashboard card for pages with no or few links to them, basic and advanced reports for repeated link text and links to moved or hidden pages, CSV export, editor suggestions with copy-link buttons, and a Help page explaining why links between pages matter.
 
 Preserve existing robots restrictions, apply preset changes consistently, count simultaneous visits separately and cache the full priority guide in background batches.
