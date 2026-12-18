@@ -53,6 +53,7 @@ final class Detection {
 		foreach ( array(
 			'editor'            => $content,
 			'blocks'            => $content,
+			'ai-discovery'      => $site,
 			'analysis'          => $content,
 			'meta'              => $content,
 			'social'            => $content,

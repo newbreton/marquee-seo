@@ -30,7 +30,7 @@ final class Changes {
 			static function ( $context ) use ( $settings ) {
 				$before  = $context['before'];
 				$current = array_intersect_key( $settings->get(), $before );
-				if ( ! $before || array_diff_key( $before, array_flip( array( 'cleanup', 'redirects', 'appearance', 'modules', 'image-seo', 'title_templates', 'social', 'sitemaps', 'health', 'workspace', 'blocks', 'version' ) ) ) || ! hash_equals( $context['after'], self::digest( $current ) ) ) {
+				if ( ! $before || array_diff_key( $before, array_flip( array( 'cleanup', 'redirects', 'appearance', 'modules', 'image-seo', 'title_templates', 'social', 'sitemaps', 'health', 'workspace', 'blocks', 'ai-discovery', 'version' ) ) ) || ! hash_equals( $context['after'], self::digest( $current ) ) ) {
 					return false;
 				}
 				if ( isset( $before['social']['image'] ) && $before['social']['image'] !== $settings->sanitize_submission( $before )['social']['image'] ) {
@@ -171,6 +171,7 @@ final class Changes {
 			'health'          => 'health',
 			'workspace'       => 'workspace',
 			'blocks'          => 'blocks',
+			'ai-discovery'    => 'ai-discovery',
 		) as $key => $module ) {
 			if ( ! isset( $old[ $key ], $updated[ $key ] ) || $old[ $key ] === $updated[ $key ] ) {
 				continue;

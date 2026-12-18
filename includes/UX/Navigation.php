@@ -85,9 +85,10 @@ final class Navigation {
 			$screen = match ( $tab ) {
 				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
 				'identity', 'meta', 'appearance', 'social' => 'appearance',
-				'sitemaps', 'cleanup', 'redirects' => 'technical',
+				'sitemaps', 'cleanup', 'redirects', 'ai-discovery' => 'technical',
 				'reports', 'missing' => 'links',
 				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
+				'ai-visits' => 'dashboard',
 				default => 'dashboard',
 			};
 		}

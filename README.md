@@ -211,6 +211,14 @@ Two of these also work as shortcodes for page builders that do not use the block
 
 Advanced view adds a Blocks tab under Content with an optional switch that adds hidden search labels to pages using Questions and Answers or Key Facts. It is off by default.
 
+## AI tools and robot visits
+
+Technical > AI tools asks one plain question: "Do you want AI tools to use your content?" It offers three answers: let AI search tools find the site without training on it (recommended), allow everything, or block AI tools. Advanced view lets you tick individual known tools, shows a live preview of the rules added to the virtual robots.txt file, and warns when a real robots.txt file exists. The setup wizard asks the same question.
+
+An optional guide file at /llms.txt lists the pages you marked as important. It is off by default because no major search engine requires it. Enable it in Advanced view. The file is generated on request and never written to disk.
+
+Each day the plugin counts visits from known AI tools by user agent name only. No addresses are stored. Signed-in users, admin requests and cron runs are not counted, and counts older than 90 days are removed. The dashboard card "Which robots visited your site" shows the last seven days as simple bars with a note that cached pages may be undercounted and that names can be faked.
+
 ## Reading content
 
 Use `FlagshipSEO\Content_Source::get_html( $post_id )` for rendered HTML or `get_text( $post_id )` for plain text. Treat `null` as **content unavailable** and skip content-based findings until the content can be read.

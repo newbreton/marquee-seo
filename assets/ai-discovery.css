@@ -1,0 +1,51 @@
+.mrqseo-ai-bars {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	max-width: 60em;
+}
+
+.mrqseo-ai-bars li {
+	display: grid;
+	grid-template-columns: minmax(10em, 1fr) 2fr auto;
+	gap: .75em;
+	align-items: center;
+	margin: .4em 0;
+}
+
+.mrqseo-ai-bar {
+	display: block;
+	height: 1em;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+}
+
+.mrqseo-ai-bar span {
+	display: block;
+	height: 100%;
+	background: #2271b1;
+}
+
+.mrqseo-ai-count {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.mrqseo-ai-preview {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	padding: .75em;
+	max-height: 24em;
+	overflow: auto;
+	white-space: pre-wrap;
+}
+
+@media ( max-width: 600px ) {
+	.mrqseo-ai-bars li {
+		grid-template-columns: 1fr;
+	}
+
+	.mrqseo-ai-count {
+		text-align: left;
+	}
+}

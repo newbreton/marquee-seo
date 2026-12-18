@@ -53,6 +53,7 @@ final class Field {
 			'workspace.filter'         => '',
 			'workspace.priority'       => false,
 			'migration.replace'        => false,
+			'ai-discovery.preset'      => \FlagshipSEO\Ai\Options::DEFAULT_PRESET,
 		);
 		foreach ( \FlagshipSEO\Health\Options::REVIEWS as $review ) {
 			$basic[ 'health.review-' . $review ] = false;
@@ -75,6 +76,7 @@ final class Field {
 			'search-appearance.taxonomy' => false,
 			'workspace.months'           => \FlagshipSEO\Workspace\Options::DEFAULT_MONTHS,
 			'blocks.schema'              => \FlagshipSEO\Blocks\Options::DEFAULT_SCHEMA,
+			'ai-discovery.llms'          => \FlagshipSEO\Ai\Options::DEFAULT_LLMS,
 		);
 		foreach ( \FlagshipSEO\Cleanup\Rules::settings( Presets::CLEAN ) as $key => $value ) {
 			$advanced[ 'cleanup.' . $key ] = $value;
@@ -101,6 +103,9 @@ final class Field {
 				$advanced[ 'search-appearance.' . $key ] = $default;
 			}
 		}
+		foreach ( \FlagshipSEO\Ai\Options::bots() as $id => $bot ) {
+			$advanced[ 'ai-discovery.bot-' . $id ] = 'search' === $bot['group'];
+		}
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,
@@ -126,7 +131,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'ai-discovery', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(
@@ -180,7 +185,7 @@ final class Field {
 	public static function render( string $id, string $type, array $args = array() ): void {
 		$item = self::$items[ $id ] ?? null;
 		$copy = Copy::get( $id );
-		if ( ! $item || '' === trim( $copy['label'] ?? '' ) || '' === trim( $copy['help'] ?? '' ) || ! in_array( $type, array( 'checkbox', 'text', 'number', 'url', 'email', 'select', 'textarea', 'image' ), true ) ) {
+		if ( ! $item || '' === trim( $copy['label'] ?? '' ) || '' === trim( $copy['help'] ?? '' ) || ! in_array( $type, array( 'checkbox', 'radio', 'text', 'number', 'url', 'email', 'select', 'textarea', 'image' ), true ) ) {
 			_doing_it_wrong( __METHOD__, esc_html( Copy::text( 'ui.invalid' ) . ' ' . $id ), '0.7.0' );
 			return;
 		}
@@ -196,16 +201,25 @@ final class Field {
 		$matches     = 'checkbox' === $type ? (bool) $value === (bool) $recommended : (string) $value === (string) $recommended;
 		?>
 		<div class="mrqseo-field" data-risk="<?php echo esc_attr( $item['risk'] ); ?>" data-recommended="<?php echo esc_attr( (string) $recommended ); ?>">
-			<?php if ( 'image' === $type ) : ?>
+			<?php if ( 'radio' === $type ) : ?>
+				<fieldset aria-describedby="<?php echo esc_attr( $key . '-help' ); ?>">
+					<legend><strong><?php echo esc_html( $label ); ?></strong></legend>
+					<?php echo wp_kses( Glossary::render( $copy['label'], true ), Glossary::tags() ); ?>
+					<?php foreach ( $args['choices'] ?? array() as $option => $option_label ) : ?>
+						<label for="<?php echo esc_attr( $key . '-' . sanitize_key( (string) $option ) ); ?>"><input type="radio" id="<?php echo esc_attr( $key . '-' . sanitize_key( (string) $option ) ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $option ); ?>" <?php checked( (string) $value, (string) $option ); ?>><?php echo esc_html( (string) $option_label ); ?></label>
+					<?php endforeach; ?>
+				</fieldset>
+			<?php else : ?>
+				<?php if ( 'image' === $type ) : ?>
 				<strong id="<?php echo esc_attr( $key . '-label' ); ?>"><?php echo esc_html( $label ); ?></strong>
 			<?php else : ?>
 				<label for="<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label>
 			<?php endif; ?>
-			<?php echo wp_kses( Glossary::render( $copy['label'], true ), Glossary::tags() ); ?>
-			<?php if ( 'image' === $type ) : ?>
+				<?php echo wp_kses( Glossary::render( $copy['label'], true ), Glossary::tags() ); ?>
+				<?php if ( 'image' === $type ) : ?>
 				<input id="<?php echo esc_attr( $key ); ?>" type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo absint( $value ); ?>" data-social-image-id data-image-url="<?php echo esc_url( $args['image'] ?? '' ); ?>" data-fallback-url="<?php echo esc_url( $args['fallback'] ?? '' ); ?>">
 				<img data-social-preview-image hidden alt="" style="max-width:100%;max-height:240px">
-				<?php if ( current_user_can( 'upload_files' ) ) : ?>
+					<?php if ( current_user_can( 'upload_files' ) ) : ?>
 					<button type="button" id="<?php echo esc_attr( $key . '-choose' ); ?>" class="button" data-social-choose aria-labelledby="<?php echo esc_attr( $key . '-label ' . $key . '-choose' ); ?>" data-use="<?php echo esc_attr( Copy::text( 'social.use' ) ); ?>" aria-describedby="<?php echo esc_attr( $key . '-help' ); ?>"><?php echo esc_html( Copy::text( 'social.choose' ) ); ?></button>
 				<?php endif; ?>
 				<button type="button" class="button" data-social-clear <?php echo $value ? '' : 'hidden'; ?>><?php echo esc_html( Copy::text( 'social.clear' ) ); ?></button>
@@ -236,7 +250,8 @@ final class Field {
 					<?php endif; ?>
 					type="<?php echo esc_attr( $type ); ?>" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" aria-describedby="<?php echo esc_attr( $key . '-help' ); ?>">
 			<?php endif; ?>
-			<?php if ( isset( $args['limit'] ) ) : ?>
+			<?php endif; ?>
+			<?php if ( isset( $args['limit'] ) && 'radio' !== $type ) : ?>
 				<output class="mrqseo-meter" id="<?php echo esc_attr( $key . '-count' ); ?>" for="<?php echo esc_attr( $key ); ?>" data-limit="<?php echo absint( $args['limit'] ); ?>" aria-live="polite"></output>
 			<?php endif; ?>
 			<?php if ( ! $editable ) : ?>

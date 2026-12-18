@@ -8,6 +8,7 @@
 namespace FlagshipSEO;
 
 use FlagshipSEO\Appearance\Rules;
+use FlagshipSEO\Ai\Options as AiOptions;
 use FlagshipSEO\Blocks\Options as BlockOptions;
 use FlagshipSEO\Cleanup\Rules as CleanupRules;
 use FlagshipSEO\Redirects\Rules as RedirectRules;
@@ -27,6 +28,7 @@ final class Settings {
 				Modules\Meta::ID                     => true,
 				Modules\Editor::ID                   => true,
 				Modules\Blocks::ID                   => true,
+				Modules\AiDiscovery::ID              => true,
 				Modules\Analysis::ID                 => true,
 				Modules\Health::ID                   => true,
 				Modules\SearchAppearance::ID         => true,
@@ -127,6 +129,7 @@ final class Settings {
 			'redirects'       => array(),
 			'workspace'       => WorkspaceOptions::settings( null ),
 			'blocks'          => BlockOptions::settings( null ),
+			'ai-discovery'    => AiOptions::settings( null ),
 		);
 	}
 
@@ -189,10 +192,11 @@ final class Settings {
 				$settings['image-seo'][ $key ] = mb_substr( $this->sanitize_template( $images[ $key ] ), 0, 300, 'UTF-8' );
 			}
 		}
-		$settings['cleanup']   = CleanupRules::settings( $input['cleanup'] ?? ( in_array( $input['version'] ?? null, range( 1, self::VERSION - 1 ), true ) ? null : UX\Presets::CLEAN ) );
-		$settings['redirects'] = RedirectRules::normalize( $input['redirects'] ?? null );
-		$settings['workspace'] = WorkspaceOptions::settings( $input['workspace'] ?? null );
-		$settings['blocks']    = BlockOptions::settings( $input['blocks'] ?? null );
+		$settings['cleanup']      = CleanupRules::settings( $input['cleanup'] ?? ( in_array( $input['version'] ?? null, range( 1, self::VERSION - 1 ), true ) ? null : UX\Presets::CLEAN ) );
+		$settings['redirects']    = RedirectRules::normalize( $input['redirects'] ?? null );
+		$settings['workspace']    = WorkspaceOptions::settings( $input['workspace'] ?? null );
+		$settings['blocks']       = BlockOptions::settings( $input['blocks'] ?? null );
+		$settings['ai-discovery'] = AiOptions::settings( $input['ai-discovery'] ?? null );
 
 		return $settings;
 	}

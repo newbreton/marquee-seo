@@ -34,6 +34,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Social\Images::JOB );
 	wp_unschedule_hook( 'mrqseo_sitemap_build' );
 	wp_unschedule_hook( 'mrqseo_page_list_build' );
+	wp_unschedule_hook( 'mrqseo_bot_prune' );
 	wp_unschedule_hook( 'mrqseo_image_replace' );
 	wp_unschedule_hook( FlagshipSEO\Health\Runner::WEEKLY );
 	wp_unschedule_hook( FlagshipSEO\Health\Runner::JOB );
@@ -41,7 +42,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\Analysis\Index::JOB );
 	wp_unschedule_hook( 'mrqseo_check_sitemap_pages' );
 	wp_unschedule_hook( FlagshipSEO\Migration\Importer::JOB );
-	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_page_list_build', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
+	foreach ( array( 'mrqseo_regenerate_descriptions', 'mrqseo_check_sitemap_pages', 'mrqseo_sitemap_build', 'mrqseo_page_list_build', 'mrqseo_bot_prune', 'mrqseo_image_replace', FlagshipSEO\Analysis\Worker::JOB, FlagshipSEO\Analysis\Index::JOB, FlagshipSEO\Health\Runner::JOB, FlagshipSEO\Migration\Importer::JOB ) as $job ) {
 		delete_option( $job . '_lease' );
 		delete_option( $job . '_last' );
 		delete_option( $job . '_error' );
@@ -133,6 +134,8 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( FlagshipSEO\Migration\Importer::STATE );
 	delete_option( FlagshipSEO\Migration\Importer::SNAPSHOT );
 	delete_option( FlagshipSEO\Migration\Importer::UNDO );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Delete only this plugin's dated count options.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'mrqseo_bot_day_' ) . '%' ) );
 	$pages = get_transient( 'mrqseo_page_list' );
 	for ( $i = 0; $i < (int) ( $pages['chunks'] ?? 0 ); ++$i ) {
 		delete_transient( 'mrqseo_sitemap_pagelist_' . $i );
