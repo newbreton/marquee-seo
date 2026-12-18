@@ -16,6 +16,7 @@ use FlagshipSEO\Autoloader;
 use FlagshipSEO\Content_Source;
 use FlagshipSEO\ModuleLoader;
 use FlagshipSEO\Modules\Analysis;
+use FlagshipSEO\Modules\Blocks;
 use FlagshipSEO\Modules\Cleanup;
 use FlagshipSEO\Modules\Editor;
 use FlagshipSEO\Modules\Health;
@@ -63,6 +64,7 @@ function mrqseo_boot(): void {
 		$meta,
 		new Schema( $conflicts ),
 		new Editor( $settings, __FILE__ ),
+		new Blocks( __FILE__ ),
 		new Analysis( $settings, __FILE__ ),
 		new Health( $settings, __FILE__ ),
 		new SearchAppearance( $settings, $conflicts ),

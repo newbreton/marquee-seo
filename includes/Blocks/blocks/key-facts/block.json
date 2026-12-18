@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "flagship-seo/key-facts",
+	"category": "flagship-seo",
+	"icon": "editor-ul",
+	"attributes": { "facts": { "type": "array", "default": [] } },
+	"supports": { "html": false },
+	"editorScript": "mrqseo-blocks-editor",
+	"style": "mrqseo-blocks",
+	"editorStyle": "mrqseo-blocks-editor-style",
+	"render": "file:./render.php",
+	"textdomain": "flagship-seo"
+}

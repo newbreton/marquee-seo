@@ -193,6 +193,24 @@ The panel stores observations, severity, stable check IDs and fix hints per post
 
 A private taxonomy indexes hashes of published titles and descriptions. Existing posts are seeded from saved metadata in batches of 20 after an administrator visits the dashboard. This job makes no permalink requests. A full analysis replaces the estimated metadata with rendered values, respecting manual overrides. A duplicate check reflects the index at analysis time, so results may be incomplete during initial indexing. The module switch uses the existing settings schema. Opt-in uninstall removes analysis reports, ignored checks, queue state and the private index.
 
+## Blocks
+
+Flagship SEO adds nine blocks to the WordPress block editor. Find them under the Flagship SEO group or search for their names:
+
+- **Quick Answer** gives visitors a short direct answer near the top of a page.
+- **Key Facts** lists the main points in one short list.
+- **Questions and Answers** shows common questions with answers that open and close.
+- **Sources** lists links to where the information came from.
+- **Reviewed Date** shows a date you choose by hand. It is never filled in automatically.
+- **Table of Contents** builds a clickable list from the headings on the page.
+- **Hide From Previews** wraps other blocks so search results may show a shorter preview without those words. It adds the data-nosnippet attribute.
+- **Breadcrumbs** shows where the current page sits on your site.
+- **Page List** shows your published pages as a simple list.
+
+Two of these also work as shortcodes for page builders that do not use the block editor: `[mrqseo_toc]` for the contents list and `[mrqseo_nosnippet]hidden words[/mrqseo_nosnippet]` for Hide From Previews.
+
+Advanced view adds a Blocks tab under Content with an optional switch that adds hidden search labels to pages using Questions and Answers or Key Facts. It is off by default.
+
 ## Reading content
 
 Use `FlagshipSEO\Content_Source::get_html( $post_id )` for rendered HTML or `get_text( $post_id )` for plain text. Treat `null` as **content unavailable** and skip content-based findings until the content can be read.

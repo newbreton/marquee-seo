@@ -1,0 +1,84 @@
+.mrqseo-quick-answer {
+	border-left: 4px solid currentColor;
+	padding: .75em 1em;
+	background: #f6f7f7;
+	max-width: 80ch;
+}
+
+.mrqseo-block-title {
+	font-weight: 700;
+	margin: 0 0 .35em;
+}
+
+.mrqseo-quick-answer p {
+	margin: 0;
+}
+
+.mrqseo-key-facts {
+	max-width: 80ch;
+}
+
+.mrqseo-qa-item {
+	margin-bottom: 1em;
+}
+
+.mrqseo-qa-answer {
+	margin-top: .25em;
+	padding-left: 1em;
+	border-left: 2px solid #dcdcde;
+}
+
+.mrqseo-sources-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-width: 80ch;
+}
+
+.mrqseo-reviewed {
+	font-size: .9em;
+}
+
+.mrqseo-toc {
+	border: 1px solid #dcdcde;
+	padding: 1em;
+	background: #fff;
+	max-width: 80ch;
+}
+
+.mrqseo-toc-title {
+	font-weight: 700;
+	margin: 0 0 .5em;
+}
+
+.mrqseo-toc-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mrqseo-toc-list li {
+	margin: .25em 0;
+}
+
+.mrqseo-toc-level-3 {
+	padding-left: 1em;
+}
+
+.mrqseo-toc-level-4 {
+	padding-left: 2em;
+}
+
+.mrqseo-breadcrumbs-list {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25em;
+	padding: 0;
+	margin: 0;
+}
+
+.mrqseo-page-list-items {
+	list-style: none;
+	padding-left: 1em;
+}

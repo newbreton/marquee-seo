@@ -74,6 +74,7 @@ final class Field {
 			'sitemaps.exclude'           => Policy::settings( null )['exclude'],
 			'search-appearance.taxonomy' => false,
 			'workspace.months'           => \FlagshipSEO\Workspace\Options::DEFAULT_MONTHS,
+			'blocks.schema'              => \FlagshipSEO\Blocks\Options::DEFAULT_SCHEMA,
 		);
 		foreach ( \FlagshipSEO\Cleanup\Rules::settings( Presets::CLEAN ) as $key => $value ) {
 			$advanced[ 'cleanup.' . $key ] = $value;
@@ -125,7 +126,7 @@ final class Field {
 				'risk'        => 'high',
 			)
 		);
-		foreach ( array( 'schema', 'meta', 'health', 'editor', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
+		foreach ( array( 'schema', 'meta', 'health', 'editor', 'blocks', 'analysis', 'social', 'sitemaps', 'image-seo', 'search-appearance', 'seo-conflicts', 'redirects', 'cleanup', 'workspace', 'migration' ) as $module ) {
 			self::register(
 				$module . '.switch',
 				array(

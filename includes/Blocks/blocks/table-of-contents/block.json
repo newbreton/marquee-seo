@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "flagship-seo/table-of-contents",
+	"category": "flagship-seo",
+	"icon": "list-view",
+	"attributes": { "heading": { "type": "string", "default": "" } },
+	"supports": { "html": false },
+	"editorScript": "mrqseo-blocks-editor",
+	"style": "mrqseo-blocks",
+	"editorStyle": "mrqseo-blocks-editor-style",
+	"render": "file:./render.php",
+	"textdomain": "flagship-seo"
+}

@@ -52,6 +52,7 @@ final class Detection {
 		$site    = static fn() => '' !== home_url();
 		foreach ( array(
 			'editor'            => $content,
+			'blocks'            => $content,
 			'analysis'          => $content,
 			'meta'              => $content,
 			'social'            => $content,

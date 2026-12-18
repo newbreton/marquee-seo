@@ -7,11 +7,12 @@
 
 namespace FlagshipSEO\UX;
 
+use FlagshipSEO\Blocks\Registry;
 use FlagshipSEO\Settings;
 
 /** Help pages, searchable glossary and contextual WordPress help tabs. */
 final class Help {
-	private const VIEWS     = array( 'glossary', 'automatic', 'questions' );
+	private const VIEWS     = array( 'glossary', 'automatic', 'questions', 'blocks' );
 	private const FAQ_COUNT = 10;
 
 	/** Register the Help tab under Tools. */
@@ -73,6 +74,8 @@ final class Help {
 			self::automatic( $settings );
 		} elseif ( 'questions' === $view ) {
 			self::questions();
+		} elseif ( 'blocks' === $view ) {
+			self::blocks();
 		} else {
 			self::glossary();
 		}
@@ -166,6 +169,16 @@ final class Help {
 			echo '<li><h3>' . esc_html( Glossary::plain( (string) ( $copy['label'] ?? '' ) ) ) . '</h3><p>' . esc_html( Glossary::plain( (string) ( $copy['help'] ?? '' ) ) ) . '</p></li>';
 		}
 		echo '</ol>';
+	}
+
+	/** List every block with its plain name, description and help text. */
+	private static function blocks(): void {
+		echo '<h2>' . esc_html( Copy::text( 'help.blocks-title' ) ) . '</h2><p>' . esc_html( Copy::text( 'help.blocks-intro' ) ) . '</p>';
+		echo '<dl class="mrqseo-blocks">';
+		foreach ( Registry::SLUGS as $slug ) {
+			echo '<dt>' . esc_html( Copy::text( 'blocks.name-' . $slug ) ) . '</dt><dd>' . esc_html( Copy::text( 'blocks.desc-' . $slug ) ) . ' ' . esc_html( Copy::text( 'blocks.help-' . $slug ) ) . '</dd>';
+		}
+		echo '</dl><p>' . esc_html( Copy::text( 'help.blocks-shortcodes' ) ) . '</p>';
 	}
 
 	/**

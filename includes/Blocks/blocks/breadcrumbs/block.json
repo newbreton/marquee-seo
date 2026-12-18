@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "flagship-seo/breadcrumbs",
+	"category": "flagship-seo",
+	"icon": "admin-links",
+	"supports": { "html": false },
+	"editorScript": "mrqseo-blocks-editor",
+	"style": "mrqseo-blocks",
+	"editorStyle": "mrqseo-blocks-editor-style",
+	"render": "file:./render.php",
+	"textdomain": "flagship-seo"
+}

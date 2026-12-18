@@ -83,7 +83,7 @@ final class Navigation {
 	public static function url( string $tab = 'health', string $screen = '' ): string {
 		if ( '' === $screen ) {
 			$screen = match ( $tab ) {
-				'overview', 'image-seo', 'bulk', 'stale' => 'content',
+				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
 				'identity', 'meta', 'appearance', 'social' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects' => 'technical',
 				'reports', 'missing' => 'links',
