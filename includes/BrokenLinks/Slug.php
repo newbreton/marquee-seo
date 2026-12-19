@@ -40,25 +40,7 @@ final class Slug {
 		if ( ! is_string( $old ) || ! is_string( $new ) || '' === $old || '' === $new || untrailingslashit( $old ) === untrailingslashit( $new ) ) {
 			return;
 		}
-		$sources = array();
-		foreach ( Index::pages() as $page ) {
-			if ( (int) $page->ID === $post_id ) {
-				continue;
-			}
-			$links = get_post_meta( $page->ID, Index::META, true );
-			if ( ! is_array( $links ) ) {
-				continue;
-			}
-			foreach ( $links as $link ) {
-				if ( is_array( $link ) && isset( $link['url'] ) && is_string( $link['url'] ) && untrailingslashit( $link['url'] ) === untrailingslashit( $old ) ) {
-					$sources[ (int) $page->ID ] = true;
-					break;
-				}
-			}
-		}
-		if ( ! $sources ) {
-			return;
-		}
+		// The checker collects sources in its existing background pass.
 		$offers         = self::offers();
 		$key            = md5( untrailingslashit( $old ) . '|' . untrailingslashit( $new ) );
 		$offers[ $key ] = array(
@@ -66,11 +48,12 @@ final class Slug {
 			'title'   => wp_strip_all_tags( get_the_title( $after ) ),
 			'old'     => $old,
 			'new'     => $new,
-			'sources' => array_keys( $sources ),
+			'sources' => array(),
 			'time'    => time(),
 		);
 		$offers         = array_slice( $offers, -10, null, true );
 		update_option( self::OFFERS, $offers, false );
+		Checker::invalidate();
 	}
 
 	/**
@@ -85,7 +68,7 @@ final class Slug {
 		}
 		return array_filter(
 			$stored,
-			static fn( mixed $entry ): bool => is_array( $entry ) && isset( $entry['old'], $entry['new'], $entry['sources'] ) && is_string( $entry['old'] ) && is_string( $entry['new'] ) && is_array( $entry['sources'] )
+			static fn( mixed $entry ): bool => is_array( $entry ) && isset( $entry['old'], $entry['new'], $entry['sources'] ) && is_string( $entry['old'] ) && is_string( $entry['new'] ) && is_array( $entry['sources'] ) && (int) ( $entry['time'] ?? 0 ) > time() - 30 * DAY_IN_SECONDS && get_permalink( (int) ( $entry['post'] ?? 0 ) ) === $entry['new']
 		);
 	}
 
@@ -100,11 +83,15 @@ final class Slug {
 		if ( ! isset( $offers[ $key ] ) ) {
 			return array();
 		}
-		$offer   = $offers[ $key ];
+		$offer  = $offers[ $key ];
+		$target = get_post( $offer['post'] );
+		if ( ! $target || ! is_post_publicly_viewable( $target ) || '' !== $target->post_password || Index::target( $offer['old'] ) ) {
+			return array();
+		}
 		$changes = array();
 		foreach ( $offer['sources'] as $id ) {
 			$post = get_post( (int) $id );
-			if ( ! $post instanceof WP_Post || false === strpos( (string) $post->post_content, (string) $offer['old'] ) ) {
+			if ( ! $post instanceof WP_Post || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password || ! Rollback::plan( $post, $offer['old'] ) ) {
 				continue;
 			}
 			$changes[] = array(
@@ -114,6 +101,9 @@ final class Slug {
 			);
 		}
 		$records = Rollback::apply( $changes );
+		if ( ! $records ) {
+			return array();
+		}
 		unset( $offers[ $key ] );
 		update_option( self::OFFERS, $offers, false );
 		if ( $records ) {

@@ -9,6 +9,12 @@ namespace FlagshipSEO\Modules;
 
 use FlagshipSEO\Head;
 use FlagshipSEO\Module;
+use FlagshipSEO\Schema\Builder;
+use FlagshipSEO\Schema\Controls;
+use FlagshipSEO\Schema\Editor;
+use FlagshipSEO\Schema\Entities;
+use FlagshipSEO\Schema\Wizard;
+use FlagshipSEO\Settings;
 use FlagshipSEO\UX\Activity;
 use FlagshipSEO\UX\Copy;
 use FlagshipSEO\UX\Field;
@@ -40,18 +46,48 @@ final class Schema implements Module {
 	public function boot(): void {
 		add_action( 'wp', array( $this, 'register_head' ) );
 		add_action( 'admin_post_mrqseo_identity', array( self::class, 'save' ) );
+		add_action( 'init', array( Entities::class, 'register' ) );
+		add_action( 'mrqseo_register_wizard_steps', array( Wizard::class, 'register' ) );
+		add_action( 'mrqseo_editor_schema', array( Editor::class, 'render' ) );
+		add_action( 'mrqseo_editor_save', array( Editor::class, 'save' ), 10, 2 );
 	}
 
-	/** Only advertise a public homepage. */
+	/** Register homepage and singular page schema output when visible. */
 	public function register_head(): void {
-		if ( ! is_front_page() || is_paged() || is_feed() || is_embed() || is_preview() || ! get_option( 'blog_public' ) || $this->conflicts->active_plugins() ) {
+		if ( is_feed() || is_embed() || is_preview() || ! get_option( 'blog_public' ) || $this->conflicts->active_plugins() ) {
 			return;
 		}
 		$page = get_queried_object();
-		if ( is_singular() && ( ! $page instanceof \WP_Post || ! is_post_publicly_viewable( $page ) || '' !== $page->post_password ) ) {
+		$ok   = ! is_singular() || ( $page instanceof \WP_Post && is_post_publicly_viewable( $page ) && '' === $page->post_password );
+		if ( is_front_page() && ! is_paged() && $ok ) {
+			Head::register( array( self::class, 'output' ) );
+		}
+		if ( is_singular() && $ok ) {
+			Head::register( array( self::class, 'post_output' ) );
+		}
+	}
+
+	/**
+	 * Output template or custom schema for a singular page.
+	 *
+	 * @param array $existing Inspected head.
+	 */
+	public static function post_output( array $existing ): void {
+		if ( isset( $existing['schema'] ) ) {
 			return;
 		}
-		Head::register( array( self::class, 'output' ) );
+		$post = get_queried_object();
+		if ( ! $post instanceof \WP_Post || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
+			return;
+		}
+		$settings = Settings::site()->get();
+		if ( empty( $settings['modules'][ self::ID ] ) ) {
+			return;
+		}
+		foreach ( Builder::objects( $post, $settings ) as $object ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder::encode encodes JSON safely for a script element.
+			echo Builder::encode( $object );
+		}
 	}
 
 	/**
@@ -149,6 +185,15 @@ final class Schema implements Module {
 					echo '</form>';
 				}
 			}
+		);
+		Navigation::register_page(
+			'appearance',
+			'schema-templates',
+			'schema.templates-page',
+			static function ( array $settings ): void {
+				Controls::render( $settings );
+			},
+			'advanced'
 		);
 	}
 

@@ -56,6 +56,8 @@ register_activation_hook( __FILE__, 'mrqseo_activate' );
 function mrqseo_boot(): void {
 	Content_Source::register();
 	FlagshipSEO\UX\Activity::boot();
+	// Keep undo available after link checking is paused.
+	FlagshipSEO\BrokenLinks\Rollback::register();
 	add_action( 'mrqseo_diagnostics', array( FlagshipSEO\Background\Manager::class, 'report' ), 5 );
 
 	$conflicts = new SeoConflicts();

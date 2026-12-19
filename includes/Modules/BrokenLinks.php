@@ -9,7 +9,6 @@ namespace FlagshipSEO\Modules;
 
 use FlagshipSEO\BrokenLinks\Checker;
 use FlagshipSEO\BrokenLinks\Controls;
-use FlagshipSEO\BrokenLinks\Rollback;
 use FlagshipSEO\BrokenLinks\Slug;
 use FlagshipSEO\Module;
 use FlagshipSEO\UX\Copy;
@@ -40,7 +39,6 @@ final class BrokenLinks implements Module {
 
 	/** Register checks, rollback handlers and admin actions. */
 	public function boot(): void {
-		Rollback::register();
 		Checker::register();
 		Slug::register();
 		$actions = array(

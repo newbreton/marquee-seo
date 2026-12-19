@@ -84,7 +84,7 @@ final class Navigation {
 		if ( '' === $screen ) {
 			$screen = match ( $tab ) {
 				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
-				'identity', 'meta', 'appearance', 'social' => 'appearance',
+				'identity', 'meta', 'appearance', 'social', 'schema-templates' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects', 'ai-discovery' => 'technical',
 				'reports', 'missing', 'internal-links', 'internal-links-more', 'broken-links' => 'links',
 				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',

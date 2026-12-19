@@ -107,6 +107,10 @@ final class Field {
 		foreach ( \FlagshipSEO\Ai\Options::bots() as $id => $bot ) {
 			$advanced[ 'ai-discovery.bot-' . $id ] = 'search' === $bot['group'];
 		}
+		foreach ( \FlagshipSEO\Schema\Options::TOPICS as $topic ) {
+			$basic[ 'schema.publish-' . $topic ] = 'blog' === $topic;
+		}
+		$advanced['schema.entities'] = \FlagshipSEO\Schema\Options::DEFAULT_ENTITIES;
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,

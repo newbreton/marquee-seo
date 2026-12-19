@@ -1,0 +1,62 @@
+{
+  "id": "job-posting",
+  "type": "JobPosting",
+  "topics": [
+    "jobs"
+  ],
+  "match": [
+    "job",
+    "jobs",
+    "career",
+    "careers"
+  ],
+  "nested": {
+    "hiringOrganization": {
+      "@type": "Organization"
+    },
+    "jobLocation": {
+      "@type": "Place",
+      "address": {
+        "@type": "PostalAddress"
+      }
+    }
+  },
+  "fields": [
+    {
+      "id": "title",
+      "property": "title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "date_posted",
+      "property": "datePosted",
+      "type": "date",
+      "required": true
+    },
+    {
+      "id": "organization",
+      "property": "hiringOrganization.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "locality",
+      "property": "jobLocation.address.addressLocality",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "employment_type",
+      "property": "employmentType",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

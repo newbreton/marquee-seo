@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add page details templates: twelve JSON templates with plain editor questions and friendly required-answer prompts, advanced custom field mapping, validated and safely re-encoded custom JSON-LD, per-post override, duplicate entry detection, optional reusable entity post types, safe price-only output rules, and a wizard question that assigns matching templates automatically.
+
+Restrict repairs to matching link addresses, preserve original markup for undo, validate previews, and resume outside checks across background batches.
+
 Add the broken links module: automatic background checks of indexed links resolved from the database first, optional external checks off by default in Advanced view, a plain dashboard count and Links report, previewable forwarding or replacement fixes, exact post content replacements with revision ids and per-change and per-batch undo in the activity log, report-only builder content, and a single-confirmation offer to update links after a page address changes.
 
 Correct relative link handling, exclude layout links, protect spreadsheet downloads and remove report and export cutoffs.

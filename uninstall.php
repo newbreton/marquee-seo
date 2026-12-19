@@ -40,6 +40,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::JOB );
 	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::SYNC_JOB );
 	wp_unschedule_hook( 'mrqseo_broken_links_check' );
+	wp_unschedule_hook( 'mrqseo_broken_links_daily' );
 	$guide = get_transient( 'mrqseo_llms_guide' );
 	for ( $i = 1; $i <= ( $guide['pages'] ?? 0 ); ++$i ) {
 		delete_transient( 'mrqseo_sitemap_llms_' . $i );
@@ -121,6 +122,9 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Images::CACHE, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Options::META, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\InternalLinks\Index::META, '', true );
+	foreach ( array( '_mrqseo_schema_template', '_mrqseo_schema_values', '_mrqseo_schema_map', '_mrqseo_schema_custom', '_mrqseo_schema_invalid' ) as $schema_key ) {
+		delete_metadata( 'post', 0, $schema_key, '', true );
+	}
 	foreach ( array( FlagshipSEO\Editor\Focus::KEYPHRASES, FlagshipSEO\Editor\Focus::PRIORITY, FlagshipSEO\Appearance\Rules::META ) as $key ) {
 		delete_metadata( 'post', 0, $key, '', true );
 		delete_metadata( 'term', 0, $key, '', true );

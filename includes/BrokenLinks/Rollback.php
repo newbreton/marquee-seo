@@ -12,19 +12,65 @@ use FlagshipSEO\Settings;
 use FlagshipSEO\UX\Activity;
 use FlagshipSEO\UX\Copy;
 use WP_Post;
+use FlagshipSEO\Html;
 
 /** Apply content replacements, record revisions and register undo handlers. */
 final class Rollback {
 
 	/**
-	 * Replace exact occurrences in text.
+	 * Plan only matching anchor edits, retaining the original markup for exact undo.
 	 *
-	 * @param string $content     Original text.
-	 * @param string $original    Text to find.
-	 * @param string $replacement Replacement text.
+	 * @param WP_Post $post Source page.
+	 * @param string  $original Indexed destination.
+	 * @param string  $replacement New destination, empty for counts only.
 	 */
-	public static function replace( string $content, string $original, string $replacement ): string {
-		return str_replace( $original, $replacement, $content );
+	public static function plan( WP_Post $post, string $original, string $replacement = '' ): array {
+		$html   = $post->post_content;
+		$base   = (string) get_permalink( $post );
+		$cursor = Html::cursor( $html );
+		$edits  = array();
+		while ( $cursor->next_tag( 'A' ) ) {
+			$href = trim( (string) $cursor->get_attribute( 'href' ) );
+			if ( '' === $href || '#' === $href[0] ) {
+				continue;
+			}
+			$parts = explode( '#', $href, 2 );
+			$url   = \WP_Http::make_absolute_url( (string) preg_replace( '~^(?:\./)+~', '', $parts[0] ), $base );
+			if ( esc_url_raw( $url, array( 'http', 'https' ) ) !== $original ) {
+				continue;
+			}
+			if ( '' === $replacement ) {
+				$edits[] = true;
+				continue;
+			}
+			$start = $cursor->boundary( false );
+			$old   = substr( $html, $start, $cursor->boundary( true ) - $start );
+			$tag   = Html::cursor( $old );
+			if ( ! $tag->next_tag( 'A' ) ) {
+				continue;
+			}
+			$tag->set_attribute( 'href', $replacement . ( isset( $parts[1] ) && ! str_contains( $replacement, '#' ) ? '#' . $parts[1] : '' ) );
+			$updated = $tag->get_updated_html();
+			if ( $old !== $updated ) {
+				$edits[] = array( $start, $old, $updated );
+			}
+		}
+		return $edits;
+	}
+
+	/**
+	 * Apply edits from the end, or reverse them in the opposite order.
+	 *
+	 * @param string $content Stored markup.
+	 * @param array  $edits Ordered changes.
+	 * @param bool   $undo Restore original tags.
+	 */
+	public static function patch( string $content, array $edits, bool $undo = false ): string {
+		foreach ( $undo ? $edits : array_reverse( $edits ) as $edit ) {
+			list( $offset, $before, $after ) = $edit;
+			$content                         = substr_replace( $content, $undo ? $before : $after, $offset, strlen( $undo ? $after : $before ) );
+		}
+		return $content;
 	}
 
 	/** Register undo handlers with the activity log. */
@@ -53,13 +99,19 @@ final class Rollback {
 				continue;
 			}
 			$content = (string) $post->post_content;
-			if ( false === strpos( $content, $original ) ) {
+			$edits   = self::plan( $post, $original, $replacement );
+			if ( ! $edits ) {
 				continue;
 			}
-			$updated = self::replace( $content, $original, $replacement );
+			$updated = self::patch( $content, $edits );
 			$before  = hash( 'sha256', $content );
 			$after   = hash( 'sha256', $updated );
-			$id      = function_exists( 'wp_save_post_revision' ) ? (int) wp_save_post_revision( $post->ID ) : 0;
+			$id      = wp_save_post_revision( $post->ID );
+			if ( ! is_numeric( $id ) || ! $id ) {
+				$revisions = wp_get_post_revisions( $post->ID, array( 'numberposts' => 1 ) );
+				$revision  = reset( $revisions );
+				$id        = $revision && $revision->post_content === $content ? $revision->ID : 0;
+			}
 			wp_update_post(
 				wp_slash(
 					array(
@@ -76,7 +128,8 @@ final class Rollback {
 				'post_id'     => (int) $post->ID,
 				'original'    => $original,
 				'replacement' => $replacement,
-				'revision_id' => $id,
+				'revision_id' => (int) $id,
+				'edits'       => $edits,
 				'before_hash' => $before,
 				'after_hash'  => $after,
 			);
@@ -106,7 +159,7 @@ final class Rollback {
 		if ( ! hash_equals( (string) $context['after_hash'], hash( 'sha256', $content ) ) ) {
 			return false;
 		}
-		$restored = self::replace( $content, (string) $context['replacement'], (string) $context['original'] );
+		$restored = self::patch( $content, $context['edits'], true );
 		if ( ! hash_equals( (string) $context['before_hash'], hash( 'sha256', $restored ) ) ) {
 			return false;
 		}
@@ -144,30 +197,31 @@ final class Rollback {
 			if ( ! hash_equals( (string) $change['after_hash'], hash( 'sha256', $content ) ) ) {
 				return false;
 			}
-			$restored = self::replace( $content, (string) $change['replacement'], (string) $change['original'] );
+			$restored = self::patch( $content, $change['edits'], true );
 			if ( ! hash_equals( (string) $change['before_hash'], hash( 'sha256', $restored ) ) ) {
 				return false;
 			}
 		}
+		$restored_ids = array();
 		foreach ( $changes as $change ) {
-			$post = get_post( (int) $change['post_id'] );
-			if ( ! $post instanceof WP_Post ) {
+			if ( ! self::undo_single( $change ) ) {
+				// Reapply only verified restorations if a later write failed.
+				foreach ( $restored_ids as $prior ) {
+					$post = get_post( $prior['post_id'] );
+					if ( $post && current_user_can( 'edit_post', $post->ID ) && hash_equals( $prior['before_hash'], hash( 'sha256', $post->post_content ) ) ) {
+						wp_update_post(
+							wp_slash(
+								array(
+									'ID'           => $post->ID,
+									'post_content' => self::patch( $post->post_content, $prior['edits'] ),
+								)
+							)
+						);
+					}
+				}
 				return false;
 			}
-			wp_update_post(
-				wp_slash(
-					array(
-						'ID'           => $post->ID,
-						'post_content' => self::replace( (string) $post->post_content, (string) $change['replacement'], (string) $change['original'] ),
-					)
-				)
-			);
-		}
-		foreach ( $changes as $change ) {
-			$current = get_post( (int) $change['post_id'] );
-			if ( ! $current instanceof WP_Post || ! hash_equals( (string) $change['before_hash'], hash( 'sha256', (string) $current->post_content ) ) ) {
-				return false;
-			}
+			$restored_ids[] = $change;
 		}
 		return true;
 	}
@@ -210,7 +264,7 @@ final class Rollback {
 	 * @param mixed $change Candidate record.
 	 */
 	private static function valid_change( mixed $change ): bool {
-		if ( ! is_array( $change ) ) {
+		if ( ! is_array( $change ) || empty( $change['edits'] ) || ! is_array( $change['edits'] ) ) {
 			return false;
 		}
 		$post_id = $change['post_id'] ?? null;

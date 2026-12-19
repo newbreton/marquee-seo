@@ -13,6 +13,7 @@ use FlagshipSEO\Blocks\Options as BlockOptions;
 use FlagshipSEO\BrokenLinks\Options as BrokenOptions;
 use FlagshipSEO\Cleanup\Rules as CleanupRules;
 use FlagshipSEO\Redirects\Rules as RedirectRules;
+use FlagshipSEO\Schema\Options as SchemaOptions;
 use FlagshipSEO\Social\Options;
 use FlagshipSEO\Sitemaps\Policy;
 use FlagshipSEO\Workspace\Options as WorkspaceOptions;
@@ -134,6 +135,7 @@ final class Settings {
 			'blocks'          => BlockOptions::settings( null ),
 			'ai-discovery'    => AiOptions::settings( null ),
 			'broken-links'    => BrokenOptions::settings( null ),
+			'schema'          => SchemaOptions::settings( null ),
 		);
 	}
 
@@ -202,6 +204,7 @@ final class Settings {
 		$settings['blocks']       = BlockOptions::settings( $input['blocks'] ?? null );
 		$settings['ai-discovery'] = AiOptions::settings( $input['ai-discovery'] ?? null );
 		$settings['broken-links'] = BrokenOptions::settings( $input['broken-links'] ?? null );
+		$settings['schema']       = SchemaOptions::settings( $input['schema'] ?? null );
 
 		return $settings;
 	}

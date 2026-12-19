@@ -1,0 +1,53 @@
+{
+  "id": "recipe",
+  "type": "Recipe",
+  "topics": [
+    "recipes"
+  ],
+  "match": [
+    "recipe",
+    "recipes",
+    "food",
+    "cooking"
+  ],
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "ingredients",
+      "property": "recipeIngredient",
+      "type": "list",
+      "required": true
+    },
+    {
+      "id": "instructions",
+      "property": "recipeInstructions",
+      "type": "list",
+      "required": true,
+      "item_type": "HowToStep",
+      "item_key": "text"
+    },
+    {
+      "id": "prep_time",
+      "property": "prepTime",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "cook_time",
+      "property": "cookTime",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": false
+    }
+  ]
+}

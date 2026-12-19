@@ -1,0 +1,60 @@
+{
+  "id": "product",
+  "type": "Product",
+  "topics": [
+    "products"
+  ],
+  "match": [
+    "product",
+    "products",
+    "shop",
+    "store"
+  ],
+  "exclude_if": "woocommerce",
+  "nested": {
+    "offers": {
+      "@type": "Offer"
+    },
+    "brand": {
+      "@type": "Brand"
+    }
+  },
+  "require_together": {
+    "offers": [
+      "price",
+      "currency"
+    ]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "brand",
+      "property": "brand.name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "price",
+      "property": "offers.price",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "currency",
+      "property": "offers.priceCurrency",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

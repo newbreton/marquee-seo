@@ -7,7 +7,6 @@
 
 namespace FlagshipSEO\BrokenLinks;
 
-use FlagshipSEO\InternalLinks\Index;
 use FlagshipSEO\Redirects\Rules;
 use FlagshipSEO\Settings;
 use FlagshipSEO\UX\Activity;
@@ -33,16 +32,17 @@ final class Fixes {
 				continue;
 			}
 			$post = get_post( $post_id );
-			if ( ! $post instanceof WP_Post ) {
+			if ( ! $post instanceof WP_Post || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password || isset( $map[ $post_id ] ) ) {
 				continue;
 			}
-			$count           = '' !== $url ? substr_count( (string) $post->post_content, $url ) : 0;
+			$count           = count( Rollback::plan( $post, $url ) );
 			$map[ $post_id ] = array(
 				'post_id'     => $post_id,
 				'title'       => wp_strip_all_tags( get_the_title( $post ) ),
 				'edit'        => (string) get_edit_post_link( $post, 'raw' ),
 				'url'         => (string) $entry['source_url'],
 				'occurrences' => $count,
+				'hash'        => hash( 'sha256', $post->post_content ),
 				'editable'    => $count > 0 && current_user_can( 'edit_post', $post_id ),
 				'external'    => ! empty( $entry['external'] ),
 			);
@@ -57,7 +57,7 @@ final class Fixes {
 	 */
 	public static function redirect_allowed( string $url ): bool {
 		$path = Rules::path( $url, home_url( '/' ) );
-		return null !== $path && '/' !== $path;
+		return null !== $path && '/' !== $path && ! empty( Settings::site()->get()['modules']['redirects'] );
 	}
 
 	/**
@@ -69,24 +69,28 @@ final class Fixes {
 	public static function redirect( string $original, string $replacement ): bool {
 		$source = Rules::path( $original, home_url( '/' ) );
 		$target = Rules::path( $replacement, home_url( '/' ) );
-		if ( null === $source || null === $target || '/' === $source || $source === $target ) {
+		if ( ! self::redirect_allowed( $original ) || null === $source || null === $target || '/' === $source || $source === $target ) {
 			return false;
 		}
 		$raw = get_option( Settings::OPTION );
 		if ( ! is_array( $raw ) ) {
 			return false;
 		}
-		$source_key           = Rules::key( $source );
-		$before               = Rules::normalize( $raw['redirects'] ?? array() );
-		$rules                = $before;
-		$rules[ $source_key ] = array(
-			'source'  => $source,
-			'target'  => $target,
-			'code'    => 301,
-			'enabled' => true,
-		);
-		$rules                = Rules::normalize( array_values( $rules ) );
-		if ( empty( $rules[ $source_key ] ) || true !== $rules[ $source_key ]['enabled'] || $target !== $rules[ $source_key ]['target'] ) {
+		$source_key = Rules::key( $source );
+		$before     = Rules::normalize( $raw['redirects'] ?? array() );
+		try {
+			$rules = Rules::change(
+				$before,
+				array(
+					'operation' => 'add',
+					'source'    => $source,
+					'target'    => $target,
+					'code'      => 301,
+					'enabled'   => true,
+				),
+				home_url( '/' )
+			);
+		} catch ( \InvalidArgumentException $error ) {
 			return false;
 		}
 		$raw['redirects'] = $rules;
@@ -122,23 +126,13 @@ final class Fixes {
 		if ( '' === $original || '' === $replacement || $original === $replacement ) {
 			return array();
 		}
-		if ( ! $post_ids ) {
-			foreach ( Checker::entries_for( $original ) as $entry ) {
-				$post_ids[] = (int) ( $entry['source_id'] ?? 0 );
-			}
-		}
-		$post_ids = array_values( array_unique( array_filter( array_map( 'intval', $post_ids ) ) ) );
-		$changes  = array();
-		foreach ( $post_ids as $id ) {
-			$post = get_post( $id );
-			if ( ! $post instanceof WP_Post || ! current_user_can( 'edit_post', $post->ID ) ) {
-				continue;
-			}
-			if ( false === strpos( (string) $post->post_content, $original ) ) {
+		$changes = array();
+		foreach ( self::preview( $original ) as $row ) {
+			if ( ! $row['editable'] || ( $post_ids && ! in_array( $row['post_id'], $post_ids, true ) ) ) {
 				continue;
 			}
 			$changes[] = array(
-				'post_id'     => $post->ID,
+				'post_id'     => $row['post_id'],
 				'original'    => $original,
 				'replacement' => $replacement,
 			);
@@ -166,7 +160,7 @@ final class Fixes {
 			}
 			$seen[ $post_id ] = true;
 			$post             = get_post( $post_id );
-			if ( ! $post instanceof WP_Post || false !== strpos( (string) $post->post_content, $original ) ) {
+			if ( ! $post instanceof WP_Post || Rollback::plan( $post, $original ) ) {
 				continue;
 			}
 			$list[] = array(

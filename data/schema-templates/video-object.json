@@ -1,0 +1,50 @@
+{
+  "id": "video-object",
+  "type": "VideoObject",
+  "topics": [
+    "videos"
+  ],
+  "match": [
+    "video",
+    "videos",
+    "watch"
+  ],
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "thumbnail_url",
+      "property": "thumbnailUrl",
+      "type": "url",
+      "required": true
+    },
+    {
+      "id": "upload_date",
+      "property": "uploadDate",
+      "type": "datetime",
+      "required": true
+    },
+    {
+      "id": "content_url",
+      "property": "contentUrl",
+      "type": "url",
+      "required": false
+    },
+    {
+      "id": "duration",
+      "property": "duration",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

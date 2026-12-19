@@ -1,0 +1,44 @@
+{
+  "id": "course",
+  "type": "Course",
+  "topics": [
+    "courses"
+  ],
+  "match": [
+    "course",
+    "courses",
+    "class",
+    "classes"
+  ],
+  "nested": {
+    "provider": {
+      "@type": "Organization"
+    }
+  },
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "provider",
+      "property": "provider.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "url",
+      "property": "url",
+      "type": "url",
+      "required": false
+    }
+  ]
+}

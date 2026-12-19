@@ -229,11 +229,19 @@ In the editor, a "You could link to these pages" section suggests related pages 
 
 ## Links that lead nowhere
 
-The broken links module checks the stored link index in the background. Internal links are resolved from the WordPress database first, so checking your own links never contacts your own server over the network. External checking is off by default and appears only in Advanced view with a plain warning that it contacts other websites and can be slow.
+The broken links module checks the stored link index in the background. It checks internal addresses against WordPress posts and forwarding rules. If the internal links module is paused, it reads rendered pages in the background. Custom routes may need manual verification. External checking is off by default and appears only in Advanced view with a plain warning that it contacts other websites and can be slow. It checks up to 50 distinct outside links per page, five requests per batch, and reports HTTP 404 and 410 responses. It does not follow external redirects. Results are cached for 12 hours.
 
-The Dashboard card "Links that lead nowhere" shows the current count. Links opens the report for links that no longer reach a working page. Each row offers "Fix it" with a preview before saving: add a forwarding rule or replace the address in normal page text. Bulk replacement changes only normal post content; pages whose text is stored somewhere else stay report-only. Every replacement stores the page ID, the exact original and replacement strings, a revision id and content hashes, and is logged in Activity so you can undo one change or a whole batch. Forwarding rule fixes are logged and undoable too.
+The Dashboard card "Links that lead nowhere" shows the current count. Links opens the report for links that no longer reach a working page. Each row offers "Fix it" with a preview before saving: add a forwarding rule or replace matching link addresses in the page editor. Bulk replacement changes only normal post content; pages whose text is stored somewhere else stay report-only. Every replacement stores the page ID, the exact original and replacement strings, a revision id and content hashes, and is logged in Activity so you can undo one change or a whole batch. Forwarding rule fixes are logged and undoable too.
 
-When you change the address of a published page, the Links report offers one confirmation to update pages that still point at the old address. Only pages whose normal text contains the old address are changed when you confirm.
+When you change the address of a published page, the Links report offers one confirmation to update pages that still point at the old address. The background scan finds matching links. Confirmation edits only matching anchor addresses in the WordPress editor. Undo checks the saved page for later edits before restoring the original markup.
+
+## Page details and reusable entries
+
+The schema module adds twelve page detail templates stored as JSON in `data/schema-templates`: Event, Job, How-to guide, Course, Book, Podcast, Data set, Recipe, Video, Service, Product and App or tool. In the editor, choosing a template adds plain questions instead of custom field mapping. Required questions show a friendly prompt to add what search engines need, never an error. Missing required answers simply keep incomplete data off the page. Product is offered only when WooCommerce is not active, and prices appear only when both a real price and currency are supplied. Ratings and reviews are never invented.
+
+Advanced view adds mapping each answer to a custom field or ACF key, a custom JSON-LD box that is validated, re-encoded with script-closing sequences neutralized, per-post template override and custom data override, and duplicate entry detection with a plain warning. It also adds a Page details settings tab listing templates and an optional switch for private reusable post types for people, places, products, services and topics with plain explanations.
+
+The setup wizard asks "What do you publish?" with checkboxes for blog posts, events, recipes, courses, jobs, videos, products and services. Chosen topics enable automatic template matching by category, tag, page type or address, and the step explains what extra details will be asked for.
 
 ## Reading content
 

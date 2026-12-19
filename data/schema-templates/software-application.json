@@ -1,0 +1,47 @@
+{
+  "id": "software-application",
+  "type": "SoftwareApplication",
+  "topics": [
+    "blog",
+    "products"
+  ],
+  "match": [
+    "app",
+    "apps",
+    "software",
+    "tool",
+    "tools"
+  ],
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "id": "category",
+      "property": "applicationCategory",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "operating_system",
+      "property": "operatingSystem",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "url",
+      "property": "url",
+      "type": "url",
+      "required": false
+    }
+  ]
+}

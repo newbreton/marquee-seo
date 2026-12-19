@@ -1,0 +1,60 @@
+{
+  "id": "event",
+  "type": "Event",
+  "topics": [
+    "events"
+  ],
+  "match": [
+    "event",
+    "events"
+  ],
+  "nested": {
+    "location": {
+      "@type": "Place"
+    }
+  },
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "start_date",
+      "property": "startDate",
+      "type": "datetime",
+      "required": true
+    },
+    {
+      "id": "end_date",
+      "property": "endDate",
+      "type": "datetime",
+      "required": false
+    },
+    {
+      "id": "location_name",
+      "property": "location.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "location_address",
+      "property": "location.address",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "id": "url",
+      "property": "url",
+      "type": "url",
+      "required": false
+    }
+  ]
+}

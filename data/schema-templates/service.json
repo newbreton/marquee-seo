@@ -1,0 +1,42 @@
+{
+  "id": "service",
+  "type": "Service",
+  "topics": [
+    "services"
+  ],
+  "match": [
+    "service",
+    "services"
+  ],
+  "nested": {
+    "provider": {
+      "@type": "Organization"
+    }
+  },
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "description",
+      "property": "description",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "id": "provider",
+      "property": "provider.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "area",
+      "property": "areaServed",
+      "type": "text",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "book",
+  "type": "Book",
+  "topics": [
+    "blog"
+  ],
+  "match": [
+    "book",
+    "books"
+  ],
+  "nested": {
+    "author": {
+      "@type": "Person"
+    }
+  },
+  "fields": [
+    {
+      "id": "name",
+      "property": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "author",
+      "property": "author.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "isbn",
+      "property": "isbn",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "url",
+      "property": "url",
+      "type": "url",
+      "required": false
+    }
+  ]
+}

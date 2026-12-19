@@ -145,6 +145,7 @@ final class Panel {
 			</div>
 			<?php do_action( 'mrqseo_editor_snippet_controls', $subject ); ?>
 			<?php do_action( 'mrqseo_editor_social_controls', $subject, $preview ); ?>
+			<?php do_action( 'mrqseo_editor_schema', $subject ); ?>
 			<div id="mrqseo-editor-analysis" data-mrqseo-analysis>
 				<?php
 				/**
