@@ -16,6 +16,7 @@ use FlagshipSEO\Redirects\Rules as RedirectRules;
 use FlagshipSEO\Schema\Options as SchemaOptions;
 use FlagshipSEO\Social\Options;
 use FlagshipSEO\Sitemaps\Policy;
+use FlagshipSEO\Woo\Options as WooOptions;
 use FlagshipSEO\Workspace\Options as WorkspaceOptions;
 
 /** Reads, registers, and sanitizes the site's single option. */
@@ -44,6 +45,7 @@ final class Settings {
 				Modules\Redirects::ID                => true,
 				Modules\Workspace::ID                => true,
 				Modules\Migration::ID                => true,
+				Modules\WooCommerce::ID              => false,
 			)
 		);
 	}
@@ -123,6 +125,7 @@ final class Settings {
 			'title_templates' => array(
 				'contexts'   => self::TITLE_TEMPLATES,
 				'post_types' => array(),
+				'taxonomies' => array(),
 			),
 			'delete_data'     => false,
 			'appearance'      => Rules::settings( null ),
@@ -137,6 +140,7 @@ final class Settings {
 			'ai-discovery'    => AiOptions::settings( null ),
 			'broken-links'    => BrokenOptions::settings( null ),
 			'schema'          => SchemaOptions::settings( null ),
+			'woocommerce'     => WooOptions::settings( null ),
 		);
 	}
 
@@ -206,6 +210,7 @@ final class Settings {
 		$settings['ai-discovery'] = AiOptions::settings( $input['ai-discovery'] ?? null );
 		$settings['broken-links'] = BrokenOptions::settings( $input['broken-links'] ?? null );
 		$settings['schema']       = SchemaOptions::settings( $input['schema'] ?? null );
+		$settings['woocommerce']  = WooOptions::settings( $input['woocommerce'] ?? null );
 
 		return $settings;
 	}
@@ -268,9 +273,20 @@ final class Settings {
 			}
 		}
 
+		$taxonomies = array();
+		if ( is_array( $input['taxonomies'] ?? null ) ) {
+			foreach ( $input['taxonomies'] as $taxonomy => $template ) {
+				$value = $this->sanitize_template( $template );
+				if ( '' !== $value && preg_match( '/\A[a-z0-9_-]{1,32}\z/', (string) $taxonomy ) ) {
+					$taxonomies[ $taxonomy ] = $value;
+				}
+			}
+		}
+
 		return array(
 			'contexts'   => $contexts,
 			'post_types' => $overrides,
+			'taxonomies' => $taxonomies,
 		);
 	}
 

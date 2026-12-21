@@ -54,6 +54,9 @@ return array(
 	'meta.types'       => array(
 		'label' => __( 'Different titles for specific kinds of content', 'flagship-seo' ),
 	),
+	'meta.taxonomies'  => array(
+		'label' => __( 'Different titles for groups of posts', 'flagship-seo' ),
+	),
 	'meta.bar'         => array(
 		'label' => __( 'What search engines see', 'flagship-seo' ),
 	),

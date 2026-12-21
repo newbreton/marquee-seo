@@ -32,6 +32,7 @@ use FlagshipSEO\Modules\Schema;
 use FlagshipSEO\Modules\SeoConflicts;
 use FlagshipSEO\Modules\Social;
 use FlagshipSEO\Modules\Sitemaps;
+use FlagshipSEO\Modules\WooCommerce;
 use FlagshipSEO\Modules\Workspace;
 use FlagshipSEO\Settings;
 
@@ -83,7 +84,8 @@ function mrqseo_boot(): void {
 		new Cleanup( $settings ),
 		new ImageSeo( $settings, __FILE__ ),
 		new Workspace( $settings, __FILE__ ),
-		new Migration( __FILE__ )
+		new Migration( __FILE__ ),
+		new WooCommerce()
 	);
 
 	// The first location can be created before public output is enabled.

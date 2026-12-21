@@ -245,6 +245,14 @@ In Advanced view, administrators can enable reusable records under Appearance > 
 
 The setup wizard asks "What do you publish?" with checkboxes for blog posts, events, recipes, courses, jobs, videos, products and services. Chosen topics enable automatic template matching by category, tag, page type or address, and the step explains what extra details will be asked for.
 
+## WooCommerce
+
+When WooCommerce is active, the WooCommerce module turns on by itself and adds one plain notice. It uses the product data WooCommerce already publishes instead of adding a second product description. It copies only the SKU and barcode values WooCommerce stores into WooCommerce's own product data. No codes are guessed or invented.
+
+The cart, checkout and account pages are hidden from search. Products hidden from the shop or from search are left out of the sitemap. Product category pages get a sensible title pattern, `%term% - Site name`, unless you set your own pattern under Appearance > Search titles or write a title for that category.
+
+All three helpers are switches in Advanced view under Technical > WooCommerce, and the dashboard shows one simple card explaining what is on. The module adds no tables or options of its own and changing or turning it off never changes WooCommerce data. It loads only while WooCommerce is active.
+
 ## Business locations
 
 In guided setup, answer “Do customers visit a physical place?” to publish your first location. Administrators can also open **Locations → Add New**. Publishing the first unprotected location turns on the module. Pause it under **Flagship SEO → Tools → Modules** without deleting your records. Later edits respect that choice.

@@ -240,6 +240,19 @@ final class SettingsPage {
 					)
 				);
 			}
+			echo '<h2>' . esc_html( Copy::text( 'meta.taxonomies' ) ) . '</h2>';
+			foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+				Field::render(
+					'meta.type',
+					'text',
+					array(
+						'name'        => Settings::OPTION . '[title_templates][taxonomies][' . $taxonomy->name . ']',
+						'value'       => $templates['taxonomies'][ $taxonomy->name ] ?? '',
+						'subject'     => $taxonomy->labels->name,
+						'placeholder' => $templates['contexts']['archive'],
+					)
+				);
+			}
 			submit_button( Copy::text( 'ui.save' ) );
 			?>
 		</form>

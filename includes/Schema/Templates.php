@@ -8,6 +8,7 @@
 namespace FlagshipSEO\Schema;
 
 use FlagshipSEO\UX\Copy;
+use FlagshipSEO\Woo\Options as WooOptions;
 use WP_Post;
 
 /** Load validated templates and match pages automatically. */
@@ -24,7 +25,7 @@ final class Templates {
 	 * Whether WooCommerce already provides product data.
 	 */
 	public static function woocommerce_active(): bool {
-		return class_exists( 'WooCommerce' ) || defined( 'WC_VERSION' );
+		return WooOptions::active();
 	}
 
 	/**

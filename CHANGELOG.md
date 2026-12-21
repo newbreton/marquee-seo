@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Add the WooCommerce compatibility module: turns on by itself with one notice when WooCommerce is active, hides cart, checkout and account pages from search, leaves hidden products out of the sitemap, adds WooCommerce's stored SKU and barcode to its own product data without duplicating it, and supplies a default title pattern for product categories. Advanced-only switches, one dashboard card and stub-based tests.
+
 Add business locations with guided setup, weekly and special hours, optional coordinates, a Locations block, a shortcode and homepage search data.
 
 Connect reusable titles to page details. Switch editor questions immediately, retain answers per template, validate custom data and skip unused templates on public pages.

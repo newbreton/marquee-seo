@@ -85,12 +85,13 @@ final class Navigation {
 			$screen = match ( $tab ) {
 				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
 				'identity', 'meta', 'appearance', 'social', 'schema-templates' => 'appearance',
-				'sitemaps', 'cleanup', 'redirects', 'ai-discovery' => 'technical',
+				'sitemaps', 'cleanup', 'redirects', 'ai-discovery', 'woocommerce' => 'technical',
 				'reports', 'missing', 'internal-links', 'internal-links-more', 'broken-links' => 'links',
 				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
 				'ai-visits' => 'dashboard',
 				'internal-links-card' => 'dashboard',
-				'broken-links-card' => 'dashboard',
+				'broken-links-card'   => 'dashboard',
+				'woocommerce-card'    => 'dashboard',
 				default => 'dashboard',
 			};
 		}

@@ -29,6 +29,7 @@ final class Field {
 		);
 		$basic    = array(
 			'local.switch'             => false,
+			'woocommerce.switch'       => false,
 			'local.visits'             => false,
 			'schema.title'             => $identity['site_title'],
 			'schema.tagline'           => $identity['tagline'],
@@ -118,6 +119,9 @@ final class Field {
 		}
 		$advanced['local.latitude']  = '';
 		$advanced['local.longitude'] = '';
+		foreach ( \FlagshipSEO\Woo\Options::DEFAULTS as $key => $default ) {
+			$advanced[ 'woocommerce.' . $key ] = $default;
+		}
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,

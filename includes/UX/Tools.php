@@ -146,6 +146,19 @@ final class Tools {
 			$data['modules']['local'] = $portable['modules']['local'];
 			$data['modules']          = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
 		}
+		// Keep the WooCommerce switch when restoring a backup from before the module.
+		if ( is_array( $data['modules'] ?? null ) && ! array_key_exists( 'woocommerce', $data['modules'] ) && isset( $portable['modules']['woocommerce'] ) ) {
+			$data['modules']['woocommerce'] = $portable['modules']['woocommerce'];
+			$data['modules']                = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
+		}
+		// Backups made before WooCommerce settings existed preserve the destination choices.
+		if ( is_array( $data ) && ! array_key_exists( 'woocommerce', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['woocommerce'] ) ) {
+			$data['woocommerce'] = $portable['woocommerce'];
+		}
+		// Backups made before taxonomy title patterns existed preserve the destination choices.
+		if ( is_array( $data ) && is_array( $data['title_templates'] ?? null ) && ! array_key_exists( 'taxonomies', $data['title_templates'] ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['title_templates']['taxonomies'] ) ) {
+			$data['title_templates']['taxonomies'] = $portable['title_templates']['taxonomies'];
+		}
 		// Backups made before the blocks module existed preserve the destination choice.
 		if ( is_array( $data ) && ! array_key_exists( 'blocks', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['blocks'] ) ) {
 			$data['blocks'] = $portable['blocks'];

@@ -68,6 +68,7 @@ final class Detection {
 			'redirects'         => $site,
 			'workspace'         => $content,
 			'migration'         => $content,
+			'woocommerce'       => static fn() => \FlagshipSEO\Woo\Options::active(),
 			'seo-conflicts'     => static fn() => function_exists( 'get_option' ),
 		) as $id => $condition ) {
 			if ( ! isset( self::$tests[ $id ] ) ) {

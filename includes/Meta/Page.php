@@ -49,10 +49,12 @@ final class Page {
 	 * @return string Selected template.
 	 */
 	public function template( array $templates ): string {
-		$contexts = $templates['contexts'];
+		$templates  = apply_filters( 'mrqseo_title_templates', $templates, $this->queried );
+		$contexts   = $templates['contexts'];
+		$taxonomies = isset( $templates['taxonomies'] ) && is_array( $templates['taxonomies'] ) ? $templates['taxonomies'] : array();
 		if ( null !== $this->preview_subject ) {
 			if ( $this->preview_subject instanceof WP_Term ) {
-				return $contexts['archive'];
+				return $taxonomies[ $this->preview_subject->taxonomy ] ?? $contexts['archive'];
 			}
 			if ( 'page' === get_option( 'show_on_front' ) ) {
 				if ( (int) get_option( 'page_on_front' ) === $this->preview_subject->ID ) {
@@ -69,6 +71,7 @@ final class Page {
 			is_search() => $contexts['search'],
 			is_front_page() => $contexts['home'],
 			is_singular() && $this->queried instanceof WP_Post => $templates['post_types'][ $this->queried->post_type ] ?? $contexts['singular'],
+			$this->queried instanceof WP_Term => $taxonomies[ $this->queried->taxonomy ] ?? $contexts['archive'],
 			default => $contexts['archive'],
 		};
 	}
