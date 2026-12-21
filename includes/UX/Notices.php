@@ -57,6 +57,10 @@ final class Notices {
 		}
 		$hidden        = (array) get_user_meta( get_current_user_id(), self::key(), true );
 		$hidden[ $id ] = true;
+		if ( 'automatic-features-shop' === $id ) {
+			// Removing the shop must not revive the original recommendations.
+			$hidden['automatic-features'] = true;
+		}
 		update_user_meta( get_current_user_id(), self::key(), $hidden );
 		$referer = wp_get_referer();
 		wp_safe_redirect( $referer ? $referer : Navigation::url() );

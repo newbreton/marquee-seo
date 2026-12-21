@@ -29,7 +29,6 @@ final class Field {
 		);
 		$basic    = array(
 			'local.switch'             => false,
-			'woocommerce.switch'       => false,
 			'local.visits'             => false,
 			'schema.title'             => $identity['site_title'],
 			'schema.tagline'           => $identity['tagline'],
@@ -117,11 +116,14 @@ final class Field {
 		foreach ( array( 'name', 'street', 'city', 'region', 'postal', 'country', 'phone', 'email', 'area' ) as $field ) {
 			$basic[ 'local.' . $field ] = '';
 		}
-		$advanced['local.latitude']  = '';
-		$advanced['local.longitude'] = '';
+		$advanced['local.latitude']     = '';
+		$advanced['local.longitude']    = '';
+		$advanced['woocommerce.switch'] = false;
 		foreach ( \FlagshipSEO\Woo\Options::DEFAULTS as $key => $default ) {
 			$advanced[ 'woocommerce.' . $key ] = $default;
 		}
+		$advanced['markdown.switch'] = false;
+		$advanced['markdown.accept'] = \FlagshipSEO\Markdown\Options::DEFAULT_ACCEPT;
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,

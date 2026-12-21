@@ -46,6 +46,10 @@ final class WooCommerce implements Module {
 
 	/** Register the advanced settings tab and dashboard card. */
 	public function register_pages(): void {
+		if ( ! Options::active() ) {
+			return;
+		}
+		add_action( 'mrqseo_dashboard_cards', array( Controls::class, 'dashboard' ) );
 		Navigation::register_page(
 			'technical',
 			'woocommerce',
@@ -54,14 +58,6 @@ final class WooCommerce implements Module {
 				Controls::page( $options );
 			},
 			'advanced'
-		);
-		Navigation::register_page(
-			'dashboard',
-			'woocommerce-card',
-			'woocommerce.card',
-			static function ( array $options ): void {
-				Controls::dashboard( $options );
-			}
 		);
 	}
 }

@@ -158,13 +158,25 @@ final class Detection {
 		if ( ! current_user_can( 'manage_options' ) || ( ! Navigation::screen() && ! ( $screen && 'plugins' === $screen->base ) ) ) {
 			return;
 		}
-		$state = get_option( self::STATE, array() );
-		$ids   = array_intersect_key( $state['enabled'] ?? array(), array_filter( Settings::site()->get()['modules'] ) );
+		$state  = get_option( self::STATE, array() );
+		$ids    = array_intersect_key( $state['enabled'] ?? array(), array_filter( Settings::site()->get()['modules'] ) );
+		$notice = 'automatic-features';
+		if ( isset( $ids['woocommerce'] ) ) {
+			if ( ! \FlagshipSEO\Woo\Options::active() ) {
+				unset( $ids['woocommerce'] );
+			} else {
+				$notice = 'automatic-features-shop';
+				$hidden = get_user_meta( get_current_user_id(), Notices::key(), true );
+				if ( ! empty( $hidden['automatic-features'] ) ) {
+					$ids = array( 'woocommerce' => true );
+				}
+			}
+		}
 		if ( $ids ) {
 			self::defaults();
 			$items = array_map( static fn( $row ) => $row[1], array_intersect_key( self::$tests, $ids ) );
 			if ( $items ) {
-				Notices::add( 'automatic-features', Copy::text( 'ui.detected' ), 'info', '', $items );
+				Notices::add( $notice, Copy::text( 'ui.detected' ), 'info', '', $items );
 			}
 		}
 	}

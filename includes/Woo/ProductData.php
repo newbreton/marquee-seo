@@ -18,24 +18,30 @@ final class ProductData {
 	 * @return mixed Product data.
 	 */
 	public static function merge( mixed $markup, mixed $product = null ): mixed {
-		if ( ! is_array( $markup ) || ! is_object( $product ) || ! Options::active() || empty( Options::current()['product-identifiers'] ) ) {
+		if ( ! is_array( $markup ) || ! $markup || ! is_object( $product ) || ! Options::active() || empty( Options::current()['product-identifiers'] ) ) {
 			return $markup;
 		}
 		$spec = require dirname( __DIR__, 2 ) . '/data/woocommerce.php';
 		foreach ( $spec['identifiers'] as $property => $method ) {
-			if ( ! method_exists( $product, $method ) ) {
+			$existing = $markup[ $property ] ?? '';
+			if ( ! is_string( $existing ) || '' !== trim( $existing ) ) {
+				continue;
+			}
+			if ( 'gtin' === $property && array_intersect_key( $markup, array_flip( $spec['gtin_aliases'] ) ) ) {
+				continue;
+			}
+			if ( ! method_exists( $product, $method ) || ! is_callable( array( $product, $method ) ) ) {
 				continue;
 			}
 			$value = $product->$method();
-			if ( ! is_scalar( $value ) ) {
+			if ( ! is_string( $value ) && ! is_int( $value ) ) {
 				continue;
 			}
-			$value = sanitize_text_field( trim( (string) $value ) );
-			if ( '' === $value ) {
+			$value = trim( (string) $value );
+			if ( '' === $value || sanitize_text_field( $value ) !== $value ) {
 				continue;
 			}
-			$existing = $markup[ $property ] ?? '';
-			if ( is_scalar( $existing ) && '' !== trim( (string) $existing ) ) {
+			if ( 'gtin' === $property && ! preg_match( '/^(?:[0-9]{8}|[0-9]{12,14})$/D', $value ) ) {
 				continue;
 			}
 			$markup[ $property ] = $value;

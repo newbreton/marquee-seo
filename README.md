@@ -249,9 +249,19 @@ The setup wizard asks "What do you publish?" with checkboxes for blog posts, eve
 
 When WooCommerce is active, the WooCommerce module turns on by itself and adds one plain notice. It uses the product data WooCommerce already publishes instead of adding a second product description. It copies only the SKU and barcode values WooCommerce stores into WooCommerce's own product data. No codes are guessed or invented.
 
-The cart, checkout and account pages are hidden from search. Products hidden from the shop or from search are left out of the sitemap. Product category pages get a sensible title pattern, `%term% - Site name`, unless you set your own pattern under Appearance > Search titles or write a title for that category.
+The cart, checkout and account pages are hidden from search. Products marked Hidden in WooCommerce stay out of the sitemap. Shop-only and search-only products remain eligible. Product category pages get a sensible title pattern, `%term% - Site name`, unless you set your own pattern under Appearance > Search titles or write a title for that category.
 
-All three helpers are switches in Advanced view under Technical > WooCommerce, and the dashboard shows one simple card explaining what is on. The module adds no tables or options of its own and changing or turning it off never changes WooCommerce data. It loads only while WooCommerce is active.
+In Advanced view, use Technical > WooCommerce to choose which features to use, or Tools > Modules to pause the integration. One dashboard card lists the active choices. The module adds no tables or options of its own and changing or turning it off never changes WooCommerce data. It loads only while WooCommerce is active.
+
+## Markdown copies
+
+An optional Markdown module is off by default. It is for site owners who were asked for Markdown files or want a text-only copy of each page that some AI tools can read more easily; most sites do not need it. Switch it on in Advanced view under Technical > Markdown.
+
+When enabled, a public page can be read as Markdown by adding `.md` to its web address, for example `https://example.com/about.md`. Plain permalinks use a `mrqseo_markdown=1` query parameter instead. The copy has four front matter lines: title, url, updated and description, followed by the page content converted to Markdown. Headings, paragraphs, lists, tables, links, images with alt text, code and quotes are kept. Scripts, navigation and theme furniture are removed.
+
+Advanced view also has an optional switch to answer requests that ask for Markdown in their request header. Turn it on only if your site caching keeps versions apart. When it is on, responses send `Vary: Accept`; when it is off, the header is never sent. The page head also gains an alternate link tag pointing at the `.md` address.
+
+Hidden pages (marked Noindex), private pages, drafts and password-protected pages have no Markdown copy. A missing or hidden page returns the normal missing page response. Markdown is generated from the same rendered content the rest of the plugin uses, cached against the page's last modified time and cleared when the page changes. Nothing is written to disk.
 
 ## Business locations
 

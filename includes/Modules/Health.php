@@ -151,6 +151,10 @@ final class Health implements Module {
 					} else {
 						echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.paused' ) ) . '</a></p>';
 					}
+					if ( 'health' === $tab ) {
+						/** Display optional information cards on the main dashboard. */
+						do_action( 'mrqseo_dashboard_cards', $options );
+					}
 				}
 			);
 		}

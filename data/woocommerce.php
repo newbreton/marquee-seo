@@ -15,5 +15,6 @@ return array(
 		'sku'  => 'get_sku',
 		'gtin' => 'get_global_unique_id',
 	),
+	'gtin_aliases'      => array( 'gtin8', 'gtin12', 'gtin13', 'gtin14' ),
 	'category_template' => '%term% %sep% %sitename% %sep% %page%',
 );

@@ -11,7 +11,7 @@ namespace FlagshipSEO\Woo;
 final class Sitemap {
 
 	/**
-	 * Exclude products hidden from the catalog or from search.
+	 * Exclude products hidden from both the catalog and search.
 	 *
 	 * @param array  $args      Sitemap query arguments.
 	 * @param string $post_type Sitemap post type.
@@ -26,22 +26,26 @@ final class Sitemap {
 		if ( ! taxonomy_exists( $tax ) ) {
 			return $args;
 		}
-		$hidden = array(
-			'taxonomy'         => $tax,
-			'field'            => 'slug',
-			'terms'            => $spec['visibility']['terms'],
-			'operator'         => 'NOT IN',
-			'include_children' => false,
-		);
-		$query  = isset( $args['tax_query'] ) && is_array( $args['tax_query'] ) && $args['tax_query'] ? $args['tax_query'] : array();
+		// A product is visible if either WooCommerce channel remains open.
+		$visible = array( 'relation' => 'OR' );
+		foreach ( $spec['visibility']['terms'] as $term ) {
+			$visible[] = array(
+				'taxonomy'         => $tax,
+				'field'            => 'slug',
+				'terms'            => array( $term ),
+				'operator'         => 'NOT IN',
+				'include_children' => false,
+			);
+		}
+		$query = isset( $args['tax_query'] ) && is_array( $args['tax_query'] ) && $args['tax_query'] ? $args['tax_query'] : array();
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Restrict the native sitemap query to visible products.
 		$args['tax_query'] = $query
 			? array(
 				'relation' => 'AND',
 				$query,
-				$hidden,
+				$visible,
 			)
-			: array( $hidden );
+			: array( $visible );
 		return $args;
 	}
 }

@@ -155,6 +155,15 @@ final class Tools {
 		if ( is_array( $data ) && ! array_key_exists( 'woocommerce', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['woocommerce'] ) ) {
 			$data['woocommerce'] = $portable['woocommerce'];
 		}
+		// Keep the Markdown switch when restoring a backup from before the module.
+		if ( is_array( $data['modules'] ?? null ) && ! array_key_exists( 'markdown', $data['modules'] ) && isset( $portable['modules']['markdown'] ) ) {
+			$data['modules']['markdown'] = $portable['modules']['markdown'];
+			$data['modules']             = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
+		}
+		// Backups made before Markdown settings existed preserve the destination choices.
+		if ( is_array( $data ) && ! array_key_exists( 'markdown', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['markdown'] ) ) {
+			$data['markdown'] = $portable['markdown'];
+		}
 		// Backups made before taxonomy title patterns existed preserve the destination choices.
 		if ( is_array( $data ) && is_array( $data['title_templates'] ?? null ) && ! array_key_exists( 'taxonomies', $data['title_templates'] ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['title_templates']['taxonomies'] ) ) {
 			$data['title_templates']['taxonomies'] = $portable['title_templates']['taxonomies'];
@@ -174,6 +183,17 @@ final class Tools {
 		// Backups made before page details settings existed preserve the destination choice.
 		if ( is_array( $data ) && ! array_key_exists( 'schema', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['schema'] ) ) {
 			$data['schema'] = $portable['schema'];
+		}
+		// Restore key order after adding missing groups so strict comparisons match normalized data.
+		if ( 'import' === $operation && is_array( $data ) && count( $data ) === count( $portable ) && ! array_diff_key( $data, $portable ) && array_keys( $data ) !== array_keys( $portable ) ) {
+			$ordered = array();
+			foreach ( array_keys( $portable ) as $key ) {
+				$ordered[ $key ] = $data[ $key ];
+			}
+			$data = $ordered;
+		}
+		if ( 'import' === $operation && is_array( $data ) && isset( $data['modules'], $portable['modules'] ) && is_array( $data['modules'] ) && is_array( $portable['modules'] ) && count( $data['modules'] ) === count( $portable['modules'] ) && ! array_diff_key( $data['modules'], $portable['modules'] ) ) {
+			$data['modules'] = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
 		}
 		if ( 'import' !== $operation || ! is_array( $data ) || ( $data['version'] ?? null ) !== Settings::VERSION || array_diff_key( $data, $portable ) || array_diff_key( $portable, $data ) || array_intersect_key( $this->settings->sanitize( $data ), $portable ) !== $data || $this->settings->sanitize_submission( $data )['social']['image'] !== $data['social']['image'] ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );

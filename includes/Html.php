@@ -216,6 +216,9 @@ final class Html {
 				if ( in_array( 'canonical', $relations, true ) ) {
 					$tags['canonical'] = $processor->get_attribute( 'href' ) ?? true;
 				}
+				if ( in_array( 'alternate', $relations, true ) && 'text/markdown' === strtolower( trim( explode( ';', (string) $processor->get_attribute( 'type' ) )[0] ) ) ) {
+					$tags['markdown'] = true;
+				}
 			} elseif ( 'META' === $processor->get_tag() ) {
 				foreach ( array( 'property', 'name' ) as $attribute ) {
 					$name = strtolower( trim( (string) $processor->get_attribute( $attribute ) ) );

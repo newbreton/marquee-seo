@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add the optional Markdown module, off by default and Advanced only: serve a text-only copy at each public page address plus `.md`, optional Accept-header support that sends `Vary: Accept` only when enabled, HTML conversion covering headings, paragraphs, lists, tables, links, images with alt text, code and quotes with scripts and theme chrome stripped, YAML front matter, exclusion of hidden, private and password-protected pages, modified-time caching, correct response headers and an alternate link tag.
+
+Keep shop-only and search-only products eligible for the sitemap. Preserve existing product identifiers, ignore invalid shop page numbers, and show active WooCommerce choices on the dashboard.
+
 Add the WooCommerce compatibility module: turns on by itself with one notice when WooCommerce is active, hides cart, checkout and account pages from search, leaves hidden products out of the sitemap, adds WooCommerce's stored SKU and barcode to its own product data without duplicating it, and supplies a default title pattern for product categories. Advanced-only switches, one dashboard card and stub-based tests.
 
 Add business locations with guided setup, weekly and special hours, optional coordinates, a Locations block, a shortcode and homepage search data.

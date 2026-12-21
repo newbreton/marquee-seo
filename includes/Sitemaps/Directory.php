@@ -44,7 +44,7 @@ final class Directory {
 		add_action(
 			'update_option_' . Settings::OPTION,
 			static function ( $old, $updated ) {
-				foreach ( array( 'modules', 'appearance', 'sitemaps', 'redirects' ) as $key ) {
+				foreach ( array( 'modules', 'appearance', 'sitemaps', 'redirects', 'woocommerce' ) as $key ) {
 					if ( ( $old[ $key ] ?? null ) !== ( $updated[ $key ] ?? null ) ) {
 						self::invalidate();
 						break;

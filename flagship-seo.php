@@ -26,6 +26,7 @@ use FlagshipSEO\Modules\ImageSeo;
 use FlagshipSEO\Modules\InternalLinks;
 use FlagshipSEO\Modules\Meta;
 use FlagshipSEO\Modules\Migration;
+use FlagshipSEO\Modules\Markdown;
 use FlagshipSEO\Modules\Redirects;
 use FlagshipSEO\Modules\SearchAppearance;
 use FlagshipSEO\Modules\Schema;
@@ -85,7 +86,8 @@ function mrqseo_boot(): void {
 		new ImageSeo( $settings, __FILE__ ),
 		new Workspace( $settings, __FILE__ ),
 		new Migration( __FILE__ ),
-		new WooCommerce()
+		new Markdown(),
+		...( FlagshipSEO\Woo\Options::active() ? array( new WooCommerce() ) : array() )
 	);
 
 	// The first location can be created before public output is enabled.

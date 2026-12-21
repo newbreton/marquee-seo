@@ -19,8 +19,9 @@ final class Pages {
 		$spec = require dirname( __DIR__, 2 ) . '/data/woocommerce.php';
 		$ids  = array();
 		foreach ( $spec['page_options'] as $option ) {
-			$id = absint( get_option( $option ) );
-			if ( $id > 0 ) {
+			$raw = get_option( $option );
+			$id  = is_string( $raw ) || is_int( $raw ) ? filter_var( $raw, FILTER_VALIDATE_INT ) : false;
+			if ( false !== $id && $id > 0 ) {
 				$ids[] = $id;
 			}
 		}

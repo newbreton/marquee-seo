@@ -10,6 +10,7 @@ namespace FlagshipSEO\Woo;
 use FlagshipSEO\Settings;
 use FlagshipSEO\UX\Copy;
 use FlagshipSEO\UX\Field;
+use FlagshipSEO\UX\Mode;
 use FlagshipSEO\UX\Navigation;
 
 /** Render the advanced-only switches and one plain status card. */
@@ -21,21 +22,15 @@ final class Controls {
 	 * @param array $settings Full plugin settings.
 	 */
 	public static function page( array $settings ): void {
-		Field::intro( 'woocommerce', ! empty( $settings['modules']['woocommerce'] ) );
-		if ( ! Options::active() ) {
-			echo '<p>' . esc_html( Copy::text( 'woocommerce.card-off' ) ) . '</p>';
+		if ( ! Options::active() || ! Mode::advanced() ) {
 			return;
 		}
-		$items = array(
-			'hide-pages'          => 'woocommerce.hide-pages',
-			'sitemap-products'    => 'woocommerce.sitemap-products',
-			'product-identifiers' => 'woocommerce.product-identifiers',
-		);
+		Field::intro( 'woocommerce', ! empty( $settings['modules']['woocommerce'] ) );
 		echo '<form class="mrqseo-options" method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Settings::OPTION );
-		foreach ( $items as $key => $copy ) {
+		foreach ( array_keys( Options::DEFAULTS ) as $key ) {
 			Field::render(
-				$copy,
+				'woocommerce.' . $key,
 				'checkbox',
 				array(
 					'id'    => 'mrqseo-woo-' . $key,
@@ -54,18 +49,30 @@ final class Controls {
 	 * @param array $settings Full plugin settings.
 	 */
 	public static function dashboard( array $settings ): void {
-		echo '<section class="mrqseo-woo-card">';
-		echo '<h2>' . esc_html( Copy::text( 'woocommerce.card' ) ) . '</h2>';
 		if ( ! Options::active() ) {
-			echo '<p>' . esc_html( Copy::text( 'woocommerce.card-off' ) ) . '</p></section>';
 			return;
 		}
+		echo '<section class="mrqseo-health-card mrqseo-woo-card">';
+		echo '<h2>' . esc_html( Copy::text( 'woocommerce.card' ) ) . '</h2>';
 		if ( empty( $settings['modules']['woocommerce'] ) ) {
-			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p></section>';
-			return;
+			echo '<p>' . esc_html( Copy::text( 'woocommerce.paused' ) ) . '</p>';
+			if ( Mode::advanced() ) {
+				echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
+			}
+		} else {
+			echo '<p>' . esc_html( Copy::text( 'woocommerce.card-intro' ) ) . '</p>';
+			$enabled = array_filter( Options::settings( $settings['woocommerce'] ?? null ) );
+			if ( $enabled ) {
+				echo '<ul>';
+				foreach ( array_keys( $enabled ) as $key ) {
+					echo '<li>' . esc_html( Copy::text( 'woocommerce.' . $key ) ) . '</li>';
+				}
+				echo '</ul>';
+			}
+			if ( Mode::advanced() ) {
+				echo '<p><a class="button" href="' . esc_url( Navigation::url( 'woocommerce' ) ) . '">' . esc_html( Copy::text( 'ui.review' ) ) . '</a></p>';
+			}
 		}
-		echo '<p>' . esc_html( Copy::text( 'woocommerce.card-intro' ) ) . '</p>';
-		echo '<p><a class="button" href="' . esc_url( Navigation::url( 'woocommerce' ) ) . '">' . esc_html( Copy::text( 'ui.review' ) ) . '</a></p>';
-		echo '<p class="description">' . esc_html( Copy::text( 'woocommerce.card-note' ) ) . '</p></section>';
+		echo '</section>';
 	}
 }

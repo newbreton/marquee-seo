@@ -16,6 +16,7 @@ use FlagshipSEO\Redirects\Rules as RedirectRules;
 use FlagshipSEO\Schema\Options as SchemaOptions;
 use FlagshipSEO\Social\Options;
 use FlagshipSEO\Sitemaps\Policy;
+use FlagshipSEO\Markdown\Options as MarkdownOptions;
 use FlagshipSEO\Woo\Options as WooOptions;
 use FlagshipSEO\Workspace\Options as WorkspaceOptions;
 
@@ -46,6 +47,7 @@ final class Settings {
 				Modules\Workspace::ID                => true,
 				Modules\Migration::ID                => true,
 				Modules\WooCommerce::ID              => false,
+				Modules\Markdown::ID                 => false,
 			)
 		);
 	}
@@ -141,6 +143,7 @@ final class Settings {
 			'broken-links'    => BrokenOptions::settings( null ),
 			'schema'          => SchemaOptions::settings( null ),
 			'woocommerce'     => WooOptions::settings( null ),
+			'markdown'        => MarkdownOptions::settings( null ),
 		);
 	}
 
@@ -211,6 +214,7 @@ final class Settings {
 		$settings['broken-links'] = BrokenOptions::settings( $input['broken-links'] ?? null );
 		$settings['schema']       = SchemaOptions::settings( $input['schema'] ?? null );
 		$settings['woocommerce']  = WooOptions::settings( $input['woocommerce'] ?? null );
+		$settings['markdown']     = MarkdownOptions::settings( $input['markdown'] ?? null );
 
 		return $settings;
 	}
