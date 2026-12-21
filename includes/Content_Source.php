@@ -122,11 +122,12 @@ final class Content_Source {
 	/**
 	 * Return rendered HTML, or null while it is unavailable.
 	 *
-	 * @param int $post_id Post to read.
-	 * @param int $editor_id Editor who queued a saved draft. Rechecked in cron without switching users.
+	 * @param int  $post_id Post to read.
+	 * @param int  $editor_id Editor who queued a saved draft. Rechecked in cron without switching users.
+	 * @param bool $prefer_fragment Prefer the filtered fragment for previews of the_content filters.
 	 * @return string|null Filtered post HTML or the rendered permalink response.
 	 */
-	public static function get_html( int $post_id, int $editor_id = 0 ): ?string {
+	public static function get_html( int $post_id, int $editor_id = 0, bool $prefer_fragment = false ): ?string {
 		$item = $post_id > 0 ? get_post( $post_id ) : null;
 		if ( ! $item instanceof WP_Post || post_password_required( $item ) || doing_filter( 'the_content' ) ) {
 			return null;
@@ -145,7 +146,7 @@ final class Content_Source {
 		$fallback  = Html::has_content( $filtered ) ? $filtered : null;
 
 		// Never fetch private previews or reintroduce a suppressed sitemap.
-		if ( $directory || ! $public || '' !== $item->post_password ) {
+		if ( ( $prefer_fragment && null !== $fallback ) || $directory || ! $public || '' !== $item->post_password ) {
 			return $fallback;
 		}
 

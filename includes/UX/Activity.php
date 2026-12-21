@@ -150,7 +150,7 @@ final class Activity {
 	 */
 	public static function undo( int $id ): bool {
 		global $wpdb;
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return false;
 		}
 		$table = $wpdb->prefix . 'mrqseo_activity';
@@ -190,7 +190,7 @@ final class Activity {
 	 */
 	public static function table( bool $recent ): void {
 		global $wpdb;
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 		self::install();

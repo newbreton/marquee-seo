@@ -65,7 +65,7 @@ final class Health implements Module {
 	 */
 	public function assets( string $hook ): void {
 		$tab = Navigation::current();
-		if ( ! current_user_can( 'manage_options' ) || ! in_array( $tab, array( 'health', 'checklist' ), true ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! in_array( $tab, array( 'health', 'checklist' ), true ) ) {
 			return;
 		}
 		$version = get_file_data( $this->file, array( 'version' => 'Version' ) )['version'];
@@ -76,7 +76,7 @@ final class Health implements Module {
 	/** Return saved progress only. No HTTP requests during AJAX. */
 	public function status(): void {
 		check_ajax_referer( 'mrqseo_health_status' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_send_json_error( null, 403 );
 		}
 		$report = get_option( Runner::REPORT );
@@ -91,7 +91,7 @@ final class Health implements Module {
 	/** Handle signed setup and manual run buttons. */
 	public function submit(): void {
 		check_admin_referer( 'mrqseo_health' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
 		}
 		$command  = isset( $_POST['command'] ) ? sanitize_key( wp_unslash( $_POST['command'] ) ) : '';

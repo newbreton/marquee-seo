@@ -8,6 +8,7 @@
 namespace FlagshipSEO\Admin;
 
 use FlagshipSEO\ModuleLoader;
+use FlagshipSEO\Access\Controls as AccessControls;
 use FlagshipSEO\Modules\SeoConflicts;
 use FlagshipSEO\Settings;
 use FlagshipSEO\UX\Activity;
@@ -26,7 +27,7 @@ final class SettingsPage {
 	private const SLUG = 'flagship-seo';
 
 	/** Capability checked by both the menu and the Settings API. */
-	private const CAPABILITY = 'manage_options';
+	private const CAPABILITY = \FlagshipSEO\Access\Roles::CAPABILITY;
 
 	/**
 	 * Initialize the page dependencies.
@@ -57,6 +58,7 @@ final class SettingsPage {
 		Navigation::register_page( 'appearance', 'meta', 'meta.page', fn( $options ) => $this->render_meta( $options['title_templates'], $options['modules']['meta'] ), 'advanced' );
 		Navigation::register_page( 'tools', 'transfer', 'ui.transfer', array( Tools::class, 'form' ), 'advanced' );
 		Navigation::register_page( 'tools', 'diagnostics', 'ui.diagnostics', fn( $options ) => $this->render_diagnostics( $options['modules'][ $this->conflicts->id() ] ?? false ), 'advanced' );
+		Navigation::register_page( 'tools', 'access', 'access.page', static fn() => AccessControls::page(), 'advanced' );
 		Help::register_pages();
 		do_action( 'mrqseo_register_pages' );
 		$name   = Copy::text( 'ui.name' );
@@ -89,6 +91,9 @@ final class SettingsPage {
 		Help::screen( Navigation::screen() );
 		wp_enqueue_style( 'mrqseo-ux', plugins_url( 'assets/ux.css', $this->file ), array(), $this->version );
 		wp_enqueue_script( 'mrqseo-ux', plugins_url( 'assets/ux.js', $this->file ), array(), $this->version, true );
+		if ( 'access' === Navigation::current() ) {
+			wp_enqueue_script( 'mrqseo-access', plugins_url( 'assets/access.js', $this->file ), array(), $this->version, true );
+		}
 	}
 
 	/** Draw the shared header, screen navigation and selected module. */

@@ -15,6 +15,6 @@ return array(
 		'phrase-limit' => array( 1, 20 ),
 	),
 	'phrase_length' => 120,
-	'skip'          => array( 'A', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'CODE', 'PRE', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'BUTTON' ),
-	'void'          => array( 'AREA', 'BASE', 'BR', 'COL', 'EMBED', 'HR', 'IMG', 'INPUT', 'LINK', 'META', 'PARAM', 'SOURCE', 'TRACK', 'WBR' ),
+	'skip'          => array( 'A', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'CODE', 'PRE', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'BUTTON', 'SELECT' ),
+	'atomic'        => array( 'SCRIPT', 'STYLE', 'TEXTAREA' ),
 );

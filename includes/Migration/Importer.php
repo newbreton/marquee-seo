@@ -96,7 +96,7 @@ final class Importer {
 	 * @param bool   $replace Replace existing values.
 	 */
 	private static function begin( string $source_id, bool $replace ): string|false {
-		if ( ! current_user_can( 'manage_options' ) || null === Sources::get( $source_id ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || null === Sources::get( $source_id ) ) {
 			return false;
 		}
 
@@ -165,7 +165,7 @@ final class Importer {
 	 */
 	private static function interrupt( bool $cancel ): bool {
 		$state = self::state();
-		if ( ! $state || ! empty( $state['complete'] ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! $state || ! empty( $state['complete'] ) || ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return false;
 		}
 		$state['failed'] = false;
@@ -211,7 +211,7 @@ final class Importer {
 	 */
 	private static function restore( mixed $context ): bool {
 		$state = self::state();
-		if ( ! current_user_can( 'manage_options' ) || ( $state && empty( $state['complete'] ) ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ( $state && empty( $state['complete'] ) ) ) {
 			return false;
 		}
 
@@ -354,7 +354,7 @@ final class Importer {
 		}
 
 		try {
-			if ( ! user_can( $state['actor'], 'manage_options' ) ) {
+			if ( ! user_can( $state['actor'], \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 				$state['failed'] = true;
 				update_option( self::STATE, $state, false );
 				return;

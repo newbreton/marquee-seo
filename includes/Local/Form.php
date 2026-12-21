@@ -132,7 +132,7 @@ final class Form {
 	 * @param \WP_Post $post Location.
 	 */
 	public static function save( int $id, \WP_Post $post ): void {
-		if ( Locations::TYPE !== $post->post_type || ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_autosave( $id ) || wp_is_post_revision( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+		if ( Locations::TYPE !== $post->post_type || ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_autosave( $id ) || wp_is_post_revision( $id ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
 			return;
 		}
 		if ( ! isset( $_POST['mrqseo_local_nonce'] ) || ! is_string( $_POST['mrqseo_local_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mrqseo_local_nonce'] ) ), 'mrqseo_local_' . $id ) || ! isset( $_POST['mrqseo_local']['complete'] ) || ! is_array( $_POST['mrqseo_local'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['mrqseo_local']['complete'] ) ) ) {

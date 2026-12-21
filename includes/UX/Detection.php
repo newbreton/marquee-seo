@@ -147,7 +147,7 @@ final class Detection {
 
 	/** Run only on an administrator's visit, including a newly provisioned network site. */
 	public static function admin(): void {
-		if ( current_user_can( 'manage_options' ) && ! wp_doing_ajax() && ! is_network_admin() && ! wp_doing_cron() ) {
+		if ( current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && ! wp_doing_ajax() && ! is_network_admin() && ! wp_doing_cron() ) {
 			self::setup();
 		}
 	}
@@ -155,7 +155,7 @@ final class Detection {
 	/** Use one dismissible slot for all recommendations. */
 	public static function notice(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! current_user_can( 'manage_options' ) || ( ! Navigation::screen() && ! ( $screen && 'plugins' === $screen->base ) ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ( ! Navigation::screen() && ! ( $screen && 'plugins' === $screen->base ) ) ) {
 			return;
 		}
 		$state  = get_option( self::STATE, array() );
@@ -198,7 +198,7 @@ final class Detection {
 	public static function disable(): void {
 		$id = isset( $_POST['module'] ) ? sanitize_key( wp_unslash( $_POST['module'] ) ) : '';
 		check_admin_referer( 'mrqseo_disable_' . $id );
-		if ( ! current_user_can( 'manage_options' ) || empty( get_option( self::STATE )['enabled'][ $id ] ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || empty( get_option( self::STATE )['enabled'][ $id ] ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$options                   = Settings::site()->get();

@@ -60,7 +60,7 @@ final class Mode {
 	/** Save a preference without changing any site setting. */
 	public static function save(): void {
 		check_admin_referer( 'mrqseo_mode' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$mode = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';

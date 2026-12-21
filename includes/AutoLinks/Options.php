@@ -60,21 +60,33 @@ final class Options {
 		if ( preg_match( '/^[1-9][0-9]{0,9}$/D', $value ) ) {
 			return $value;
 		}
-		if ( str_starts_with( $value, '//' ) ) {
+		if ( preg_match( '/[\x00-\x1f]/', $value ) || str_contains( $value, '\\' ) ) {
 			return '';
 		}
 		if ( preg_match( '#^https?://#i', $value ) ) {
 			$home = wp_parse_url( home_url( '/' ) );
 			$url  = wp_parse_url( $value );
-			if ( empty( $url['host'] ) || strtolower( (string) ( $url['host'] ?? '' ) ) !== strtolower( (string) ( $home['host'] ?? '' ) ) ) {
+			if ( isset( $url['user'] ) || ( $url['port'] ?? null ) !== ( $home['port'] ?? null ) || empty( $url['host'] ) || strtolower( (string) ( $url['host'] ?? '' ) ) !== strtolower( (string) ( $home['host'] ?? '' ) ) ) {
 				return '';
 			}
-			$value = ( $url['path'] ?? '/' ) . ( isset( $url['query'] ) ? '?' . $url['query'] : '' );
+			$path = $url['path'] ?? '/';
+			$base = rtrim( $home['path'] ?? '', '/' );
+			if ( '' !== $base ) {
+				if ( $path !== $base && ! str_starts_with( $path, $base . '/' ) ) {
+					return '';
+				}
+				$path = substr( $path, strlen( $base ) );
+			}
+			$value = ( '' === $path ? '/' : $path ) . ( isset( $url['query'] ) ? '?' . $url['query'] : '' ) . ( isset( $url['fragment'] ) ? '#' . $url['fragment'] : '' );
+		} elseif ( preg_match( '/^[a-z][a-z0-9+.-]*:/i', $value ) ) {
+			return '';
+		}
+		if ( str_starts_with( $value, '//' ) ) {
+			return '';
 		}
 		if ( ! str_starts_with( $value, '/' ) ) {
 			$value = '/' . $value;
 		}
-		$value = str_replace( array( "\r", "\n", "\t" ), '', $value );
 		return strlen( $value ) <= 500 ? $value : '';
 	}
 
@@ -87,7 +99,7 @@ final class Options {
 	public static function rules( mixed $raw ): array {
 		$lines = array();
 		if ( is_string( $raw ) ) {
-			$split = preg_split( '/\R/', $raw );
+			$split = preg_split( '/\R/u', $raw );
 			$lines = is_array( $split ) ? $split : array();
 		} elseif ( is_array( $raw ) ) {
 			$lines = $raw;
@@ -107,7 +119,7 @@ final class Options {
 			if ( '' === $phrase || '' === $target ) {
 				continue;
 			}
-			$key = mb_strtolower( $phrase, 'UTF-8' );
+			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $phrase, 'UTF-8' ) : strtolower( $phrase );
 			if ( ! isset( $rules[ $key ] ) ) {
 				$rules[ $key ] = array(
 					'phrase' => $phrase,
@@ -128,7 +140,7 @@ final class Options {
 		if ( is_array( $raw ) ) {
 			$lines = $raw;
 		} elseif ( is_string( $raw ) ) {
-			$split = preg_split( '/\R/', $raw );
+			$split = preg_split( '/\R/u', $raw );
 			$lines = is_array( $split ) ? $split : array();
 		} else {
 			$lines = array();
@@ -137,7 +149,7 @@ final class Options {
 		foreach ( $lines as $line ) {
 			$phrase = self::phrase( $line );
 			if ( '' !== $phrase ) {
-				$key = mb_strtolower( $phrase, 'UTF-8' );
+				$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $phrase, 'UTF-8' ) : strtolower( $phrase );
 				if ( ! isset( $list[ $key ] ) ) {
 					$list[ $key ] = $phrase;
 				}

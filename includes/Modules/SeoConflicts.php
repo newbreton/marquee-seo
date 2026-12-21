@@ -61,7 +61,7 @@ final class SeoConflicts implements Module {
 
 	/** Render a warning for administrators when a conflict is detected. */
 	public function render_notice(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 

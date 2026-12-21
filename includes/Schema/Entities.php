@@ -45,10 +45,10 @@ final class Entities {
 						'not_found'     => Copy::text( 'schema.entity-none' ),
 					),
 					'public'       => false,
-					'show_ui'      => is_admin() && Mode::advanced() && current_user_can( 'manage_options' ),
+					'show_ui'      => is_admin() && Mode::advanced() && current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ),
 					'show_in_rest' => false,
 					'can_export'   => false,
-					'capabilities' => array_fill_keys( array( 'edit_posts', 'publish_posts', 'delete_posts', 'edit_others_posts', 'edit_published_posts', 'delete_published_posts', 'delete_others_posts', 'create_posts' ), 'manage_options' ),
+					'capabilities' => array_fill_keys( array( 'edit_posts', 'publish_posts', 'delete_posts', 'edit_others_posts', 'edit_published_posts', 'delete_published_posts', 'delete_others_posts', 'create_posts' ), \FlagshipSEO\Access\Roles::CAPABILITY ),
 					'map_meta_cap' => true,
 					'supports'     => array( 'title', 'editor', 'thumbnail', 'custom-fields' ),
 					'rewrite'      => false,
@@ -74,7 +74,7 @@ final class Entities {
 
 	/** Share a single list of reusable titles between advanced mapping fields. */
 	public static function choices(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! post_type_exists( self::TYPES['person'] ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! post_type_exists( self::TYPES['person'] ) ) {
 			return;
 		}
 		$items = get_posts(

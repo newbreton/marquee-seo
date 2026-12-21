@@ -129,6 +129,8 @@ final class Field {
 		$advanced['auto-links.page-limit']   = \FlagshipSEO\AutoLinks\Options::spec()['defaults']['page-limit'];
 		$advanced['auto-links.phrase-limit'] = \FlagshipSEO\AutoLinks\Options::spec()['defaults']['phrase-limit'];
 		$advanced['auto-links.exclude']      = '';
+		$advanced['access.preset']           = \FlagshipSEO\Access\Options::DEFAULT_PRESET;
+		$advanced['access.role']             = false;
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,

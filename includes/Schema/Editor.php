@@ -168,7 +168,7 @@ final class Editor {
 				if ( ! array_key_exists( $id, $input['map'] ) ) {
 					continue;
 				}
-				if ( ! current_user_can( 'manage_options' ) && str_starts_with( (string) ( $map[ $id ] ?? '' ), 'entity:' ) ) {
+				if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && str_starts_with( (string) ( $map[ $id ] ?? '' ), 'entity:' ) ) {
 					continue;
 				}
 				if ( '' === $input['map'][ $id ] ) {
@@ -177,7 +177,7 @@ final class Editor {
 				}
 				$key = isset( $input['map'][ $id ] ) && is_string( $input['map'][ $id ] ) ? trim( $input['map'][ $id ] ) : '';
 				if ( ( 1 === preg_match( '/\A[A-Za-z0-9_-]{1,100}\z/', $key ) && ! is_protected_meta( $key, 'post' ) ) ||
-					( current_user_can( 'manage_options' ) && preg_match( '/^entity:([1-9][0-9]*)$/D', $key, $match ) && '' !== Entities::title( (int) $match[1] ) ) ) {
+					( current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && preg_match( '/^entity:([1-9][0-9]*)$/D', $key, $match ) && '' !== Entities::title( (int) $match[1] ) ) ) {
 					$map[ $id ] = $key;
 				}
 			}

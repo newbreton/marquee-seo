@@ -181,7 +181,7 @@ final class Controls {
 	/** Schedule a fresh background check. */
 	public static function check_request(): void {
 		check_admin_referer( 'mrqseo_broken_check' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		Checker::invalidate();
@@ -192,7 +192,7 @@ final class Controls {
 	/** Apply one confirmed forwarding rule or replacement. */
 	public static function fix_request(): void {
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Values are validated by url_field() before use.
@@ -227,7 +227,7 @@ final class Controls {
 
 	/** Apply one confirmed slug change offer. */
 	public static function slug_update_request(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$key = isset( $_POST['key'] ) && is_string( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
@@ -241,7 +241,7 @@ final class Controls {
 
 	/** Dismiss one slug change offer. */
 	public static function slug_dismiss_request(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$key = isset( $_POST['key'] ) && is_string( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';

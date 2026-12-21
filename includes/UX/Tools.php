@@ -102,7 +102,14 @@ final class Tools {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<?php wp_nonce_field( 'mrqseo_transfer' ); ?>
 			<input type="hidden" name="action" value="mrqseo_transfer">
+			<input type="hidden" name="mrqseo_scoped" value="1">
 			<p><?php echo esc_html( Copy::text( 'ui.backup' ) ); ?></p>
+			<p><?php echo esc_html( Copy::text( 'ui.secrets' ) ); ?></p>
+			<fieldset><legend><strong><?php echo esc_html( Copy::text( 'ui.scope' ) ); ?></strong></legend><p><?php echo esc_html( Copy::text( 'ui.scope-help' ) ); ?></p>
+			<?php foreach ( array_keys( self::scopes() ) as $id ) : ?>
+				<label><input type="checkbox" name="scope[]" value="<?php echo esc_attr( $id ); ?>" checked> <?php echo esc_html( Copy::text( $id . '.switch' ) ); ?></label><br>
+			<?php endforeach; ?>
+			</fieldset>
 			<button name="operation" value="export" class="button"><?php echo esc_html( Copy::text( 'ui.export' ) ); ?></button>
 			<p><label for="mrqseo-transfer"><?php echo esc_html( Copy::text( 'ui.paste' ) ); ?></label></p>
 			<textarea rows="8" class="large-text code" name="backup" id="mrqseo-transfer"></textarea>
@@ -112,29 +119,208 @@ final class Tools {
 		<?php
 	}
 
+	/**
+	 * Settings groups belonging to each module.
+	 *
+	 * @return array<string, list<string>> Module to group map.
+	 */
+	public static function module_groups(): array {
+		return array(
+			'search-appearance' => array( 'appearance' ),
+			'meta'              => array( 'title_templates' ),
+			'social'            => array( 'social' ),
+			'sitemaps'          => array( 'sitemaps' ),
+			'image-seo'         => array( 'image-seo' ),
+			'cleanup'           => array( 'cleanup' ),
+			'redirects'         => array( 'redirects' ),
+			'workspace'         => array( 'workspace' ),
+			'blocks'            => array( 'blocks' ),
+			'ai-discovery'      => array( 'ai-discovery' ),
+			'broken-links'      => array( 'broken-links' ),
+			'schema'            => array( 'schema' ),
+			'woocommerce'       => array( 'woocommerce' ),
+			'markdown'          => array( 'markdown' ),
+			'auto-links'        => array( 'auto-links' ),
+		);
+	}
+
+	/**
+	 * Selectable modules, excluding private health preferences.
+	 *
+	 * @return array<string, bool> Module defaults.
+	 */
+	private static function scopes(): array {
+		$modules = Settings::site()->defaults()['modules'];
+		unset( $modules['health'] );
+		return $modules;
+	}
+
+	/**
+	 * Read the module selection when the scoped form was used.
+	 *
+	 * @return array<string, bool>|null Selected module IDs or null for legacy forms.
+	 */
+	private function selection(): ?array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- transfer() checks the nonce before reading this selection.
+		if ( ! isset( $_POST['mrqseo_scoped'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['mrqseo_scoped'] ) ) ) {
+			return null;
+		}
+		$valid    = array_keys( self::scopes() );
+		$selected = array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each selected ID is checked against the fixed module list.
+		$input = isset( $_POST['scope'] ) && is_array( $_POST['scope'] ) ? wp_unslash( $_POST['scope'] ) : array();
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		foreach ( $input as $id ) {
+			if ( is_string( $id ) && in_array( $id, $valid, true ) ) {
+				$selected[ $id ] = true;
+			}
+		}
+		return $selected;
+	}
+
+	/**
+	 * Build a partial export containing only selected modules.
+	 *
+	 * @param array               $portable Full portable settings.
+	 * @param array<string, bool> $selected Selected module IDs.
+	 * @return array Partial payload.
+	 */
+	public static function subset( array $portable, array $selected ): array {
+		$groups = self::module_groups();
+		$result = array(
+			'version' => $portable['version'],
+			'modules' => array(),
+		);
+		foreach ( array_keys( $selected ) as $id ) {
+			if ( ! array_key_exists( $id, $portable['modules'] ) ) {
+				continue;
+			}
+			$result['modules'][ $id ] = $portable['modules'][ $id ];
+			foreach ( $groups[ $id ] ?? array() as $group ) {
+				if ( array_key_exists( $group, $portable ) ) {
+					$result[ $group ] = $portable[ $group ];
+				}
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Validate and apply a partial import for the selected modules.
+	 *
+	 * @param mixed               $data     Decoded payload.
+	 * @param array               $portable Current portable settings.
+	 * @param array<string, bool> $selected Selected module IDs.
+	 */
+	private function transfer_scoped( mixed $data, array $portable, array $selected ): void {
+		if ( ! $selected || ! is_array( $data ) || ( $data['version'] ?? null ) !== Settings::VERSION ) {
+			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+		}
+		$allowed = array(
+			'version' => true,
+			'modules' => true,
+		);
+		foreach ( self::module_groups() as $groups ) {
+			foreach ( $groups as $group ) {
+				$allowed[ $group ] = true;
+			}
+		}
+		if ( array_diff_key( $data, $allowed ) || empty( $data['modules'] ) || ! is_array( $data['modules'] ) ) {
+			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+		}
+		$incoming = array();
+		foreach ( $data['modules'] as $id => $value ) {
+			if ( ! is_string( $id ) || ! array_key_exists( $id, $portable['modules'] ) || ! is_bool( $value ) ) {
+				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+			}
+			$incoming[ $id ] = $value;
+		}
+		$candidate            = $portable;
+		$candidate['modules'] = array_replace( $portable['modules'], $incoming );
+		foreach ( $data as $key => $value ) {
+			if ( 'version' !== $key && 'modules' !== $key ) {
+				if ( ! array_key_exists( $key, $portable ) ) {
+					wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+				}
+				$candidate[ $key ] = $value;
+			}
+		}
+		$sanitized = $this->settings->sanitize( $candidate );
+		foreach ( $incoming as $id => $value ) {
+			if ( ( $sanitized['modules'][ $id ] ?? null ) !== $value ) {
+				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+			}
+		}
+		foreach ( $data as $key => $value ) {
+			if ( 'version' !== $key && 'modules' !== $key && $sanitized[ $key ] !== $value ) {
+				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+			}
+		}
+		if ( isset( $data['social'] ) && $this->settings->sanitize_submission( $candidate )['social']['image'] !== $data['social']['image'] ) {
+			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+		}
+		$final   = $portable;
+		$applied = false;
+		foreach ( $incoming as $id => $value ) {
+			if ( isset( $selected[ $id ] ) ) {
+				$final['modules'][ $id ] = $value;
+				$applied                 = true;
+			}
+		}
+		foreach ( array_keys( $selected ) as $id ) {
+			foreach ( self::module_groups()[ $id ] ?? array() as $group ) {
+				if ( array_key_exists( $group, $data ) ) {
+					$final[ $group ] = $data[ $group ];
+					$applied         = true;
+				}
+			}
+		}
+		if ( ! $applied ) {
+			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+		}
+		Changes::transfer( $this->settings, $portable, $final );
+		if ( $this->portable() !== $final ) {
+			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+		}
+		wp_safe_redirect( Navigation::url( 'modules' ) );
+		exit;
+	}
+
 	/** Only portable module settings belong in a backup. */
 	public function portable(): array {
-		return array_diff_key( $this->settings->get(), array_flip( array( 'delete_data', 'health' ) ) );
+		return array_diff_key( $this->settings->get(), array_flip( array( 'delete_data', 'health', 'access' ) ) );
 	}
 
 	/** Reject foreign schemas and unrecognized keys before normalizing the payload. */
 	public function transfer(): void {
 		check_admin_referer( 'mrqseo_transfer' );
-		if ( ! current_user_can( 'manage_options' ) || ! Mode::advanced() ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! Mode::advanced() ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$operation = isset( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
 		$portable  = $this->portable();
+		$selection = $this->selection();
 		if ( 'export' === $operation ) {
+			if ( null !== $selection && ! $selection ) {
+				wp_die( esc_html( Copy::text( 'ui.no-modules' ) ) );
+			}
+			$export = null === $selection ? $portable : $this->subset( $portable, $selection );
 			nocache_headers();
 			header( 'Content-Type: application/json; charset=UTF-8' );
 			header( 'Content-Disposition: attachment; filename="flagship-seo-settings.json"' );
-			echo wp_json_encode( $portable, JSON_PRETTY_PRINT | JSON_HEX_TAG );
+			echo wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_HEX_TAG );
 			exit;
 		}
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode structured JSON before the settings allowlist and field sanitizers.
 		$json = isset( $_POST['backup'] ) && is_string( $_POST['backup'] ) ? wp_unslash( $_POST['backup'] ) : '';
 		$data = strlen( $json ) <= 2 * MB_IN_BYTES ? json_decode( $json, true, 20 ) : null;
+		if ( null !== $selection ) {
+			if ( 'import' !== $operation ) {
+				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
+			}
+			$this->transfer_scoped( $data, $portable, $selection );
+			return;
+		}
 		// Schema 9 backups predate site identity. Preserve the destination site's choice.
 		if ( is_array( $data ) && 9 === ( $data['version'] ?? null ) && is_array( $data['modules'] ?? null ) && ! array_key_exists( 'schema', $data['modules'] ) && isset( $portable['modules']['schema'] ) ) {
 			$data['version']           = Settings::VERSION;

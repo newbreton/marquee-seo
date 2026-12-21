@@ -229,7 +229,7 @@ final class Fixes {
 	 * @param int    $post Page ID.
 	 */
 	public static function plan( string $key, int $post = 0 ): array {
-		if ( ! current_user_can( 'manage_options' ) || empty( self::$issues[ $key ][1] ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || empty( self::$issues[ $key ][1] ) ) {
 			return array();
 		}
 		return call_user_func( self::$issues[ $key ][0], $post );
@@ -263,7 +263,7 @@ final class Fixes {
 		$key   = isset( $_REQUEST['issue'] ) ? sanitize_key( wp_unslash( $_REQUEST['issue'] ) ) : '';
 		$post  = isset( $_REQUEST['page_id'] ) ? absint( $_REQUEST['page_id'] ) : 0;
 		$write = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		if ( ! $write ) {

@@ -36,7 +36,7 @@ final class Regeneration {
 	/** Return the current administrator controls for a live status update. */
 	public static function progress(): void {
 		check_ajax_referer( 'mrqseo_progress' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_send_json_error( null, 403 );
 		}
 		ob_start();
@@ -46,7 +46,7 @@ final class Regeneration {
 
 	/** Show progress even when the conflict notice module is disabled. */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 		$state   = get_option( self::STATE );
@@ -92,7 +92,7 @@ final class Regeneration {
 
 	/** Only queue work here. Reading post content is reserved for Cron. */
 	public static function submit(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
 		}
 		check_admin_referer( self::JOB );

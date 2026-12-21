@@ -93,6 +93,14 @@ final class Controls {
 		echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
 		echo '<input type="hidden" name="page" value="flagship-seo-technical"><input type="hidden" name="tab" value="auto-links">';
 		wp_nonce_field( 'mrqseo_auto_links_preview', 'mrqseo_preview_nonce', false );
+		$chosen = 0;
+		if ( isset( $_GET['mrqseo_preview_page'] ) ) {
+			check_admin_referer( 'mrqseo_auto_links_preview', 'mrqseo_preview_nonce' );
+			if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
+				wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
+			}
+			$chosen = is_string( $_GET['mrqseo_preview_page'] ) || is_int( $_GET['mrqseo_preview_page'] ) ? absint( $_GET['mrqseo_preview_page'] ) : 0;
+		}
 		$posts = get_posts(
 			array(
 				'post_type'              => array_values( get_post_types( array( 'public' => true ) ) ),
@@ -106,17 +114,11 @@ final class Controls {
 		);
 		echo '<p><label for="mrqseo-preview-page"><strong>' . esc_html( Copy::text( 'auto-links.preview-page' ) ) . '</strong></label><br><select id="mrqseo-preview-page" name="mrqseo_preview_page">';
 		foreach ( $posts as $post ) {
-			echo '<option value="' . absint( $post->ID ) . '">' . esc_html( wp_strip_all_tags( $post->post_title ) ) . '</option>';
+			echo '<option value="' . absint( $post->ID ) . '"' . selected( $chosen, $post->ID, false ) . '>' . esc_html( wp_strip_all_tags( $post->post_title ) ) . '</option>';
 		}
 		echo '</select> <button class="button">' . esc_html( Copy::text( 'auto-links.preview-button' ) ) . '</button></p></form>';
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce and capability checked before reading the preview selection.
-		$chosen = isset( $_GET['mrqseo_preview_page'] ) ? absint( $_GET['mrqseo_preview_page'] ) : 0;
 		if ( ! $chosen ) {
 			return;
-		}
-		check_admin_referer( 'mrqseo_auto_links_preview', 'mrqseo_preview_nonce' );
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$matches = Applier::preview( $chosen, $settings );
 		if ( null === $matches ) {

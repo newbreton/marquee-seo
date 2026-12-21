@@ -46,7 +46,7 @@ final class Locations {
 				'menu_icon'            => 'dashicons-location',
 				'register_meta_box_cb' => array( Form::class, 'box' ),
 				'map_meta_cap'         => false,
-				'capabilities'         => array_fill_keys( array( 'edit_post', 'read_post', 'delete_post', 'edit_posts', 'edit_others_posts', 'delete_posts', 'publish_posts', 'read_private_posts', 'create_posts' ), 'manage_options' ),
+				'capabilities'         => array_fill_keys( array( 'edit_post', 'read_post', 'delete_post', 'edit_posts', 'edit_others_posts', 'delete_posts', 'publish_posts', 'read_private_posts', 'create_posts' ), \FlagshipSEO\Access\Roles::CAPABILITY ),
 			)
 		);
 	}

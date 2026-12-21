@@ -59,7 +59,7 @@ final class Migration implements Module {
 	 * @param string $hook Admin hook suffix.
 	 */
 	public function assets( string $hook ): void {
-		if ( ! current_user_can( 'manage_options' ) || 'migration' !== Navigation::current() ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || 'migration' !== Navigation::current() ) {
 			return;
 		}
 

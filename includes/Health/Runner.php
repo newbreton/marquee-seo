@@ -30,7 +30,7 @@ final class Runner {
 
 	/** Start the weekly clock and recover unfinished jobs on admin visits. */
 	public static function schedule(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 		if ( ! wp_next_scheduled( self::WEEKLY ) ) {

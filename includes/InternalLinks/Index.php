@@ -57,7 +57,7 @@ final class Index {
 
 	/** Schedule a one-time backfill for existing pages. */
 	public static function schedule(): void {
-		if ( current_user_can( 'manage_options' ) && 'done' !== get_option( self::CURSOR ) ) {
+		if ( current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && 'done' !== get_option( self::CURSOR ) ) {
 			Manager::schedule( self::JOB );
 		}
 	}

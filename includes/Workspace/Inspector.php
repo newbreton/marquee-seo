@@ -38,7 +38,7 @@ final class Inspector {
 	 * @param WP_Admin_Bar $bar Toolbar.
 	 */
 	public static function bar( WP_Admin_Bar $bar ): void {
-		if ( ! current_user_can( 'manage_options' ) || ! Mode::advanced() ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! Mode::advanced() ) {
 			return;
 		}
 		$queried = get_queried_object();

@@ -18,7 +18,7 @@ final class Controls {
 
 	/** Handle migration form submissions. */
 	public static function submit(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
 		}
 
@@ -74,7 +74,7 @@ final class Controls {
 	public static function progress(): void {
 		check_ajax_referer( 'mrqseo_migration_progress' );
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_send_json_error( null, 403 );
 		}
 
@@ -85,7 +85,7 @@ final class Controls {
 
 	/** Suggest deactivating the old plugin after a completed import. */
 	public static function notice(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 
@@ -629,7 +629,7 @@ final class Controls {
 
 	/** Handle CSV form submissions. */
 	public static function csv_submit(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! Mode::advanced() ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! Mode::advanced() ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
 		}
 

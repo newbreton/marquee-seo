@@ -171,7 +171,7 @@ final class Meta implements Module {
 	 * @param WP_Admin_Bar $bar Current WordPress toolbar.
 	 */
 	public function render_admin_bar( WP_Admin_Bar $bar ): void {
-		if ( ! current_user_can( 'manage_options' ) || ! did_action( 'wp_head' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! did_action( 'wp_head' ) ) {
 			return;
 		}
 		$bar->add_node(

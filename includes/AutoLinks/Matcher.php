@@ -38,6 +38,13 @@ final class Matcher {
 				$exclude_patterns[] = $pattern;
 			}
 		}
+		$rules = array_values( array_filter( $rules, static fn( array $rule ): bool => ! self::excluded( $rule['phrase'], $exclude_patterns ) ) );
+		if ( ! $rules ) {
+			return array(
+				'html'    => $html,
+				'matches' => array(),
+			);
+		}
 		$page_limit   = max( 1, (int) ( $settings['page-limit'] ?? $spec['defaults']['page-limit'] ) );
 		$phrase_limit = max( 1, (int) ( $settings['phrase-limit'] ?? $spec['defaults']['phrase-limit'] ) );
 		$counts       = array_fill( 0, count( $rules ), 0 );
@@ -55,9 +62,6 @@ final class Matcher {
 		$skip       = '';
 		$skip_depth = 0;
 		foreach ( Html::content_tokens( $cursor ) as $priority => $token ) {
-			if ( (int) $priority !== $best ) {
-				continue;
-			}
 			if ( $skip_depth > 0 ) {
 				if ( $token === $skip ) {
 					$skip_depth += $cursor->is_tag_closer() ? -1 : 1;
@@ -68,7 +72,7 @@ final class Matcher {
 				}
 				continue;
 			}
-			if ( '#text' === $token ) {
+			if ( '#text' === $token && (int) $priority === $best ) {
 				if ( $page_count >= $page_limit ) {
 					break;
 				}
@@ -76,50 +80,29 @@ final class Matcher {
 				if ( '' === trim( $text ) ) {
 					continue;
 				}
-				$candidates = array();
-				foreach ( $rules as $index => $rule ) {
-					if ( $counts[ $index ] >= $phrase_limit ) {
-						continue;
-					}
-					if ( ! preg_match_all( $rule['pattern'], $text, $found, PREG_OFFSET_CAPTURE ) ) {
-						continue;
-					}
-					foreach ( $found[0] as $hit ) {
-						if ( self::excluded( $hit[0], $exclude_patterns ) ) {
-							continue;
-						}
-						$candidates[] = array(
-							'start'  => (int) $hit[1],
-							'length' => strlen( $hit[0] ),
-							'match'  => $hit[0],
-							'rule'   => $index,
-						);
-					}
-				}
-				if ( ! $candidates ) {
-					continue;
-				}
-				usort(
-					$candidates,
-					static function ( array $a, array $b ): int {
-						if ( $a['start'] !== $b['start'] ) {
-							return $a['start'] <=> $b['start'];
-						}
-						if ( $a['length'] !== $b['length'] ) {
-							return $b['length'] <=> $a['length'];
-						}
-						return $a['rule'] <=> $b['rule'];
-					}
-				);
 				$pieces = array();
 				$offset = 0;
 				$added  = 0;
-				foreach ( $candidates as $candidate ) {
-					if ( $page_count >= $page_limit ) {
-						break;
+				// Keep only the next winner, even when a word occurs thousands of times.
+				while ( $page_count < $page_limit ) {
+					$candidate = null;
+					foreach ( $rules as $index => $rule ) {
+						if ( $counts[ $index ] >= $phrase_limit || ! preg_match( $rule['pattern'], $text, $found, PREG_OFFSET_CAPTURE, $offset ) ) {
+							continue;
+						}
+						list( $word, $start ) = $found[0];
+						$length               = strlen( $word );
+						if ( null === $candidate || $start < $candidate['start'] || ( $start === $candidate['start'] && $length > $candidate['length'] ) ) {
+							$candidate = array(
+								'start'  => $start,
+								'length' => $length,
+								'match'  => $word,
+								'rule'   => $index,
+							);
+						}
 					}
-					if ( $candidate['start'] < $offset || $counts[ $candidate['rule'] ] >= $phrase_limit ) {
-						continue;
+					if ( null === $candidate ) {
+						break;
 					}
 					$rule     = $rules[ $candidate['rule'] ];
 					$matched  = $candidate['match'];
@@ -150,7 +133,7 @@ final class Matcher {
 				continue;
 			}
 			if ( in_array( $token, $spec['skip'], true ) && ! $cursor->is_tag_closer() ) {
-				if ( in_array( $token, $spec['void'], true ) ) {
+				if ( in_array( $token, $spec['atomic'], true ) ) {
 					continue;
 				}
 				$skip       = $token;
@@ -185,9 +168,28 @@ final class Matcher {
 	 */
 	private static function rules( array $saved, string $self_url ): array {
 		$rules = array();
+		$ids   = array_filter( array_column( $saved, 'target' ), 'ctype_digit' );
+		$pages = array();
+		if ( $ids ) {
+			// Resolve published IDs together on a cache miss, including missing destinations.
+			$pages = get_posts(
+				array(
+					'include'                => array_unique( $ids ),
+					'post_type'              => array_values( get_post_types( array( 'public' => true ) ) ),
+					'post_status'            => 'publish',
+					'has_password'           => false,
+					'update_post_meta_cache' => false,
+				)
+			);
+			$pages = array_fill_keys( wp_list_pluck( $pages, 'ID' ), true );
+		}
 		foreach ( $saved as $rule ) {
+			$target = (string) ( $rule['target'] ?? '' );
+			if ( ctype_digit( $target ) && ! isset( $pages[ $target ] ) ) {
+				continue;
+			}
 			$phrase  = Options::phrase( $rule['phrase'] ?? '' );
-			$url     = self::url( (string) ( $rule['target'] ?? '' ) );
+			$url     = self::url( $target );
 			$pattern = self::pattern( $phrase );
 			if ( '' === $phrase || '' === $url || '' === $pattern ) {
 				continue;
@@ -215,7 +217,7 @@ final class Matcher {
 		}
 		if ( preg_match( '/^[1-9][0-9]{0,9}$/D', $target ) ) {
 			$post = get_post( (int) $target );
-			if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || ! is_post_publicly_viewable( $post ) ) {
+			if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
 				return '';
 			}
 			return (string) get_permalink( $post );
@@ -235,7 +237,7 @@ final class Matcher {
 			return '';
 		}
 		$quoted = array_map( static fn( string $word ): string => preg_quote( $word, '/' ), $words );
-		return '/(?<![\p{L}\p{N}])' . implode( '[\s\p{Z}]+', $quoted ) . '(?![\p{L}\p{N}])/iu';
+		return '/(?<![\p{L}\p{M}\p{N}])' . implode( '[\s\p{Z}]+', $quoted ) . '(?![\p{L}\p{M}\p{N}])/iu';
 	}
 
 	/**

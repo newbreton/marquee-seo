@@ -24,7 +24,7 @@ final class Replace {
 	 */
 	public static function start( string $find, string $replacement, array $fields ): string {
 		$fields = array_intersect( Templates::FIELDS, $fields );
-		if ( ! current_user_can( 'manage_options' ) || ! $fields || '' === $find || $find === $replacement || strlen( $find ) > 1000 || strlen( $replacement ) > 1000 ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! $fields || '' === $find || $find === $replacement || strlen( $find ) > 1000 || strlen( $replacement ) > 1000 ) {
 			return '';
 		}
 		$token = wp_generate_uuid4();
@@ -56,7 +56,7 @@ final class Replace {
 	 * @param string $action Requested transition.
 	 */
 	public static function transition( string $token, string $action ): bool {
-		if ( ! wp_is_uuid( $token ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! wp_is_uuid( $token ) || ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return false;
 		}
 		return Manager::exclusive( self::JOB, static fn() => self::change_phase( $token, $action ) );
@@ -76,7 +76,7 @@ final class Replace {
 			return false;
 		}
 		if ( in_array( $action, array( 'resume', 'takeover' ), true ) && in_array( $run['phase'], array( 'scan', 'apply', 'undo', 'discard' ), true ) ) {
-			$authorized = user_can( $run['user'], 'manage_options' );
+			$authorized = user_can( $run['user'], \FlagshipSEO\Access\Roles::CAPABILITY );
 			if ( 'takeover' === $action ) {
 				if ( $authorized || ! current_user_can( 'upload_files' ) ) {
 					return false;
@@ -124,7 +124,7 @@ final class Replace {
 			static function () use ( $key, $token, &$failed ) {
 				wp_cache_delete( $key, 'options' );
 				$run = get_option( $key );
-				if ( ! $run || ! user_can( $run['user'], 'manage_options' ) || in_array( $run['phase'], array( 'done', 'undone' ), true ) ) {
+				if ( ! $run || ! user_can( $run['user'], \FlagshipSEO\Access\Roles::CAPABILITY ) || in_array( $run['phase'], array( 'done', 'undone' ), true ) ) {
 					return;
 				}
 				unset( $run['paused'] );
@@ -161,7 +161,7 @@ final class Replace {
 			}
 		);
 		$run = get_option( $key );
-		if ( ! $failed && $run && empty( $run['paused'] ) && user_can( $run['user'], 'manage_options' ) && in_array( $run['phase'], array( 'scan', 'apply', 'undo', 'discard' ), true ) ) {
+		if ( ! $failed && $run && empty( $run['paused'] ) && user_can( $run['user'], \FlagshipSEO\Access\Roles::CAPABILITY ) && in_array( $run['phase'], array( 'scan', 'apply', 'undo', 'discard' ), true ) ) {
 			Manager::schedule( self::JOB, array( $token ) );
 		}
 	}

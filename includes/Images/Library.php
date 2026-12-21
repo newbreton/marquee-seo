@@ -240,7 +240,7 @@ final class Library {
 		}
 		echo '<div class="wrap mrqseo-ux"><h1>' . esc_html( Copy::text( 'image-seo.page' ) ) . '</h1>';
 		echo '<a class="button" href="' . esc_url( self::url() ) . '">' . esc_html( Copy::text( 'image-seo.open' ) ) . '</a> ';
-		if ( current_user_can( 'manage_options' ) && Mode::advanced() ) {
+		if ( current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && Mode::advanced() ) {
 			echo '<a class="button" href="' . esc_url( self::url( array( 'view' => 'replace' ) ) ) . '">' . esc_html( Copy::text( 'image-seo.journal' ) ) . '</a>';
 			if ( 'replace' === self::param( 'view' ) ) {
 				Journal::screen();

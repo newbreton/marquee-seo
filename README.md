@@ -29,7 +29,7 @@ The Settings menu shortcut and old bookmarks still work. A new installation uses
 | Appearance | Search appearance, sharing, site identity and advanced title templates. |
 | Technical | Page lists, page moves and recommended cleanup. |
 | Links | Link totals, missing pages and saved moves. |
-| Tools | Modules and setup wizard. Advanced also shows diagnostics, the uninstall preference under Modules, and settings import and export. |
+| Tools | Modules and setup wizard. Advanced also shows diagnostics, who can change settings, the uninstall preference under Modules, and copying settings to another site. |
 
 Export saves JSON on your device. Import replaces matching settings including redirect rules. Use a trusted backup from the same settings schema and check media IDs on the destination site. Health preferences, the uninstall choice, account preferences, activity and post data stay on the site.
 
@@ -272,6 +272,25 @@ Write one rule per line, such as `fresh bread = /bread/`. The target can be a pa
 The feature only filters rendered content. Text inside links, headings, code blocks, preformatted blocks, scripts and buttons is skipped. Matching is UTF-8 safe, honours whole words and phrases, and ignores case and repeated spaces. Results are cached per post and refresh when the post or the rules change.
 
 A preview form on the settings page shows where each saved rule would add a link on a chosen page, with a short piece of nearby text and the destination page. Nothing is changed by a preview.
+
+## Who can change SEO settings
+
+Advanced view adds **Tools > Who can change SEO settings?** with three choices: **Only administrators** (the default), **Administrators and editors**, or **Custom**. Choosing Custom reveals a checkbox for each role. Administrators always keep access. The choice applies to every Flagship SEO screen and action, including saving settings, running checks and using the Tools screens. Access is checked through one plugin capability, `mrqseo_manage`, without changing stored WordPress roles, so uninstalling leaves roles untouched.
+
+## Copying settings to another site
+
+Advanced view shows **Tools > Copy your settings to another site**. Tick the parts to include, then download a versioned JSON file containing only settings, never passwords, secret keys or personal data. Paste a file into the box and tick the parts to replace when importing. Values are checked and sanitized before anything changes, and the import is recorded as one undo entry in Activity. Choices that belong to a single site or person, such as health preferences, the uninstall switch and access roles, are never included. The same import and export form works on sites without WP-CLI.
+
+## WP-CLI
+
+Commands load only when WP-CLI is present:
+
+- `wp flagship-seo health` runs the local health checks and prints each result and score.
+- `wp flagship-seo analyze <id>...` or `wp flagship-seo analyze --all [--limit=50]` analyzes posts now.
+- `wp flagship-seo scan` lists data available from other SEO plugins.
+- `wp flagship-seo import <source> [--replace] [--yes]` runs a migration import to completion.
+- `wp flagship-seo redirects export [<file>] [--format=csv|json]` writes redirect rules to standard output or a file.
+- `wp flagship-seo redirects import <file> [--format=csv|json] [--replace] [--yes]` validates and imports redirect rules.
 
 ## Business locations
 

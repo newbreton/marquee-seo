@@ -15,7 +15,7 @@ use FlagshipSEO\UX\Field;
 final class Journal {
 	/** Verify the transition and use only server-owned previews. */
 	public static function submit(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'upload_files' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) || ! current_user_can( 'upload_files' ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$token  = isset( $_POST['run'] ) ? sanitize_key( wp_unslash( $_POST['run'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Identifies signed job.
@@ -184,7 +184,7 @@ final class Journal {
 		}
 		if ( in_array( $phase, array( 'scan', 'apply', 'undo', 'discard' ), true ) ) {
 			echo '<p>' . esc_html( Copy::text( 'image-seo.job-batches' ) ) . ' <a href="' . esc_url( Library::url( $args ) ) . '">' . esc_html( Copy::text( 'image-seo.job-refresh-status' ) ) . '</a></p>';
-			if ( ! user_can( $run['user'], 'manage_options' ) ) {
+			if ( ! user_can( $run['user'], \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 				echo '<p>' . esc_html( Copy::text( 'image-seo.job-owner' ) ) . '</p>';
 				self::form( 'takeover', $token );
 				submit_button( Copy::text( 'image-seo.job-takeover' ) );

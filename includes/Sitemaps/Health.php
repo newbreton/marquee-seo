@@ -16,7 +16,7 @@ final class Health {
 	/** Start a new check or resume the server-owned queue. */
 	public static function check(): void {
 		check_ajax_referer( 'mrqseo_sitemap_health' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_send_json_error( esc_html( Copy::text( 'ui.denied' ) ), 403 );
 		}
 		$token = isset( $_POST['token'] ) && is_string( $_POST['token'] ) ? sanitize_key( wp_unslash( $_POST['token'] ) ) : '';

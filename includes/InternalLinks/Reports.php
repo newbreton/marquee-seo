@@ -183,7 +183,7 @@ final class Reports {
 	/** Stream the internal link CSV to the browser. */
 	public static function export(): void {
 		check_admin_referer( 'mrqseo_internal_links_csv' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		nocache_headers();

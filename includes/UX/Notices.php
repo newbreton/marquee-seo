@@ -52,7 +52,7 @@ final class Notices {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Notice ID selects its nonce.
 		$id = isset( $_POST['notice_id'] ) ? sanitize_key( wp_unslash( $_POST['notice_id'] ) ) : '';
 		check_admin_referer( 'mrqseo_dismiss_' . $id );
-		if ( ! $id || ! current_user_can( 'manage_options' ) ) {
+		if ( ! $id || ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$hidden        = (array) get_user_meta( get_current_user_id(), self::key(), true );
@@ -69,7 +69,7 @@ final class Notices {
 
 	/** Include Settings API messages in the same two slots. */
 	public static function render(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 		if ( Navigation::screen() ) {

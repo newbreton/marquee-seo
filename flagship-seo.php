@@ -58,7 +58,12 @@ register_activation_hook( __FILE__, 'mrqseo_activate' );
 /** Register the settings screen and boot enabled modules. */
 function mrqseo_boot(): void {
 	Content_Source::register();
+	add_action( 'clean_post_cache', array( FlagshipSEO\AutoLinks\Applier::class, 'reset_targets' ) );
 	FlagshipSEO\UX\Activity::boot();
+	FlagshipSEO\Access\Roles::register();
+	if ( defined( 'WP_CLI' ) && WP_CLI ) {
+		FlagshipSEO\Cli\Commands::register();
+	}
 	// Keep undo available after link checking is paused.
 	FlagshipSEO\BrokenLinks\Rollback::register();
 	add_action( 'mrqseo_diagnostics', array( FlagshipSEO\Background\Manager::class, 'report' ), 5 );

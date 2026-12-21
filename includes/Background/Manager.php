@@ -131,7 +131,7 @@ final class Manager {
 
 	/** Report each active queue without exposing post contents. */
 	public static function report(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return;
 		}
 		echo '<h2>' . esc_html( \FlagshipSEO\UX\Copy::text( 'ui.jobs' ) ) . '</h2>';

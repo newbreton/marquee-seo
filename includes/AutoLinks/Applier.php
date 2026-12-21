@@ -8,7 +8,6 @@
 namespace FlagshipSEO\AutoLinks;
 
 use FlagshipSEO\Content_Source;
-use FlagshipSEO\Settings;
 use WP_Post;
 
 /** Apply saved rules to the_content only and keep per-post results by modified time. */
@@ -41,21 +40,22 @@ final class Applier {
 			return $content;
 		}
 		$post = get_post();
-		if ( ! $post instanceof WP_Post ) {
+		if ( ! $post instanceof WP_Post || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) || ! Options::enabled() ) {
 			return $content;
 		}
 		$settings = Options::current();
 		if ( empty( $settings['rules'] ) ) {
 			return $content;
 		}
-		$stamp  = self::stamp( $post, $settings );
-		$hash   = md5( $content );
-		$key    = self::CACHE . $post->ID;
-		$cached = get_transient( $key );
+		$self_url = (string) get_permalink( $post );
+		$stamp    = self::stamp( $post, $settings, $self_url );
+		$hash     = md5( $content );
+		$key      = self::CACHE . $post->ID;
+		$cached   = get_transient( $key );
 		if ( is_array( $cached ) && ( $cached['version'] ?? '' ) === $stamp && ( $cached['hash'] ?? '' ) === $hash && is_string( $cached['html'] ?? null ) ) {
 			return $cached['html'];
 		}
-		$result = Matcher::apply( $content, $settings, (string) get_permalink( $post ) );
+		$result = Matcher::apply( $content, $settings, $self_url );
 		set_transient(
 			$key,
 			array(
@@ -73,9 +73,29 @@ final class Applier {
 	 *
 	 * @param WP_Post $post     Post.
 	 * @param array   $settings Normalized settings.
+	 * @param string  $self_url Current permalink.
 	 */
-	private static function stamp( WP_Post $post, array $settings ): string {
+	private static function stamp( WP_Post $post, array $settings, string $self_url ): string {
+		$settings['source'] = $self_url;
+		$settings['home']   = home_url( '/' );
+		foreach ( $settings['rules'] as $rule ) {
+			if ( ctype_digit( $rule['target'] ) ) {
+				// Slot zero holds the generation shared by all numeric destinations.
+				$generation = get_transient( self::CACHE . '0' );
+				if ( false === $generation ) {
+					$generation = wp_generate_uuid4();
+					set_transient( self::CACHE . '0', $generation, DAY_IN_SECONDS );
+				}
+				$settings['generation'] = $generation;
+				break;
+			}
+		}
 		return $post->post_modified_gmt . '|' . $post->post_modified . '|' . md5( (string) wp_json_encode( $settings ) );
+	}
+
+	/** Refresh numeric links after post changes, including changes to parent paths. */
+	public static function reset_targets(): void {
+		delete_transient( self::CACHE . '0' );
 	}
 
 	/**
@@ -98,12 +118,15 @@ final class Applier {
 	 */
 	public static function preview( int $post_id, array $settings ): ?array {
 		$post = get_post( $post_id );
-		if ( ! $post instanceof WP_Post || empty( $settings['rules'] ) ) {
+		if ( ! $post instanceof WP_Post || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
+			return null;
+		}
+		if ( empty( $settings['rules'] ) ) {
 			return array();
 		}
 		self::$previewing = true;
 		try {
-			$html = Content_Source::get_html( $post_id );
+			$html = Content_Source::get_html( $post_id, 0, true );
 		} finally {
 			self::$previewing = false;
 		}

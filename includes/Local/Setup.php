@@ -58,7 +58,7 @@ final class Setup {
 	 * @param array $input Flat wizard answers.
 	 */
 	public static function save( array $input ): bool {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			return false;
 		}
 		if ( '1' !== ( $input['visits'] ?? '' ) || Locations::published() ) {

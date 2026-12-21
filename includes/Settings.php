@@ -7,6 +7,7 @@
 
 namespace FlagshipSEO;
 
+use FlagshipSEO\Access\Options as AccessOptions;
 use FlagshipSEO\Appearance\Rules;
 use FlagshipSEO\AutoLinks\Options as AutoLinksOptions;
 use FlagshipSEO\Ai\Options as AiOptions;
@@ -147,6 +148,7 @@ final class Settings {
 			'woocommerce'     => WooOptions::settings( null ),
 			'markdown'        => MarkdownOptions::settings( null ),
 			'auto-links'      => AutoLinksOptions::settings( null ),
+			'access'          => AccessOptions::settings( null ),
 		);
 	}
 
@@ -219,6 +221,7 @@ final class Settings {
 		$settings['woocommerce']  = WooOptions::settings( $input['woocommerce'] ?? null );
 		$settings['markdown']     = MarkdownOptions::settings( $input['markdown'] ?? null );
 		$settings['auto-links']   = AutoLinksOptions::settings( $input['auto-links'] ?? null );
+		$settings['access']       = AccessOptions::settings( $input['access'] ?? null );
 
 		return $settings;
 	}

@@ -58,7 +58,7 @@ final class Workspace implements Module {
 	 */
 	public function assets( string $hook ): void {
 		$tab    = Navigation::current();
-		$plugin = current_user_can( 'manage_options' ) && in_array( $tab, array( 'bulk', 'stale' ), true );
+		$plugin = current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && in_array( $tab, array( 'bulk', 'stale' ), true );
 		$screen = get_current_screen();
 		$list   = $screen && 'edit' === $screen->base && in_array( (string) $screen->post_type, Query::TYPES, true );
 		if ( ! $plugin && ! $list ) {

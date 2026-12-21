@@ -202,7 +202,7 @@ final class Schema implements Module {
 	/** Update native identity after a signed form submission. */
 	public static function save(): void {
 		check_admin_referer( 'mrqseo_identity' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ) );
 		}
 		$title = isset( $_POST['site_title'] ) && is_string( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '';

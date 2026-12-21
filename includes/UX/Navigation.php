@@ -87,7 +87,7 @@ final class Navigation {
 				'identity', 'meta', 'appearance', 'social', 'schema-templates' => 'appearance',
 				'sitemaps', 'cleanup', 'redirects', 'ai-discovery', 'woocommerce', 'markdown', 'auto-links' => 'technical',
 				'reports', 'missing', 'internal-links', 'internal-links-more', 'broken-links' => 'links',
-				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
+				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv', 'access' => 'tools',
 				'ai-visits' => 'dashboard',
 				'internal-links-card' => 'dashboard',
 				'broken-links-card'   => 'dashboard',
