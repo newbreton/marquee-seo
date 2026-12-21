@@ -13,15 +13,6 @@ use WP_HTML_Tag_Processor;
 /** Read the main article region and write structured plain Markdown. */
 final class Converter {
 
-	/** Elements whose content is never article text. */
-	private const SKIP = array( 'SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'NAV', 'FOOTER', 'HEADER', 'ASIDE', 'FORM', 'BUTTON', 'SELECT', 'TEXTAREA', 'SVG', 'IFRAME', 'OBJECT', 'EMBED', 'CANVAS', 'VIDEO', 'AUDIO', 'MAP' );
-
-	/** Elements without children. */
-	private const VOID = array( 'AREA', 'BASE', 'BR', 'COL', 'EMBED', 'HR', 'IMG', 'INPUT', 'LINK', 'META', 'PARAM', 'SOURCE', 'TRACK', 'WBR' );
-
-	/** Roles that hold site furniture. */
-	private const SKIP_ROLES = array( 'banner', 'navigation', 'contentinfo', 'complementary', 'search' );
-
 	/**
 	 * Convert HTML into Markdown.
 	 *
@@ -42,7 +33,8 @@ final class Converter {
 	 * @return list<array> Node tree.
 	 */
 	private static function tokens( string $html ): array {
-		$probe = new WP_HTML_Tag_Processor( $html );
+		$rules = require dirname( __DIR__, 2 ) . '/data/markdown.php';
+		$probe = Html::cursor( $html );
 		$best  = 0;
 		foreach ( Html::content_tokens( $probe ) as $priority => $token ) {
 			$best = max( $best, (int) $priority );
@@ -60,6 +52,13 @@ final class Converter {
 		$append     = static function ( array $node ) use ( &$stack ): void {
 			$index                         = count( $stack ) - 1;
 			$stack[ $index ]['children'][] = $node;
+		};
+		// Close implicit descendants from the inside out, preserving their content.
+		$close_to = static function ( int $index ) use ( &$stack, $append ): void {
+			for ( $i = count( $stack ) - 1; $i >= $index; --$i ) {
+				$node = array_pop( $stack );
+				$append( $node );
+			}
 		};
 		foreach ( Html::content_tokens( $processor ) as $priority => $token ) {
 			if ( (int) $priority < $best ) {
@@ -83,6 +82,10 @@ final class Converter {
 				// An ignored region boundary arrived as a separator.
 				continue;
 			}
+			// The tag processor consumes raw text and its closing tag as one token.
+			if ( in_array( $token, $rules['atomic'], true ) ) {
+				continue;
+			}
 			$close = $processor->is_tag_closer();
 			if ( '' !== $skip ) {
 				if ( $token === $skip ) {
@@ -101,17 +104,27 @@ final class Converter {
 					}
 				}
 				if ( 0 < $i ) {
-					$node = array_splice( $stack, $i )[0];
-					$append( $node );
+					$close_to( $i );
 				}
 				continue;
 			}
-			$void = in_array( $token, self::VOID, true );
-			if ( ! $void && ( in_array( $token, self::SKIP, true ) || in_array( strtolower( (string) $processor->get_attribute( 'role' ) ), self::SKIP_ROLES, true )
+			$void = in_array( $token, $rules['void'], true );
+			if ( ! $void && ( in_array( $token, $rules['skip'], true ) || in_array( strtolower( (string) $processor->get_attribute( 'role' ) ), $rules['roles'], true )
 				|| null !== $processor->get_attribute( 'hidden' ) || 'true' === strtolower( (string) $processor->get_attribute( 'aria-hidden' ) ) ) ) {
 				$skip       = $token;
 				$skip_depth = 1;
 				continue;
+			}
+			if ( 'LI' === $token ) {
+				for ( $i = count( $stack ) - 1; $i > 0; --$i ) {
+					if ( in_array( $stack[ $i ]['tag'], array( 'ul', 'ol' ), true ) ) {
+						break;
+					}
+					if ( 'li' === $stack[ $i ]['tag'] ) {
+						$close_to( $i );
+						break;
+					}
+				}
 			}
 			$node = array(
 				'tag'   => strtolower( $token ),
@@ -124,12 +137,7 @@ final class Converter {
 			$node['children'] = array();
 			$stack[]          = $node;
 		}
-		$remaining = count( $stack );
-		while ( $remaining > 1 ) {
-			$node = array_pop( $stack );
-			$append( $node );
-			--$remaining;
-		}
+		$close_to( 1 );
 		return $stack[0]['children'];
 	}
 
@@ -162,16 +170,15 @@ final class Converter {
 	 * Render parsed nodes.
 	 *
 	 * @param list<array> $nodes Node list.
-	 * @param bool        $raw   Preserve source whitespace.
 	 */
-	private static function render_nodes( array $nodes, bool $raw = false ): string {
+	private static function render_nodes( array $nodes ): string {
 		$out = '';
 		foreach ( $nodes as $node ) {
 			$tag      = $node['tag'];
 			$children = $node['children'] ?? array();
 			if ( '#text' === $tag ) {
 				$text = $node['text'];
-				$out .= $raw ? $text : preg_replace( '/[\s\p{Z}]+/u', ' ', $text );
+				$out .= self::literal( preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) ?? '' );
 				continue;
 			}
 			if ( 'br' === $tag ) {
@@ -228,7 +235,14 @@ final class Converter {
 				$out .= self::table( $node );
 				continue;
 			}
-			if ( 'strong' === $tag || 'b' === $tag || 'em' === $tag || 'i' === $tag || 'del' === $tag || 's' === $tag || 'strike' === $tag || 'code' === $tag ) {
+			if ( 'code' === $tag ) {
+				$text = self::raw_text( $children );
+				if ( '' !== $text ) {
+					$out .= self::inline_code( $text );
+				}
+				continue;
+			}
+			if ( 'strong' === $tag || 'b' === $tag || 'em' === $tag || 'i' === $tag || 'del' === $tag || 's' === $tag || 'strike' === $tag ) {
 				$inner = self::inline( self::render_nodes( $children ) );
 				if ( '' === $inner ) {
 					continue;
@@ -236,7 +250,6 @@ final class Converter {
 				$out .= match ( $tag ) {
 					'strong', 'b' => '**' . $inner . '**',
 					'em', 'i'     => '*' . $inner . '*',
-					'code'        => self::inline_code( $inner ),
 					default       => '~~' . $inner . '~~',
 				};
 				continue;
@@ -247,7 +260,7 @@ final class Converter {
 				if ( '' === $href ) {
 					$out .= $text;
 				} else {
-					$out .= '[' . ( '' !== $text ? $text : $href ) . '](' . $href . ')';
+					$out .= '[' . ( '' !== $text ? $text : self::literal( $href ) ) . '](' . $href . ')';
 				}
 				continue;
 			}
@@ -365,11 +378,9 @@ final class Converter {
 			return '';
 		}
 		$columns = max( array_map( 'count', $cells ) );
-		foreach ( $cells as &$row ) {
-			$row = array_pad( $row, $columns, '' );
-		}
-		unset( $row );
-		$lines = array( '| ' . implode( ' | ', $cells[0] ) . ' |', '| ' . implode( ' | ', array_fill( 0, $columns, '---' ) ) . ' |' );
+		// Only the header must match the separator width. Keep sparse tables bounded.
+		$cells[0] = array_pad( $cells[0], $columns, '' );
+		$lines    = array( '| ' . implode( ' | ', $cells[0] ) . ' |', '| ' . implode( ' | ', array_fill( 0, $columns, '---' ) ) . ' |' );
 		foreach ( array_slice( $cells, 1 ) as $row ) {
 			$lines[] = '| ' . implode( ' | ', $row ) . ' |';
 		}
@@ -480,8 +491,8 @@ final class Converter {
 		if ( '' === $src ) {
 			return '';
 		}
-		$alt   = str_replace( array( '\\', '[', ']' ), array( '\\\\', '\\[', '\\]' ), trim( (string) ( $attrs['alt'] ?? '' ) ) );
-		$title = trim( (string) ( $attrs['title'] ?? '' ) );
+		$alt   = self::literal( self::inline( (string) ( $attrs['alt'] ?? '' ) ) );
+		$title = self::inline( (string) ( $attrs['title'] ?? '' ) );
 		return '![' . $alt . '](' . $src . ( '' !== $title ? ' "' . str_replace( '"', '\\"', $title ) . '"' : '' ) . ')';
 	}
 
@@ -496,7 +507,10 @@ final class Converter {
 		if ( '' === $value ) {
 			return '';
 		}
-		$parts  = wp_parse_url( $value );
+		$parts = wp_parse_url( $value );
+		if ( false === $parts || str_contains( $value, '\\' ) ) {
+			return '';
+		}
 		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
 		if ( '' !== $scheme && ! in_array( $scheme, $image ? array( 'http', 'https' ) : array( 'http', 'https', 'mailto', 'tel' ), true ) ) {
 			return '';
@@ -518,7 +532,7 @@ final class Converter {
 			if ( '' === $fence && $blank >= 2 && '' === trim( $line ) ) {
 				continue;
 			}
-			$out[] = rtrim( $line );
+			$out[] = '' === $fence ? rtrim( $line ) : $line;
 			if ( '' === trim( $line ) ) {
 				++$blank;
 			} else {
@@ -533,5 +547,14 @@ final class Converter {
 			}
 		}
 		return rtrim( implode( "\n", $out ) ) . "\n";
+	}
+
+	/**
+	 * Preserve literal punctuation outside code without creating links or HTML.
+	 *
+	 * @param string $text Visible text.
+	 */
+	private static function literal( string $text ): string {
+		return str_replace( '<', '&lt;', addcslashes( $text, '\\[]*_`' ) );
 	}
 }

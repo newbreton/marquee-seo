@@ -172,6 +172,10 @@ final class Content_Source {
 			update_post_meta( $post_id, self::CACHE_KEY, $key );
 		}
 		set_transient( $key, array( 'html' => $html ), null === $html ? 5 * MINUTE_IN_SECONDS : DAY_IN_SECONDS );
+		if ( null !== $html ) {
+			/** A background render can replace a partial fragment without a post save. */
+			do_action( 'mrqseo_rendered_html_cached', $post_id );
+		}
 		return $html ?? $fallback;
 	}
 

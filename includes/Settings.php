@@ -8,6 +8,7 @@
 namespace FlagshipSEO;
 
 use FlagshipSEO\Appearance\Rules;
+use FlagshipSEO\AutoLinks\Options as AutoLinksOptions;
 use FlagshipSEO\Ai\Options as AiOptions;
 use FlagshipSEO\Blocks\Options as BlockOptions;
 use FlagshipSEO\BrokenLinks\Options as BrokenOptions;
@@ -48,6 +49,7 @@ final class Settings {
 				Modules\Migration::ID                => true,
 				Modules\WooCommerce::ID              => false,
 				Modules\Markdown::ID                 => false,
+				Modules\AutoLinks::ID                => false,
 			)
 		);
 	}
@@ -144,6 +146,7 @@ final class Settings {
 			'schema'          => SchemaOptions::settings( null ),
 			'woocommerce'     => WooOptions::settings( null ),
 			'markdown'        => MarkdownOptions::settings( null ),
+			'auto-links'      => AutoLinksOptions::settings( null ),
 		);
 	}
 
@@ -215,6 +218,7 @@ final class Settings {
 		$settings['schema']       = SchemaOptions::settings( $input['schema'] ?? null );
 		$settings['woocommerce']  = WooOptions::settings( $input['woocommerce'] ?? null );
 		$settings['markdown']     = MarkdownOptions::settings( $input['markdown'] ?? null );
+		$settings['auto-links']   = AutoLinksOptions::settings( $input['auto-links'] ?? null );
 
 		return $settings;
 	}

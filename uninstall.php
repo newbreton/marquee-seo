@@ -91,7 +91,7 @@ $mrqseo_cleanup_site = static function (): void {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Discover only plugin-owned transient names.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT option_id, option_name FROM {$wpdb->options} WHERE option_id > %d AND (option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s) ORDER BY option_id LIMIT 100",
+				"SELECT option_id, option_name FROM {$wpdb->options} WHERE option_id > %d AND (option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s) ORDER BY option_id LIMIT 100",
 				$cursor,
 				$wpdb->esc_like( '_transient_mrqseo_sitemap_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_mrqseo_sitemap_' ) . '%',
@@ -99,6 +99,8 @@ $mrqseo_cleanup_site = static function (): void {
 				$wpdb->esc_like( '_transient_timeout_mrqseo_html_' ) . '%',
 				$wpdb->esc_like( '_transient_mrqseo_markdown_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_mrqseo_markdown_' ) . '%',
+				$wpdb->esc_like( '_transient_mrqseo_auto_links_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_mrqseo_auto_links_' ) . '%',
 				$wpdb->esc_like( '_transient_mrqseo_migration_csv_' ) . '%',
 				$wpdb->esc_like( '_transient_timeout_mrqseo_migration_csv_' ) . '%',
 				$wpdb->esc_like( 'mrqseo_migration_snapshot_' ) . '%',
@@ -110,7 +112,7 @@ $mrqseo_cleanup_site = static function (): void {
 			if ( preg_match( '/^mrqseo_(?:images_run_[a-f0-9-]{36}|(?:migration_snapshot|images_chunk)_[a-f0-9-]{36}_[0-9]+)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
-			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:migration_csv_[0-9]+|html_[0-9]+_[a-f0-9]{32}|markdown_[0-9]+|sitemap_(?:chunk|health|pagelist|llms)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
+			if ( preg_match( '/^_transient_(?:timeout_)?mrqseo_(?:migration_csv_[0-9]+|html_[0-9]+_[a-f0-9]{32}|markdown_[0-9]+|auto_links_[0-9]+|sitemap_(?:chunk|health|pagelist|llms)_[0-9]+(?:_[a-f0-9-]{36}(?:_[0-9]+)?)?)$/D', $row->option_name ) ) {
 				delete_option( $row->option_name );
 			}
 		}

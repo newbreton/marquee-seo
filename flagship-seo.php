@@ -17,6 +17,7 @@ use FlagshipSEO\Content_Source;
 use FlagshipSEO\ModuleLoader;
 use FlagshipSEO\Modules\AiDiscovery;
 use FlagshipSEO\Modules\Analysis;
+use FlagshipSEO\Modules\AutoLinks;
 use FlagshipSEO\Modules\Blocks;
 use FlagshipSEO\Modules\BrokenLinks;
 use FlagshipSEO\Modules\Cleanup;
@@ -87,6 +88,7 @@ function mrqseo_boot(): void {
 		new Workspace( $settings, __FILE__ ),
 		new Migration( __FILE__ ),
 		new Markdown(),
+		new AutoLinks(),
 		...( FlagshipSEO\Woo\Options::active() ? array( new WooCommerce() ) : array() )
 	);
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add the optional automatic links module, off by default and Advanced only: word or phrase rules to pages on the same site, per-page and per-phrase limits, an exclusion list, render-time links on the_content only that skip existing links, headings, code, pre, script and buttons, UTF-8-safe matching, modified-time caching, a total link cap and a read-only preview showing where each rule would apply.
+
+Isolate personalized Markdown responses, respect search privacy and request preferences, and keep page content after embedded scripts. Fix homepage routing, refresh copies after background renders and add the main switch to the Markdown screen.
+
 Add the optional Markdown module, off by default and Advanced only: serve a text-only copy at each public page address plus `.md`, optional Accept-header support that sends `Vary: Accept` only when enabled, HTML conversion covering headings, paragraphs, lists, tables, links, images with alt text, code and quotes with scripts and theme chrome stripped, YAML front matter, exclusion of hidden, private and password-protected pages, modified-time caching, correct response headers and an alternate link tag.
 
 Keep shop-only and search-only products eligible for the sitemap. Preserve existing product identifiers, ignore invalid shop page numbers, and show active WooCommerce choices on the dashboard.

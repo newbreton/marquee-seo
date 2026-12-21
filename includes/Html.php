@@ -34,6 +34,17 @@ final class Html {
 				$end = $span->start + $span->length;
 				return '>' === $this->html[ $end - 1 ] ? $end : $end + 1;
 			}
+
+			/**
+			 * Return the byte offset and length of the current token.
+			 *
+			 * @return array{0: int, 1: int} Start and length.
+			 */
+			public function token_span(): array {
+				$this->set_bookmark( 'token' );
+				$span = $this->bookmarks['token'];
+				return array( $span->start, $span->length );
+			}
 		};
 	}
 

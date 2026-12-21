@@ -24,6 +24,15 @@ final class Controls {
 		echo '<form class="mrqseo-options" method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Settings::OPTION );
 		Field::render(
+			'markdown.switch',
+			'checkbox',
+			array(
+				'id'    => 'mrqseo-markdown-enabled',
+				'name'  => Settings::OPTION . '[modules][markdown]',
+				'value' => ! empty( $settings['modules']['markdown'] ),
+			)
+		);
+		Field::render(
 			'markdown.accept',
 			'checkbox',
 			array(

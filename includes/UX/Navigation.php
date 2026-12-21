@@ -85,7 +85,7 @@ final class Navigation {
 			$screen = match ( $tab ) {
 				'overview', 'image-seo', 'bulk', 'stale', 'blocks' => 'content',
 				'identity', 'meta', 'appearance', 'social', 'schema-templates' => 'appearance',
-				'sitemaps', 'cleanup', 'redirects', 'ai-discovery', 'woocommerce', 'markdown' => 'technical',
+				'sitemaps', 'cleanup', 'redirects', 'ai-discovery', 'woocommerce', 'markdown', 'auto-links' => 'technical',
 				'reports', 'missing', 'internal-links', 'internal-links-more', 'broken-links' => 'links',
 				'modules', 'wizard', 'transfer', 'diagnostics', 'help', 'migration', 'csv' => 'tools',
 				'ai-visits' => 'dashboard',

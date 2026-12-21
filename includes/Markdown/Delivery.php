@@ -33,6 +33,7 @@ final class Delivery {
 		add_action( 'parse_request', array( self::class, 'parse_request' ) );
 		add_action( 'send_headers', array( self::class, 'vary' ) );
 		add_action( 'template_redirect', array( self::class, 'maybe_serve' ), 0 );
+		add_action( 'mrqseo_rendered_html_cached', array( self::class, 'invalidate' ) );
 		add_action( 'mrqseo_content_changed', array( self::class, 'invalidate' ), 10, 2 );
 	}
 
@@ -72,7 +73,11 @@ final class Delivery {
 	 * @param WP_Post $post Candidate post.
 	 */
 	public static function eligible( WP_Post $post ): bool {
-		if ( 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
+		if ( ! get_option( 'blog_public' ) || 'publish' !== $post->post_status || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
+			return false;
+		}
+		// Customer pages can contain session-specific details even when published.
+		if ( 'page' === $post->post_type && \FlagshipSEO\Woo\Options::active() && in_array( $post->ID, \FlagshipSEO\Woo\Pages::ids(), true ) ) {
 			return false;
 		}
 		return ! rest_sanitize_boolean( Fields::get( $post, 'noindex' ) );
@@ -84,15 +89,26 @@ final class Delivery {
 	 * @param mixed $wp Current WordPress environment.
 	 */
 	public static function parse_request( mixed $wp ): void {
-		if ( ! self::enabled() || ! is_object( $wp ) || ! isset( $wp->request ) || ! is_string( $wp->request ) || ! str_ends_with( trim( $wp->request, '/' ), '.md' ) ) {
+		if ( ! self::enabled() || ! is_object( $wp ) || ! isset( $wp->request ) || ! is_string( $wp->request ) || ! in_array( self::method(), array( 'get', 'head' ), true ) ) {
 			return;
 		}
-		$post = self::resolve( $wp->request );
+		$path = trim( $wp->request, '/' );
+		// A custom query variable prevents core from selecting the static front page.
+		if ( '' === $path && array( self::QUERY => '1' ) === $wp->query_vars ) {
+			$path = '.md';
+		}
+		if ( ! str_ends_with( $path, '.md' ) ) {
+			return;
+		}
+		$post = self::resolve( $path );
 		if ( ! $post ) {
 			return;
 		}
 		if ( ! self::eligible( $post ) ) {
-			$wp->query_vars = array( 'error' => '404' );
+			$wp->query_vars = array(
+				'error'     => '404',
+				self::QUERY => '1',
+			);
 			return;
 		}
 		$vars = 'page' === $post->post_type ? array( 'page_id' => $post->ID ) : array( 'p' => $post->ID );
@@ -106,7 +122,7 @@ final class Delivery {
 	/** Tell caches about content negotiation only while Accept support is on. */
 	public static function vary(): void {
 		if ( self::enabled() && Options::current()['accept'] ) {
-			header( 'Vary: Accept' );
+			header( 'Vary: Accept', false );
 		}
 	}
 
@@ -116,19 +132,28 @@ final class Delivery {
 	 * @param string $header Accept header value.
 	 */
 	public static function accepts( string $header ): bool {
-		foreach ( explode( ',', $header ) as $part ) {
+		$quality = array();
+		foreach ( explode( ',', strtolower( $header ) ) as $part ) {
 			$bits = array_map( 'trim', explode( ';', $part ) );
-			if ( 'text/markdown' !== strtolower( $bits[0] ) ) {
+			$type = array_shift( $bits );
+			if ( ! in_array( $type, array( 'text/markdown', 'text/html', 'text/*', '*/*' ), true ) ) {
 				continue;
 			}
-			foreach ( array_slice( $bits, 1 ) as $parameter ) {
-				if ( preg_match( '/^q\s*=\s*([0-9.]+)$/i', $parameter, $match ) && (float) $match[1] <= 0 ) {
-					return false;
+			$weight = null;
+			foreach ( $bits as $parameter ) {
+				if ( ! preg_match( '/^q\s*(?:=|$)/', $parameter ) ) {
+					continue;
 				}
+				if ( null !== $weight || ! preg_match( '/^q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/D', $parameter, $match ) ) {
+					continue 2;
+				}
+				$weight = (float) $match[1];
 			}
-			return true;
+			$quality[ $type ] = max( $quality[ $type ] ?? 0, $weight ?? 1 );
 		}
-		return false;
+		$markdown = $quality['text/markdown'] ?? 0;
+		$html     = $quality['text/html'] ?? $quality['text/*'] ?? $quality['*/*'] ?? 0;
+		return $markdown > 0 && $markdown >= $html;
 	}
 
 	/**
@@ -137,11 +162,15 @@ final class Delivery {
 	 * @param WP_Post $post Public post.
 	 */
 	private static function stamp( WP_Post $post ): string {
-		$description = Fields::text( Fields::get( $post, 'description' ) );
-		if ( '' === $description ) {
-			$description = \FlagshipSEO\Meta\Descriptions::excerpt_or_cache( $post );
-		}
-		return md5( implode( '|', array( $post->post_modified_gmt, $post->post_modified, Fields::text( $post->post_title ), (string) get_permalink( $post ), $description ) ) );
+		// Version the public cache separately from copies created before session isolation.
+		return md5( 'public-v2|' . $post->post_modified . '|' . $post->post_modified_gmt . '|' . Document::front_matter( $post ) );
+	}
+
+	/** Only share ordinary anonymous page requests across visitors. */
+	private static function shareable(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Inspect only query keys for cache eligibility.
+		$extra = array_diff_key( $_GET, array_flip( array( 'p', 'page_id', 'post_type', self::QUERY ) ) );
+		return ! $extra && ! is_user_logged_in() && empty( $_COOKIE ) && empty( $_SERVER['HTTP_AUTHORIZATION'] ) && empty( $_SERVER['PHP_AUTH_USER'] ) && ! ( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
 	}
 
 	/**
@@ -153,9 +182,10 @@ final class Delivery {
 		if ( ! self::eligible( $post ) ) {
 			return null;
 		}
-		$stamp  = self::stamp( $post );
+		$share  = self::shareable();
+		$stamp  = $share ? self::stamp( $post ) : '';
 		$key    = self::CACHE . $post->ID;
-		$cached = get_transient( $key );
+		$cached = $share ? get_transient( $key ) : false;
 		if ( is_array( $cached ) && ( $cached['version'] ?? '' ) === $stamp && is_string( $cached['markdown'] ?? null ) ) {
 			return $cached['markdown'];
 		}
@@ -164,6 +194,9 @@ final class Delivery {
 			return null;
 		}
 		$markdown = Document::render( $post, $html );
+		if ( ! $share || ! self::shareable() ) {
+			return $markdown;
+		}
 		set_transient(
 			$key,
 			array(
@@ -203,6 +236,9 @@ final class Delivery {
 		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return (string) add_query_arg( self::QUERY, '1', $permalink );
 		}
+		if ( 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $post->ID ) {
+			return trailingslashit( $permalink ) . '.md';
+		}
 		$base = rtrim( $parts['path'] ?? '/', '/' );
 		$path = ( '' === $base ? '' : $base ) . '.md';
 		if ( '' === $path || '/' !== $path[0] ) {
@@ -233,7 +269,7 @@ final class Delivery {
 	 * Whether the current request explicitly asks for the Markdown representation.
 	 */
 	private static function explicit_request(): bool {
-		return (bool) get_query_var( self::QUERY );
+		return '1' === get_query_var( self::QUERY );
 	}
 
 	/**
@@ -247,9 +283,18 @@ final class Delivery {
 		return self::accepts( $header );
 	}
 
+	/** Limit content negotiation to safe page reads. */
+	private static function method(): string {
+		return isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
+	}
+
 	/** Serve the requested representation before canonical redirects and templates. */
 	public static function maybe_serve(): void {
 		if ( ! self::enabled() ) {
+			return;
+		}
+		$method = self::method();
+		if ( ! in_array( $method, array( 'get', 'head' ), true ) || is_feed() || is_embed() || is_preview() || is_trackback() ) {
 			return;
 		}
 		$explicit = self::explicit_request();
@@ -257,19 +302,13 @@ final class Delivery {
 			return;
 		}
 		$post = get_queried_object();
-		if ( ! is_singular() || ! $post instanceof WP_Post ) {
+		if ( ! is_singular() || ! $post instanceof WP_Post || ! self::eligible( $post ) ) {
 			if ( $explicit ) {
 				global $wp_query;
 				$wp_query->set_404();
+				remove_action( 'template_redirect', 'redirect_canonical' );
 				status_header( 404 );
-			}
-			return;
-		}
-		if ( ! self::eligible( $post ) ) {
-			if ( $explicit ) {
-				global $wp_query;
-				$wp_query->set_404();
-				status_header( 404 );
+				nocache_headers();
 			}
 			return;
 		}
@@ -277,16 +316,25 @@ final class Delivery {
 		if ( null === $markdown ) {
 			if ( $explicit ) {
 				status_header( 503 );
+				nocache_headers();
 				header( 'Retry-After: 60' );
 				header( 'Content-Type: text/plain; charset=utf-8' );
-				echo esc_html( Copy::text( 'markdown.unavailable' ) );
+				if ( 'head' !== $method ) {
+					echo esc_html( Copy::text( 'markdown.unavailable' ) );
+				}
 				exit;
 			}
 			return;
 		}
 		status_header( 200 );
+		if ( ! self::shareable() ) {
+			nocache_headers();
+		}
 		foreach ( self::headers( false ) as $line ) {
 			header( $line );
+		}
+		if ( 'head' === $method ) {
+			exit;
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markdown with escaped front matter fields.
 		echo $markdown;

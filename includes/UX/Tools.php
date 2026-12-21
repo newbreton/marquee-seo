@@ -164,6 +164,15 @@ final class Tools {
 		if ( is_array( $data ) && ! array_key_exists( 'markdown', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['markdown'] ) ) {
 			$data['markdown'] = $portable['markdown'];
 		}
+		// Keep the automatic links switch when restoring a backup from before the module.
+		if ( is_array( $data['modules'] ?? null ) && ! array_key_exists( 'auto-links', $data['modules'] ) && isset( $portable['modules']['auto-links'] ) ) {
+			$data['modules']['auto-links'] = $portable['modules']['auto-links'];
+			$data['modules']               = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
+		}
+		// Backups made before automatic link settings existed preserve the destination choices.
+		if ( is_array( $data ) && ! array_key_exists( 'auto-links', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['auto-links'] ) ) {
+			$data['auto-links'] = $portable['auto-links'];
+		}
 		// Backups made before taxonomy title patterns existed preserve the destination choices.
 		if ( is_array( $data ) && is_array( $data['title_templates'] ?? null ) && ! array_key_exists( 'taxonomies', $data['title_templates'] ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['title_templates']['taxonomies'] ) ) {
 			$data['title_templates']['taxonomies'] = $portable['title_templates']['taxonomies'];

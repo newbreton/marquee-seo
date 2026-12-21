@@ -122,15 +122,20 @@ final class Field {
 		foreach ( \FlagshipSEO\Woo\Options::DEFAULTS as $key => $default ) {
 			$advanced[ 'woocommerce.' . $key ] = $default;
 		}
-		$advanced['markdown.switch'] = false;
-		$advanced['markdown.accept'] = \FlagshipSEO\Markdown\Options::DEFAULT_ACCEPT;
+		$advanced['markdown.switch']         = false;
+		$advanced['markdown.accept']         = \FlagshipSEO\Markdown\Options::DEFAULT_ACCEPT;
+		$advanced['auto-links.switch']       = false;
+		$advanced['auto-links.rules']        = '';
+		$advanced['auto-links.page-limit']   = \FlagshipSEO\AutoLinks\Options::spec()['defaults']['page-limit'];
+		$advanced['auto-links.phrase-limit'] = \FlagshipSEO\AutoLinks\Options::spec()['defaults']['phrase-limit'];
+		$advanced['auto-links.exclude']      = '';
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,
 				array(
 					'recommended' => $recommended,
 					'level'       => array_key_exists( $id, $basic ) ? 'basic' : 'advanced',
-					'risk'        => in_array( $id, array( 'editor.noindex', 'search-appearance.author', 'redirects.code', 'cleanup.patterns', 'cleanup.full_page', 'migration.replace' ), true ) ? 'high' : 'none',
+					'risk'        => in_array( $id, array( 'editor.noindex', 'search-appearance.author', 'redirects.code', 'cleanup.patterns', 'cleanup.full_page', 'migration.replace', 'auto-links.rules', 'auto-links.exclude' ), true ) ? 'high' : 'none',
 				)
 			);
 		}

@@ -255,13 +255,23 @@ In Advanced view, use Technical > WooCommerce to choose which features to use, o
 
 ## Markdown copies
 
-An optional Markdown module is off by default. It is for site owners who were asked for Markdown files or want a text-only copy of each page that some AI tools can read more easily; most sites do not need it. Switch it on in Advanced view under Technical > Markdown.
+An optional Markdown module is off by default. It is for site owners who were asked for Markdown files or want a text-only copy of each page that some AI tools can read more easily. Most sites do not need it. Switch it on in Advanced view under Technical > Markdown.
 
 When enabled, a public page can be read as Markdown by adding `.md` to its web address, for example `https://example.com/about.md`. Plain permalinks use a `mrqseo_markdown=1` query parameter instead. The copy has four front matter lines: title, url, updated and description, followed by the page content converted to Markdown. Headings, paragraphs, lists, tables, links, images with alt text, code and quotes are kept. Scripts, navigation and theme furniture are removed.
 
-Advanced view also has an optional switch to answer requests that ask for Markdown in their request header. Turn it on only if your site caching keeps versions apart. When it is on, responses send `Vary: Accept`; when it is off, the header is never sent. The page head also gains an alternate link tag pointing at the `.md` address.
+Advanced view also has an optional switch to answer requests that ask for Markdown in their request header. Turn it on only if your site caching keeps versions apart. When it is on, the module adds `Accept` to the `Vary` header. The client must explicitly request Markdown with at least the same preference as HTML. The page head also gains an alternate link tag pointing at the `.md` address.
 
-Hidden pages (marked Noindex), private pages, drafts and password-protected pages have no Markdown copy. A missing or hidden page returns the normal missing page response. Markdown is generated from the same rendered content the rest of the plugin uses, cached against the page's last modified time and cleared when the page changes. Nothing is written to disk.
+Site-wide search privacy disables Markdown. Hidden pages (marked Noindex), private pages, drafts, password-protected pages and WooCommerce cart, checkout and account pages have no Markdown copy. Signed-in requests and requests with cookies bypass the shared Markdown cache. A missing or hidden page returns the normal missing page response. Markdown is generated from the same rendered content the rest of the plugin uses, cached against the page's last modified time and cleared when the page changes. Nothing is written to disk.
+
+## Automatic links
+
+An optional Automatic links module is off by default and lives in Advanced view under Technical > Automatic links. Most sites do not need it. It turns chosen words or phrases into links to pages on your own site while a page is shown. The saved page content is never changed.
+
+Write one rule per line, such as `fresh bread = /bread/`. The target can be a page address on this site or a page number. External addresses are ignored. Set the most links allowed on one page and the most times one phrase may link on the same page. Both limits are capped, and the total number of links added per page can never exceed the per-page limit. Add words or phrases to the skip list when they should never become links.
+
+The feature only filters rendered content. Text inside links, headings, code blocks, preformatted blocks, scripts and buttons is skipped. Matching is UTF-8 safe, honours whole words and phrases, and ignores case and repeated spaces. Results are cached per post and refresh when the post or the rules change.
+
+A preview form on the settings page shows where each saved rule would add a link on a chosen page, with a short piece of nearby text and the destination page. Nothing is changed by a preview.
 
 ## Business locations
 
