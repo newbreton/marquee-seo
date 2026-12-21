@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+namespace FlagshipSEO\UX;
+
 return array(
 	'auto-links.switch'              => array(
 		'label' => __( 'Automatic links', 'flagship-seo' ),

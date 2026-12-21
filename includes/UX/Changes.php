@@ -28,7 +28,10 @@ final class Changes {
 		Activity::register_handler(
 			'settings_group',
 			static function ( $context ) use ( $settings ) {
-				$before  = $context['before'];
+				$before = $context['before'];
+				if ( isset( $before['access'] ) && ! current_user_can( 'manage_options' ) ) {
+					return false;
+				}
 				$current = array_intersect_key( $settings->get(), $before );
 				if ( ! $before || array_diff_key( $before, array_flip( array( 'cleanup', 'redirects', 'appearance', 'modules', 'image-seo', 'title_templates', 'social', 'sitemaps', 'health', 'workspace', 'blocks', 'ai-discovery', 'broken-links', 'schema', 'woocommerce', 'markdown', 'auto-links', 'access', 'version' ) ) ) || ! hash_equals( $context['after'], self::digest( $current ) ) ) {
 					return false;
@@ -65,7 +68,7 @@ final class Changes {
 			'identity_field',
 			static function ( $context ) {
 				$key = $context['key'];
-				return in_array( $key, array( 'blogname', 'blogdescription' ), true ) && get_option( $key ) === $context['value'] && update_option( $key, $context['before'] );
+				return current_user_can( 'manage_options' ) && in_array( $key, array( 'blogname', 'blogdescription' ), true ) && get_option( $key ) === $context['value'] && update_option( $key, $context['before'] );
 			}
 		);
 		Activity::register_handler(

@@ -97,6 +97,9 @@ final class Health implements Module {
 		$command  = isset( $_POST['command'] ) ? sanitize_key( wp_unslash( $_POST['command'] ) ) : '';
 		$settings = $this->settings->get();
 		if ( 'finish' === $command ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
+			}
 			$title    = isset( $_POST['site_title'] ) ? sanitize_text_field( wp_unslash( $_POST['site_title'] ) ) : '';
 			$tagline  = isset( $_POST['tagline'] ) ? sanitize_text_field( wp_unslash( $_POST['tagline'] ) ) : '';
 			$modules  = isset( $_POST['modules'] ) && is_array( $_POST['modules'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['modules'] ) ) : array();

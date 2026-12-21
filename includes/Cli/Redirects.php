@@ -9,6 +9,7 @@ namespace FlagshipSEO\Cli;
 
 use InvalidArgumentException;
 use FlagshipSEO\Redirects\Rules;
+use FlagshipSEO\UX\Copy;
 
 // phpcs:disable WordPress.WP.AlternativeFunctions -- In-memory temp streams encode and decode CSV text.
 
@@ -54,9 +55,9 @@ final class Redirects {
 		if ( false === $stream ) {
 			return '';
 		}
-		fputcsv( $stream, self::COLUMNS );
+		fputcsv( $stream, self::COLUMNS, ',', '"', '' );
 		foreach ( $rows as $row ) {
-			fputcsv( $stream, array( $row['source'], $row['target'], $row['code'], $row['enabled'] ) );
+			fputcsv( $stream, array( $row['source'], $row['target'], $row['code'], $row['enabled'] ), ',', '"', '' );
 		}
 		rewind( $stream );
 		$content = (string) stream_get_contents( $stream );
@@ -77,8 +78,12 @@ final class Redirects {
 		$rows   = self::parse( $content, $format );
 		$rules  = $replace ? array() : Rules::normalize( $current );
 		$added  = 0;
-		$errors = array();
+		$errors = $rows ? array() : array( Copy::text( 'cli.no-rows' ) );
 		foreach ( $rows as $index => $row ) {
+			if ( ! is_string( $row['source'] ?? null ) || ! is_string( $row['target'] ?? '' ) || ! in_array( $row['enabled'] ?? null, array( 0, 1, '0', '1', true, false ), true ) ) {
+				$errors[] = sprintf( Copy::text( 'cli.row-fields' ), $index + 1 );
+				continue;
+			}
 			try {
 				$rules = Rules::change(
 					$rules,
@@ -93,8 +98,12 @@ final class Redirects {
 				);
 				++$added;
 			} catch ( InvalidArgumentException $error ) {
-				$errors[] = sprintf( 'Row %d: %s', $index + 1, wp_strip_all_tags( $error->getMessage() ) );
+				$errors[] = sprintf( Copy::text( 'cli.row-error' ), $index + 1, wp_strip_all_tags( $error->getMessage() ) );
 			}
+		}
+		if ( $replace && $errors ) {
+			$rules = $current;
+			$added = 0;
 		}
 		return array(
 			'rules'   => Rules::normalize( $rules ),
@@ -114,14 +123,12 @@ final class Redirects {
 	private static function parse( string $content, string $format ): array {
 		if ( 'json' === $format ) {
 			$decoded = json_decode( $content, true, 20 );
-			if ( ! is_array( $decoded ) ) {
+			if ( ! is_array( $decoded ) || ! array_is_list( $decoded ) || ! str_starts_with( ltrim( $content ), '[' ) ) {
 				return array();
 			}
 			$rows = array();
 			foreach ( $decoded as $row ) {
-				if ( is_array( $row ) ) {
-					$rows[] = $row;
-				}
+				$rows[] = is_array( $row ) ? $row : array();
 			}
 			return $rows;
 		}
@@ -131,30 +138,26 @@ final class Redirects {
 		}
 		fwrite( $stream, $content );
 		rewind( $stream );
-		$header = fgetcsv( $stream, null, ',', '"', '\\' );
+		$header = fgetcsv( $stream, null, ',', '"', '' );
 		if ( ! is_array( $header ) ) {
 			fclose( $stream );
 			return array();
 		}
 		$columns = array_map( static fn( $cell ): string => strtolower( trim( (string) $cell ) ), $header );
-		$rows    = array();
+		if ( count( self::COLUMNS ) !== count( $columns ) || array_diff( self::COLUMNS, $columns ) ) {
+			fclose( $stream );
+			return array();
+		}
+		$rows = array();
 		while ( true ) {
-			$line = fgetcsv( $stream, null, ',', '"', '\\' );
+			$line = fgetcsv( $stream, null, ',', '"', '' );
 			if ( false === $line ) {
 				break;
 			}
 			if ( ! is_array( $line ) || array( null ) === $line ) {
 				continue;
 			}
-			$row = array();
-			foreach ( $columns as $index => $name ) {
-				if ( in_array( $name, self::COLUMNS, true ) ) {
-					$row[ $name ] = trim( (string) ( $line[ $index ] ?? '' ) );
-				}
-			}
-			if ( isset( $row['source'] ) ) {
-				$rows[] = $row;
-			}
+			$rows[] = count( $line ) === count( $columns ) ? array_combine( $columns, array_map( 'trim', $line ) ) : array();
 		}
 		fclose( $stream );
 		return $rows;

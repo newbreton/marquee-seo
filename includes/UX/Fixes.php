@@ -89,6 +89,9 @@ final class Fixes {
 
 	/** Prefer the original WordPress identity. Never replace a filled field. */
 	public static function identity(): array {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return array();
+		}
 		$defaults = get_option( Detection::STATE )['identity'] ?? array();
 		$values   = Schema::values();
 		$title    = $values['site_title'];
@@ -115,7 +118,7 @@ final class Fixes {
 	 */
 	public static function save_identity( array $plan ): bool {
 		$changes = is_array( $plan['changes'] ?? null ) ? $plan['changes'] : array();
-		if ( ! $changes ) {
+		if ( ! current_user_can( 'manage_options' ) || ! $changes ) {
 			return false;
 		}
 		$values = array();

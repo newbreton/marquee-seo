@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+namespace FlagshipSEO\UX;
+
 return array(
 	'markdown.switch'      => array(
 		'label' => __( 'Markdown copies', 'flagship-seo' ),

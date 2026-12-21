@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+namespace FlagshipSEO\UX;
+
 return array(
 	'woocommerce.switch'              => array(
 		'label' => __( 'WooCommerce', 'flagship-seo' ),

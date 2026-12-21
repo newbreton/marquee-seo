@@ -8,6 +8,7 @@
 namespace FlagshipSEO\Cli;
 
 use FlagshipSEO\Analysis\Worker;
+use FlagshipSEO\UX\Copy;
 use FlagshipSEO\Health\Checks;
 use FlagshipSEO\Health\Runner;
 use FlagshipSEO\Migration\Importer;
@@ -37,6 +38,7 @@ final class Commands {
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function health( array $args, array $assoc_args ): void {
+		Output::authorize();
 		unset( $args, $assoc_args );
 		$checks            = Checks::local();
 		$checks['sitemap'] = Checks::sitemap();
@@ -45,8 +47,8 @@ final class Commands {
 		foreach ( $checks as $id => $check ) {
 			Output::line( sprintf( '%-12s %-10s %s', (string) $id, (string) ( $check['severity'] ?? 'warning' ), (string) ( $check['detail'] ?? '' ) ) );
 		}
-		Output::line( sprintf( 'Score: %d', Runner::score( $checks ) ) );
-		Output::success( 'Health checks complete.' );
+		Output::line( sprintf( Copy::text( 'cli.score' ), Runner::score( $checks ) ) );
+		Output::success( Copy::text( 'cli.health-complete' ) );
 	}
 
 	/**
@@ -62,12 +64,23 @@ final class Commands {
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function analyze( array $args, array $assoc_args ): void {
+		Output::authorize();
 		$settings = Settings::site()->get();
 		if ( empty( $settings['modules']['analysis'] ) || false === has_action( Worker::JOB ) ) {
-			Output::error( 'The content analysis module is off.' );
+			Output::error( Copy::text( 'cli.analysis-off' ) );
 			return;
 		}
-		$ids = array_values( array_filter( array_map( 'absint', $args ) ) );
+		if ( $args && ! empty( $assoc_args['all'] ) ) {
+			Output::error( Copy::text( 'cli.analysis-choice' ) );
+		}
+		$ids = array();
+		foreach ( $args as $arg ) {
+			$id = filter_var( $arg, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
+			if ( false === $id ) {
+				Output::error( Copy::text( 'cli.analysis-id' ) );
+			}
+			$ids[ $id ] = $id;
+		}
 		if ( ! $ids && ! empty( $assoc_args['all'] ) ) {
 			$limit = isset( $assoc_args['limit'] ) ? max( 1, min( 500, absint( $assoc_args['limit'] ) ) ) : 50;
 			$ids   = array_map(
@@ -80,18 +93,18 @@ final class Commands {
 						'posts_per_page'         => $limit,
 						'fields'                 => 'ids',
 						'orderby'                => 'ID',
-						'order'                  => 'ASC',
+						'order'                  => 'DESC',
 						'update_post_term_cache' => false,
 					)
 				)
 			);
 		}
 		if ( ! $ids ) {
-			Output::error( 'Provide post IDs or use --all.' );
+			Output::error( Copy::text( 'cli.analysis-usage' ) );
 			return;
 		}
 		$previous = get_current_user_id();
-		$admin    = self::administrator_id();
+		$admin    = $previous ? 0 : self::administrator_id();
 		if ( $admin ) {
 			wp_set_current_user( $admin );
 		}
@@ -99,19 +112,21 @@ final class Commands {
 		add_filter( 'wp_doing_cron', '__return_true' );
 		try {
 			foreach ( $ids as $id ) {
-				if ( ! get_post( $id ) ) {
-					Output::warning( 'Skipped missing post ' . $id );
+				if ( ! get_post( $id ) || ! current_user_can( 'edit_post', $id ) ) {
+					Output::warning( sprintf( Copy::text( 'cli.analysis-skip-missing' ), $id ) );
 					continue;
 				}
 				if ( ! Worker::queue( $id ) ) {
-					Output::warning( 'Skipped post ' . $id );
+					Output::warning( sprintf( Copy::text( 'cli.analysis-skip-queue' ), $id ) );
 					continue;
 				}
-				do_action( Worker::JOB, $id );
+				// Consume this event before work so a concurrent save can schedule its own.
 				wp_clear_scheduled_hook( Worker::JOB, array( $id ) );
+				$started = time();
+				do_action( Worker::JOB, $id );
 				$report = get_post_meta( $id, Worker::RESULT, true );
-				if ( ! is_array( $report ) || empty( $report['time'] ) ) {
-					Output::warning( 'Could not analyze post ' . $id );
+				if ( get_post_meta( $id, Worker::PENDING, true ) || ! is_array( $report ) || ( $report['time'] ?? 0 ) < $started ) {
+					Output::warning( sprintf( Copy::text( 'cli.analysis-skip-failed' ), $id ) );
 					continue;
 				}
 				++$analyzed;
@@ -120,7 +135,10 @@ final class Commands {
 			remove_filter( 'wp_doing_cron', '__return_true' );
 			wp_set_current_user( $previous );
 		}
-		Output::success( sprintf( 'Analyzed %d posts.', $analyzed ) );
+		if ( ! $analyzed ) {
+			Output::error( Copy::text( 'cli.analysis-none' ) );
+		}
+		Output::success( sprintf( Copy::text( 'cli.analysis-done' ), $analyzed ) );
 	}
 
 	/**
@@ -130,18 +148,19 @@ final class Commands {
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function scan( array $args, array $assoc_args ): void {
+		Output::authorize();
 		unset( $args, $assoc_args );
 		$sources = Sources::all();
 		if ( ! $sources ) {
-			Output::line( 'No other plugin data sources are defined.' );
+			Output::line( Copy::text( 'cli.no-sources' ) );
 			return;
 		}
 		foreach ( $sources as $id => $definition ) {
 			$active = Sources::is_active( (string) $id );
 			$count  = $active ? Sources::count_posts( (string) $id ) : 0;
-			Output::line( sprintf( '[%s] %s %s posts=%d', $active ? 'active' : 'absent', (string) $id, (string) ( $definition['label'] ?? $id ), $count ) );
+			Output::line( sprintf( Copy::text( 'cli.scan-line' ), $active ? Copy::text( 'cli.active' ) : Copy::text( 'cli.absent' ), (string) $id, (string) ( $definition['label'] ?? $id ), $count ) );
 		}
-		Output::success( 'Scan complete.' );
+		Output::success( Copy::text( 'cli.scan-complete' ) );
 	}
 
 	/**
@@ -157,16 +176,20 @@ final class Commands {
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function import( array $args, array $assoc_args ): void {
-		$source = isset( $args[0] ) && is_string( $args[0] ) ? sanitize_key( $args[0] ) : '';
+		Output::authorize();
+		if ( empty( Settings::site()->get()['modules']['migration'] ) ) {
+			Output::error( Copy::text( 'cli.migration-off' ) );
+		}
+		$source = 1 === count( $args ) && is_string( $args[0] ) ? $args[0] : '';
 		if ( '' === $source || ! Sources::is_active( $source ) ) {
-			Output::error( 'Provide an active source ID from wp flagship-seo scan.' );
+			Output::error( Copy::text( 'cli.import-source' ) );
 			return;
 		}
-		if ( empty( $assoc_args['yes'] ) && ! Output::confirm( 'Import data from ' . $source . '?' ) ) {
+		if ( empty( $assoc_args['yes'] ) && ! Output::confirm( sprintf( Copy::text( 'cli.import-confirm' ), $source ) ) ) {
 			return;
 		}
 		$previous = get_current_user_id();
-		$admin    = self::administrator_id();
+		$admin    = $previous ? 0 : self::administrator_id();
 		if ( $admin ) {
 			wp_set_current_user( $admin );
 		}
@@ -174,23 +197,22 @@ final class Commands {
 		try {
 			$token = Importer::start( $source, ! empty( $assoc_args['replace'] ) );
 			if ( false === $token ) {
-				Output::error( 'Could not start the import. Another import may be running.' );
+				Output::error( Copy::text( 'cli.import-start' ) );
 				return;
 			}
 			$state = Importer::state();
-			$loops = 0;
 			do {
+				$before = $state;
 				Importer::run( $token );
 				$state = Importer::state();
-				++$loops;
-			} while ( is_array( $state ) && empty( $state['complete'] ) && empty( $state['failed'] ) && $loops < 1000 );
-			if ( ! is_array( $state ) || empty( $state['complete'] ) ) {
-				Output::error( 'Import did not finish. Check the migration screen for details.' );
+			} while ( $state !== $before && ( $state['token'] ?? '' ) === $token && empty( $state['complete'] ) && empty( $state['failed'] ) );
+			if ( ( $state['token'] ?? '' ) !== $token || empty( $state['complete'] ) || ! empty( $state['failed'] ) ) {
+				Output::error( Copy::text( 'cli.import-unfinished' ) );
 				return;
 			}
 			wp_clear_scheduled_hook( Importer::JOB, array( $token ) );
 			$counts = is_array( $state['counts'] ?? null ) ? $state['counts'] : array();
-			Output::success( sprintf( 'Import finished: %d values, %d redirects.', (int) ( $counts['values'] ?? 0 ), (int) ( $counts['redirects'] ?? 0 ) ) );
+			Output::success( sprintf( Copy::text( 'cli.import-done' ), (int) ( $counts['values'] ?? 0 ), (int) ( $counts['redirects'] ?? 0 ) ) );
 		} finally {
 			remove_filter( 'wp_doing_cron', '__return_true' );
 			wp_set_current_user( $previous );

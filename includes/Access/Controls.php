@@ -19,7 +19,7 @@ final class Controls {
 	 * Render the Tools tab for who can change SEO settings.
 	 */
 	public static function page(): void {
-		if ( ! Mode::advanced() ) {
+		if ( ! Mode::advanced() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$values = Options::current();
@@ -43,6 +43,9 @@ final class Controls {
 		$roles = wp_roles()->roles;
 		echo '<div data-access-roles' . ( 'custom' === $values['preset'] ? '' : ' hidden' ) . '><fieldset><legend><strong>' . esc_html( Copy::text( 'access.roles-heading' ) ) . '</strong></legend>';
 		foreach ( $roles as $slug => $role ) {
+			if ( 'administrator' === $slug ) {
+				continue;
+			}
 			Field::render(
 				'access.role',
 				'checkbox',
@@ -50,7 +53,7 @@ final class Controls {
 					'id'      => 'mrqseo-access-role-' . sanitize_key( (string) $slug ),
 					'name'    => Settings::OPTION . '[access][roles][' . sanitize_key( (string) $slug ) . ']',
 					'value'   => ! empty( $values['roles'][ $slug ] ),
-					'subject' => (string) ( $role['name'] ?? $slug ),
+					'subject' => translate_user_role( (string) ( $role['name'] ?? $slug ) ),
 				)
 			);
 		}

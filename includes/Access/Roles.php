@@ -39,16 +39,14 @@ final class Roles {
 		if ( ! in_array( self::CAPABILITY, $caps, true ) ) {
 			return $allcaps;
 		}
-		$allowed = is_super_admin( $user->ID ) || in_array( 'administrator', (array) $user->roles, true );
+		$allowed = ( is_multisite() && is_super_admin( $user->ID ) ) || in_array( 'administrator', (array) $user->roles, true );
 		if ( ! $allowed ) {
 			$raw     = get_option( Settings::OPTION );
 			$access  = is_array( $raw ) && is_array( $raw['access'] ?? null ) ? $raw['access'] : null;
 			$roles   = array_keys( array_filter( Options::settings( $access )['roles'] ) );
 			$allowed = (bool) array_intersect( (array) $user->roles, $roles );
 		}
-		if ( $allowed ) {
-			$allcaps[ self::CAPABILITY ] = true;
-		}
+		$allcaps[ self::CAPABILITY ] = $allowed;
 		return $allcaps;
 	}
 

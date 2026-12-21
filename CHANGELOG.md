@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Slice 24 hardening and release: audited capability and nonce checks across every admin action and AJAX handler, reviewed SQL preparation and escaped output, moved WP-CLI messages into the copy registry, added a plain-language reading-level test, module-scoped settings export protection, release readme.txt, translation template, release build script updates, fresh-install and uninstall regression coverage, and a manual QA checklist. Admin tabs and wizard passed axe and label checks at desktop and mobile widths.
+
 Add access presets and per-role choices for who can change Flagship SEO settings, module-selectable versioned settings export and import with validation, and WP-CLI commands for health checks, post analysis, source scanning and import, and redirect export and import. All are Advanced only with no wizard step.
 
 Add the optional automatic links module, off by default and Advanced only: word or phrase rules to pages on the same site, per-page and per-phrase limits, an exclusion list, render-time links on the_content only that skip existing links, headings, code, pre, script and buttons, UTF-8-safe matching, modified-time caching, a total link cap and a read-only preview showing where each rule would apply.

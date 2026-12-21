@@ -44,7 +44,11 @@ final class Navigation {
 	 * @param string $screen Parent screen.
 	 */
 	public static function tabs( string $screen ): array {
-		return array_filter( self::$pages[ $screen ] ?? array(), static fn( $page ) => 'basic' === $page['level'] || Mode::advanced() );
+		$pages = self::$pages[ $screen ] ?? array();
+		if ( ! current_user_can( 'manage_options' ) ) {
+			unset( $pages['access'], $pages['identity'], $pages['wizard'] );
+		}
+		return array_filter( $pages, static fn( $page ) => 'basic' === $page['level'] || Mode::advanced() );
 	}
 
 	/**

@@ -162,8 +162,11 @@ final class Tools {
 	 */
 	private function selection(): ?array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- transfer() checks the nonce before reading this selection.
-		if ( ! isset( $_POST['mrqseo_scoped'] ) || '1' !== sanitize_text_field( wp_unslash( $_POST['mrqseo_scoped'] ) ) ) {
+		if ( ! isset( $_POST['mrqseo_scoped'] ) ) {
 			return null;
+		}
+		if ( '1' !== sanitize_text_field( wp_unslash( $_POST['mrqseo_scoped'] ) ) ) {
+			return array();
 		}
 		$valid    = array_keys( self::scopes() );
 		$selected = array();
@@ -191,7 +194,7 @@ final class Tools {
 			'version' => $portable['version'],
 			'modules' => array(),
 		);
-		foreach ( array_keys( $selected ) as $id ) {
+		foreach ( array_keys( array_intersect_key( array_filter( $selected ), self::scopes() ) ) as $id ) {
 			if ( ! array_key_exists( $id, $portable['modules'] ) ) {
 				continue;
 			}
@@ -202,6 +205,8 @@ final class Tools {
 				}
 			}
 		}
+		// Attachment IDs belong to the source site.
+		unset( $result['social']['image'] );
 		return $result;
 	}
 
@@ -213,19 +218,25 @@ final class Tools {
 	 * @param array<string, bool> $selected Selected module IDs.
 	 */
 	private function transfer_scoped( mixed $data, array $portable, array $selected ): void {
-		if ( ! $selected || ! is_array( $data ) || ( $data['version'] ?? null ) !== Settings::VERSION ) {
+		if ( is_array( $data ) && 9 === ( $data['version'] ?? null ) && ! isset( $data['modules']['schema'] ) ) {
+			$data['version'] = Settings::VERSION;
+		}
+		if ( ! $selected || ! is_array( $data ) || ! is_array( $data['modules'] ?? null ) || ( $data['version'] ?? null ) !== Settings::VERSION ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}
 		$allowed = array(
 			'version' => true,
 			'modules' => true,
 		);
-		foreach ( self::module_groups() as $groups ) {
+		foreach ( self::module_groups() as $module => $groups ) {
+			if ( ! isset( $data['modules'][ $module ] ) ) {
+				continue;
+			}
 			foreach ( $groups as $group ) {
 				$allowed[ $group ] = true;
 			}
 		}
-		if ( array_diff_key( $data, $allowed ) || empty( $data['modules'] ) || ! is_array( $data['modules'] ) ) {
+		if ( array_diff_key( $data, $allowed ) || empty( $data['modules'] ) ) {
 			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}
 		$incoming = array();
@@ -234,6 +245,13 @@ final class Tools {
 				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 			}
 			$incoming[ $id ] = $value;
+		}
+		if ( is_array( $data['social'] ?? null ) ) {
+			// A backup from another site cannot identify an attachment here.
+			$data['social'] = array( 'image' => $portable['social']['image'] ) + $data['social'];
+		}
+		if ( is_array( $data['title_templates'] ?? null ) && ! array_key_exists( 'taxonomies', $data['title_templates'] ) ) {
+			$data['title_templates']['taxonomies'] = $portable['title_templates']['taxonomies'];
 		}
 		$candidate            = $portable;
 		$candidate['modules'] = array_replace( $portable['modules'], $incoming );
@@ -255,9 +273,6 @@ final class Tools {
 			if ( 'version' !== $key && 'modules' !== $key && $sanitized[ $key ] !== $value ) {
 				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 			}
-		}
-		if ( isset( $data['social'] ) && $this->settings->sanitize_submission( $candidate )['social']['image'] !== $data['social']['image'] ) {
-			wp_die( esc_html( Copy::text( 'ui.bad' ) ) );
 		}
 		$final   = $portable;
 		$applied = false;
@@ -304,7 +319,16 @@ final class Tools {
 			if ( null !== $selection && ! $selection ) {
 				wp_die( esc_html( Copy::text( 'ui.no-modules' ) ) );
 			}
-			$export = null === $selection ? $portable : $this->subset( $portable, $selection );
+			$export = self::subset( $portable, $selection ?? array_fill_keys( array_keys( self::scopes() ), true ) );
+			// Even public templates and paths can contain pasted account details.
+			array_walk_recursive(
+				$export,
+				static function ( $value ): void {
+					if ( is_string( $value ) && preg_match( '~[^\s@]+@[^\s@]+\.[^\s@]+|(?:token|password|secret|api[_-]?key|signature|nonce|auth)\s*[=:]|://[^/\s]+@~i', rawurldecode( $value ) ) ) {
+						wp_die( esc_html( Copy::text( 'ui.private-export' ) ) );
+					}
+				}
+			);
 			nocache_headers();
 			header( 'Content-Type: application/json; charset=UTF-8' );
 			header( 'Content-Disposition: attachment; filename="flagship-seo-settings.json"' );
@@ -314,6 +338,10 @@ final class Tools {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode structured JSON before the settings allowlist and field sanitizers.
 		$json = isset( $_POST['backup'] ) && is_string( $_POST['backup'] ) ? wp_unslash( $_POST['backup'] ) : '';
 		$data = strlen( $json ) <= 2 * MB_IN_BYTES ? json_decode( $json, true, 20 ) : null;
+		// A new download can also be submitted by the older, unscoped form.
+		if ( null === $selection && is_array( $data['modules'] ?? null ) && ! array_key_exists( 'health', $data['modules'] ) ) {
+			$selection = array_fill_keys( array_keys( self::scopes() ), true );
+		}
 		if ( null !== $selection ) {
 			if ( 'import' !== $operation ) {
 				wp_die( esc_html( Copy::text( 'ui.bad' ) ) );

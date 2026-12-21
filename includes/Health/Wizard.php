@@ -27,7 +27,7 @@ final class Wizard {
 		add_action(
 			'admin_notices',
 			static function () {
-				if ( current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) && 'wizard' !== Navigation::current() && ! Settings::site()->get()['health']['setup'] ) {
+				if ( current_user_can( 'manage_options' ) && 'wizard' !== Navigation::current() && ! Settings::site()->get()['health']['setup'] ) {
 					Notices::add( 'finish-setup', Copy::text( 'wizard.notice' ), 'info', Navigation::url( 'wizard' ) );
 				}
 			}
@@ -35,7 +35,7 @@ final class Wizard {
 		add_action(
 			'admin_enqueue_scripts',
 			static function () {
-				if ( 'wizard' !== Navigation::current() || ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
+				if ( 'wizard' !== Navigation::current() || ! current_user_can( 'manage_options' ) ) {
 					return;
 				}
 				$file    = dirname( __DIR__, 2 ) . '/flagship-seo.php';
@@ -96,7 +96,7 @@ final class Wizard {
 	/** Process exactly one navigation intent. */
 	public static function submit(): void {
 		global $wpdb;
-		if ( ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html( Copy::text( 'ui.denied' ) ), '', array( 'response' => 403 ) );
 		}
 		$state = self::state();

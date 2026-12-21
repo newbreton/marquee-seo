@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\Cli;
 
+use FlagshipSEO\UX\Copy;
+
 /** Call WP-CLI methods only when the class exists and keep static analysis clean. */
 final class Output {
 
@@ -23,6 +25,13 @@ final class Output {
 			return null;
 		}
 		return call_user_func_array( array( $handler, $method ), $args );
+	}
+
+	/** Enforce an explicit --user without changing the default CLI operator. */
+	public static function authorize(): void {
+		if ( get_current_user_id() && ! current_user_can( \FlagshipSEO\Access\Roles::CAPABILITY ) ) {
+			self::error( Copy::text( 'cli.denied' ) );
+		}
 	}
 
 	/**
@@ -80,6 +89,7 @@ final class Output {
 	 * @param string $question Text.
 	 */
 	public static function confirm( string $question ): bool {
-		return (bool) self::call( 'confirm', $question );
+		// WP-CLI exits on refusal and returns void on acceptance.
+		return false !== self::call( 'confirm', $question );
 	}
 }

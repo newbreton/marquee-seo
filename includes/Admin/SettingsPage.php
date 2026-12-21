@@ -181,15 +181,17 @@ final class SettingsPage {
 					)
 				);
 			}
-			Field::render(
-				'ui.remove',
-				'checkbox',
-				array(
-					'id'    => 'mrqseo-delete-data',
-					'name'  => Settings::OPTION . '[delete_data]',
-					'value' => $delete_data,
-				)
-			);
+			if ( current_user_can( 'manage_options' ) ) {
+				Field::render(
+					'ui.remove',
+					'checkbox',
+					array(
+						'id'    => 'mrqseo-delete-data',
+						'name'  => Settings::OPTION . '[delete_data]',
+						'value' => $delete_data,
+					)
+				);
+			}
 			submit_button( Copy::text( 'ui.save' ) );
 			?>
 		</form>

@@ -251,6 +251,9 @@ final class Settings {
 		if ( ! is_array( $input ) ) {
 			return $current;
 		}
+		if ( ( array_key_exists( 'access', $input ) || array_key_exists( 'delete_data', $input ) ) && function_exists( 'current_user_can' ) && ! current_user_can( 'manage_options' ) ) {
+			unset( $input['access'], $input['delete_data'] );
+		}
 		if ( ! self::$restoring ) {
 			$input = UX\Presets::apply( $input, $current );
 			if ( is_array( $input['ai-discovery'] ?? null ) ) {

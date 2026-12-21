@@ -275,11 +275,11 @@ A preview form on the settings page shows where each saved rule would add a link
 
 ## Who can change SEO settings
 
-Advanced view adds **Tools > Who can change SEO settings?** with three choices: **Only administrators** (the default), **Administrators and editors**, or **Custom**. Choosing Custom reveals a checkbox for each role. Administrators always keep access. The choice applies to every Flagship SEO screen and action, including saving settings, running checks and using the Tools screens. Access is checked through one plugin capability, `mrqseo_manage`, without changing stored WordPress roles, so uninstalling leaves roles untouched.
+Advanced view adds **Tools > Who can change SEO settings?** with three choices: **Only administrators** (the default), **Administrators and editors**, or **Custom**. Choosing Custom reveals a checkbox for each role. Administrators always keep access. Delegates can save SEO settings, run checks and copy settings. Changing access, uninstall preferences, site identity and search visibility still requires the WordPress manage_options capability. Access is checked through one plugin capability, `mrqseo_manage`, without changing stored WordPress roles, so uninstalling leaves roles untouched.
 
 ## Copying settings to another site
 
-Advanced view shows **Tools > Copy your settings to another site**. Tick the parts to include, then download a versioned JSON file containing only settings, never passwords, secret keys or personal data. Paste a file into the box and tick the parts to replace when importing. Values are checked and sanitized before anything changes, and the import is recorded as one undo entry in Activity. Choices that belong to a single site or person, such as health preferences, the uninstall switch and access roles, are never included. The same import and export form works on sites without WP-CLI.
+Advanced view shows **Tools > Copy your settings to another site**. Tick the parts to include, then download a versioned JSON file containing the selected settings. The export checks for email addresses and common secret fields. Review custom text and links for other private details before sharing. Paste a file into the box and tick the parts to replace when importing. Values are checked and sanitized before anything changes, and the import is recorded as one undo entry in Activity. Choices that belong to a single site or person, such as health preferences, the uninstall switch, the social image ID and access roles, are never included. The same import and export form works on sites without WP-CLI.
 
 ## WP-CLI
 
@@ -290,7 +290,7 @@ Commands load only when WP-CLI is present:
 - `wp flagship-seo scan` lists data available from other SEO plugins.
 - `wp flagship-seo import <source> [--replace] [--yes]` runs a migration import to completion.
 - `wp flagship-seo redirects export [<file>] [--format=csv|json]` writes redirect rules to standard output or a file.
-- `wp flagship-seo redirects import <file> [--format=csv|json] [--replace] [--yes]` validates and imports redirect rules.
+- `wp flagship-seo redirects import <file> [--format=csv|json] [--replace] [--yes]` validates and imports redirect rules. With --replace, empty files or invalid rows leave all existing redirects intact. CSV files use the source,target,code,enabled header and 1 or 0 for enabled.
 
 ## Business locations
 

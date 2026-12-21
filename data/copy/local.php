@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+namespace FlagshipSEO\UX;
+
 return array(
 	'local.switch'    => array(
 		'label' => __( 'Business locations', 'flagship-seo' ),
