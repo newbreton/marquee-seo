@@ -141,6 +141,11 @@ final class Tools {
 			$data['modules']['schema'] = $portable['modules']['schema'];
 			$data['modules']           = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
 		}
+		// Keep the local switch when restoring a backup from before locations.
+		if ( is_array( $data['modules'] ?? null ) && ! array_key_exists( 'local', $data['modules'] ) && isset( $portable['modules']['local'] ) ) {
+			$data['modules']['local'] = $portable['modules']['local'];
+			$data['modules']          = array_replace( array_intersect_key( $portable['modules'], $data['modules'] ), $data['modules'] );
+		}
 		// Backups made before the blocks module existed preserve the destination choice.
 		if ( is_array( $data ) && ! array_key_exists( 'blocks', $data ) && in_array( $data['version'] ?? null, array( 9, Settings::VERSION ), true ) && isset( $portable['blocks'] ) ) {
 			$data['blocks'] = $portable['blocks'];

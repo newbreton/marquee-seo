@@ -27,6 +27,7 @@ final class Settings {
 			array(
 				( new Modules\SeoConflicts() )->id() => true,
 				Modules\Schema::ID                   => true,
+				Modules\Local::ID                    => false,
 				Modules\Meta::ID                     => true,
 				Modules\Editor::ID                   => true,
 				Modules\Blocks::ID                   => true,

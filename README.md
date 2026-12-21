@@ -239,9 +239,19 @@ When you change the address of a published page, the Links report offers one con
 
 The schema module adds twelve page detail templates stored as JSON in `data/schema-templates`: Event, Job, How-to guide, Course, Book, Podcast, Data set, Recipe, Video, Service, Product and App or tool. In the editor, choosing a template adds plain questions instead of custom field mapping. Required questions show a friendly prompt to add what search engines need, never an error. Missing required answers simply keep incomplete data off the page. Product is offered only when WooCommerce is not active, and prices appear only when both a real price and currency are supplied. Ratings and reviews are never invented.
 
-Advanced view adds mapping each answer to a custom field or ACF key, a custom JSON-LD box that is validated, re-encoded with script-closing sequences neutralized, per-post template override and custom data override, and duplicate entry detection with a plain warning. It also adds a Page details settings tab listing templates and an optional switch for private reusable post types for people, places, products, services and topics with plain explanations.
+Advanced view maps answers to public custom fields or ACF keys. A valid custom JSON-LD entry takes precedence over generated details. The editor checks for typed objects, lists and graphs, escapes script delimiters, and warns about repeated top-level types. An invalid edit preserves the previous valid entry. Choosing No extra details suppresses both forms of output.
+
+In Advanced view, administrators can enable reusable records under Appearance > Page details. Publish a person, place, product, service or topic, then select its title from a mapping field or enter `entity:123` with the record ID. The picker lists the 100 most recently modified records. Only the selected title becomes public. Draft and password-protected records supply no value. Each template keeps its own answers and mappings.
 
 The setup wizard asks "What do you publish?" with checkboxes for blog posts, events, recipes, courses, jobs, videos, products and services. Chosen topics enable automatic template matching by category, tag, page type or address, and the step explains what extra details will be asked for.
+
+## Business locations
+
+In guided setup, answer “Do customers visit a physical place?” to publish your first location. Administrators can also open **Locations → Add New**. Publishing the first unprotected location turns on the module. Pause it under **Flagship SEO → Tools → Modules** without deleting your records. Later edits respect that choice.
+
+Add the **Locations** block or `[mrqseo_locations]` to show published locations in alphabetical order. Each entry can include an address, phone, email, service area and opening hours. Enter local times for each weekday. A closing time earlier than the opening time means the next morning. Use special dates for holiday hours or closures. Leave unknown times blank. Advanced view lets you enter both coordinates manually. No lookup service is used.
+
+Published details are public, including contact information. With site details enabled, the homepage also includes each location in its search data. Drafts and password-protected locations stay private.
 
 ## Reading content
 

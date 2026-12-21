@@ -124,7 +124,7 @@ final class Templates {
 			if ( ! is_taxonomy_viewable( $taxonomy ) ) {
 				continue;
 			}
-			$found = wp_get_post_terms( $post->ID, $taxonomy, array( 'fields' => 'all' ) );
+			$found = get_the_terms( $post, $taxonomy );
 			foreach ( is_array( $found ) ? $found : array() as $term ) {
 				if ( $term instanceof \WP_Term ) {
 					$terms[] = strtolower( $term->name );
@@ -132,7 +132,7 @@ final class Templates {
 				}
 			}
 		}
-		$haystack = strtolower( $post->post_type . ' ' . $post->post_name );
+		$haystack = strtolower( str_replace( '_', '-', $post->post_type . ' ' . $post->post_name ) );
 		foreach ( array_keys( $enabled ) as $id ) {
 			if ( 'product' === $id && self::woocommerce_active() ) {
 				continue;
@@ -146,7 +146,7 @@ final class Templates {
 				if ( '' === $needle ) {
 					continue;
 				}
-				if ( in_array( $needle, $terms, true ) || str_contains( $haystack, $needle ) ) {
+				if ( in_array( $needle, $terms, true ) || preg_match( '/(?:^|[^a-z0-9])' . preg_quote( $needle, '/' ) . '(?:$|[^a-z0-9])/', $haystack ) ) {
 					return $id;
 				}
 			}

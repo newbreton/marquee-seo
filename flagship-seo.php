@@ -68,6 +68,7 @@ function mrqseo_boot(): void {
 		$conflicts,
 		$meta,
 		new Schema( $conflicts ),
+		new FlagshipSEO\Modules\Local( __FILE__ ),
 		new Editor( $settings, __FILE__ ),
 		new Blocks( __FILE__ ),
 		new AiDiscovery( __FILE__ ),
@@ -85,6 +86,8 @@ function mrqseo_boot(): void {
 		new Migration( __FILE__ )
 	);
 
+	// The first location can be created before public output is enabled.
+	FlagshipSEO\Local\Locations::hooks();
 	$enabled = $settings->get()['modules'];
 	$modules->boot( $enabled );
 	if ( empty( $enabled[ Meta::ID ] ) && ( ! empty( $enabled[ SearchAppearance::ID ] ) || ! empty( $enabled[ Sitemaps::ID ] ) ) ) {

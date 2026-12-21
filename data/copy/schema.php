@@ -66,9 +66,11 @@ return array(
 	'schema.required-prompt'                              => array( 'label' => __( 'Add this so search engines understand your page.', 'flagship-seo' ) ),
 	'schema.custom'                                       => array( 'label' => __( 'Your own extra data for search engines', 'flagship-seo' ) ),
 	'schema.custom-help'                                  => array( 'label' => __( 'Paste your own {{JSON-LD}} data here only if you know the format. It is checked before saving and replaces the questions above.', 'flagship-seo' ) ),
-	'schema.custom-invalid'                               => array( 'label' => __( 'That text is not valid {{JSON-LD}}. Nothing was saved.', 'flagship-seo' ) ),
+	'schema.custom-invalid'                               => array( 'label' => __( 'That text is not valid {{JSON-LD}}. Your last valid entry is unchanged.', 'flagship-seo' ) ),
 	'schema.map'                                          => array( 'label' => __( 'Use a custom field instead', 'flagship-seo' ) ),
-	'schema.map-help'                                     => array( 'label' => __( 'Enter the name of a custom field that already holds this answer. Leave it blank to use the answer above.', 'flagship-seo' ) ),
+	'schema.tpl-unavailable'                              => array( 'label' => __( 'Saved choice unavailable. Your answers are still saved.', 'flagship-seo' ) ),
+	'schema.reuse'                                        => array( 'label' => __( 'Choose a saved title from the list. For an older item, type its number like this, entity:123. Changing the title updates every page that uses it.', 'flagship-seo' ) ),
+	'schema.map-help'                                     => array( 'label' => __( 'Enter the name of a public custom field or the key from Advanced Custom Fields. Anyone can see the answer, so choose only information you want to share. Leave this blank to use the answer above.', 'flagship-seo' ) ),
 	'schema.duplicate'                                    => array(
 		/* translators: %s: repeated entry kinds. */
 		'label' => __( 'This page has more than one entry of the same kind: %s. Remove the extra ones so search engines do not get confused.', 'flagship-seo' ),

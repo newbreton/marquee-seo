@@ -8,6 +8,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 require_once __DIR__ . '/includes/Settings.php';
+require_once __DIR__ . '/includes/Schema/Entities.php';
 require_once __DIR__ . '/includes/Health/Runner.php';
 require_once __DIR__ . '/includes/Analysis/Worker.php';
 require_once __DIR__ . '/includes/Analysis/Index.php';
@@ -122,6 +123,27 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Images::CACHE, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Options::META, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\InternalLinks\Index::META, '', true );
+	foreach ( array_merge( FlagshipSEO\Schema\Entities::TYPES, array( 'mrqseo_location' ) ) as $entity_type ) {
+		if ( ! post_type_exists( $entity_type ) ) {
+			register_post_type( $entity_type, array( 'public' => false ) );
+		}
+		do {
+			$entity_ids       = get_posts(
+				array(
+					'post_type'      => $entity_type,
+					'post_status'    => array_keys( get_post_stati() ),
+					'fields'         => 'ids',
+					'posts_per_page' => 100,
+				)
+			);
+			$continue_cleanup = ! empty( $entity_ids );
+			foreach ( $entity_ids as $entity_id ) {
+				if ( ! wp_delete_post( $entity_id, true ) ) {
+					$continue_cleanup = false;
+				}
+			}
+		} while ( $continue_cleanup );
+	}
 	foreach ( array( '_mrqseo_schema_template', '_mrqseo_schema_values', '_mrqseo_schema_map', '_mrqseo_schema_custom', '_mrqseo_schema_invalid' ) as $schema_key ) {
 		delete_metadata( 'post', 0, $schema_key, '', true );
 	}
@@ -142,6 +164,7 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( 'mrqseo_activity_schema' );
 	delete_option( 'mrqseo_recommendations' );
 	delete_option( 'mrqseo_profile' );
+	delete_option( 'mrqseo_local_started' );
 	delete_option( FlagshipSEO\Health\Runner::STATE );
 	delete_option( FlagshipSEO\Health\Runner::REPORT );
 	delete_option( FlagshipSEO\Settings::OPTION );

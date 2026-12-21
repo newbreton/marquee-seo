@@ -80,7 +80,7 @@ final class Builder {
 		if ( 1 === preg_match( '/\A(\d{4}-\d{2}-\d{2})\z/', $value ) ) {
 			return self::date_value( $value );
 		}
-		if ( 1 !== preg_match( '/\A(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::\d{2})?\z/', $value, $parts ) ) {
+		if ( 1 !== preg_match( '/\A(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::[0-5]\d)?\z/', $value, $parts ) ) {
 			return '';
 		}
 		if ( '' === self::date_value( $parts[1] ) || (int) $parts[2] > 23 || (int) $parts[3] > 59 ) {
@@ -96,29 +96,130 @@ final class Builder {
 	 * @param array   $settings Site settings.
 	 */
 	public static function effective_template( WP_Post $post, array $settings ): ?array {
-		$chosen = (string) get_post_meta( $post->ID, self::META_TEMPLATE, true );
-		if ( 'none' === $chosen ) {
-			return null;
-		}
-		if ( '' !== $chosen ) {
-			$template = Templates::get( $chosen );
-			if ( $template && ( 'product' !== $chosen || ! Templates::woocommerce_active() ) ) {
-				return $template;
-			}
-		}
-		$auto = Templates::match_template( $post, (array) ( $settings['schema']['publish'] ?? Options::topics() ) );
-		return '' !== $auto ? Templates::get( $auto ) : null;
+		return Templates::available()[ self::selected_id( $post, $settings ) ] ?? null;
 	}
 
 	/**
-	 * Sanitized own answers for a page.
+	 * Identify the owner of legacy data even while a template is unavailable.
 	 *
 	 * @param WP_Post $post Page.
-	 * @return array<string, mixed> Answers keyed by field id.
+	 * @param array   $settings Site settings.
 	 */
-	public static function stored_values( WP_Post $post ): array {
-		$stored = get_post_meta( $post->ID, self::META_VALUES, true );
-		return is_array( $stored ) ? $stored : array();
+	private static function selected_id( WP_Post $post, array $settings ): string {
+		$chosen = (string) get_post_meta( $post->ID, self::META_TEMPLATE, true );
+		return '' === $chosen ? self::auto_template( $post, $settings ) : $chosen;
+	}
+
+	/**
+	 * Match the site's topics when no explicit choice applies.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param array   $settings Site settings.
+	 */
+	public static function auto_template( WP_Post $post, array $settings ): string {
+		return Templates::match_template( $post, (array) ( $settings['schema']['publish'] ?? Options::topics() ) );
+	}
+
+	/**
+	 * Keep older flat data with its original template before a switch.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param array   $settings Site settings.
+	 */
+	public static function migrate_answers( WP_Post $post, array $settings ): void {
+		$id = self::selected_id( $post, $settings );
+		if ( ! Templates::get( $id ) ) {
+			return;
+		}
+		foreach ( array( self::META_VALUES, self::META_MAP ) as $key ) {
+			$stored = get_post_meta( $post->ID, $key, true );
+			if ( is_array( $stored ) && ! isset( $stored['_templates'] ) ) {
+				self::store( $post, $key, $id, $stored );
+			}
+		}
+	}
+
+	/**
+	 * Save only this template, retaining the others for future edits.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param string  $key Metadata key.
+	 * @param string  $id Template.
+	 * @param array   $answers Sanitized answers.
+	 */
+	private static function store( WP_Post $post, string $key, string $id, array $answers ): void {
+		$stored      = get_post_meta( $post->ID, $key, true );
+		$sets        = (array) ( $stored['_templates'] ?? array() );
+		$sets[ $id ] = $answers;
+		$sets        = array_filter( $sets );
+		if ( $sets ) {
+			update_post_meta( $post->ID, $key, wp_slash( array( '_templates' => $sets ) ) );
+		} else {
+			delete_post_meta( $post->ID, $key );
+		}
+	}
+
+	/**
+	 * Read answers for a template.
+	 *
+	 * @param WP_Post     $post Page.
+	 * @param string      $id Template.
+	 * @param string|null $active Active template for legacy editor data.
+	 */
+	public static function answers( WP_Post $post, string $id, ?string $active = null ): array {
+		return self::stored_values( $post, $id, self::META_VALUES, null === $active || $active === $id );
+	}
+
+	/**
+	 * Replace one template's answers.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param string  $id Template.
+	 * @param array   $values Clean answers.
+	 */
+	public static function save_answers( WP_Post $post, string $id, array $values ): void {
+		self::store( $post, self::META_VALUES, $id, $values );
+	}
+
+	/**
+	 * Read mappings for a template.
+	 *
+	 * @param WP_Post     $post Page.
+	 * @param string      $id Template.
+	 * @param string|null $active Active template for legacy editor data.
+	 */
+	public static function mappings( WP_Post $post, string $id, ?string $active = null ): array {
+		return self::stored_values( $post, $id, self::META_MAP, null === $active || $active === $id );
+	}
+
+	/**
+	 * Replace one template's mappings.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param string  $id Template.
+	 * @param array   $values Clean mappings.
+	 */
+	public static function save_mappings( WP_Post $post, string $id, array $values ): void {
+		self::store( $post, self::META_MAP, $id, $values );
+	}
+
+	/**
+	 * Compatibility accessor for older callers. Read stored answers for a page.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param string  $id Template ID.
+	 * @param string  $key Answer or mapping metadata.
+	 * @param bool    $legacy Whether older flat answers belong to this template.
+	 */
+	public static function stored_values( WP_Post $post, string $id, string $key = self::META_VALUES, bool $legacy = true ): array {
+		$stored = get_post_meta( $post->ID, $key, true );
+		if ( ! is_array( $stored ) ) {
+			return array();
+		}
+		if ( isset( $stored['_templates'] ) ) {
+			return (array) ( $stored['_templates'][ $id ] ?? array() );
+		}
+		return $legacy ? $stored : array();
 	}
 
 	/**
@@ -133,13 +234,60 @@ final class Builder {
 	public static function field_value( WP_Post $post, array $field, array $map, array $own ): string|array {
 		$value = $own[ $field['id'] ] ?? '';
 		$key   = isset( $map[ $field['id'] ] ) && is_string( $map[ $field['id'] ] ) ? $map[ $field['id'] ] : '';
+		$type  = (string) $field['type'];
 		if ( '' !== $key ) {
-			$meta = get_post_meta( $post->ID, $key, true );
-			if ( is_array( $meta ) || ( is_string( $meta ) && '' !== trim( $meta ) ) ) {
-				$value = $meta;
+			$mapped = self::format_answer( $field, self::mapped_value( $post, $key, $type ) );
+			if ( '' !== $mapped && array() !== $mapped ) {
+				return $mapped;
 			}
 		}
-		return self::sanitize_value( (string) $field['type'], $value );
+		return self::format_answer( $field, $value );
+	}
+
+	/**
+	 * Resolve a public field, including saved titles and compact dates.
+	 *
+	 * @param WP_Post $post Page.
+	 * @param string  $key  Mapping.
+	 * @param string  $type Input type.
+	 */
+	private static function mapped_value( WP_Post $post, string $key, string $type ): mixed {
+		if ( str_starts_with( $key, 'entity:' ) ) {
+			return Entities::title( (int) substr( $key, 7 ) );
+		}
+		if ( str_starts_with( $key, 'field_' ) && function_exists( 'acf_get_field' ) ) {
+			$acf = acf_get_field( $key );
+			$key = is_array( $acf ) ? (string) ( $acf['name'] ?? '' ) : $key;
+		}
+		$meta = '' !== $key && ! is_protected_meta( $key, 'post' ) ? get_post_meta( $post->ID, $key, true ) : '';
+		if ( in_array( $type, array( 'date', 'datetime' ), true ) && is_string( $meta ) && preg_match( '/^(\d{4})(\d\d)(\d\d)$/D', $meta, $date ) ) {
+			return $date[1] . '-' . $date[2] . '-' . $date[3];
+		}
+		return $meta;
+	}
+
+	/**
+	 * Check both the input type and the target property's format.
+	 *
+	 * @param array $field Field definition.
+	 * @param mixed $value Raw answer.
+	 */
+	private static function format_answer( array $field, mixed $value ): string|array {
+		$clean  = self::sanitize_value( $field['type'], $value );
+		$format = self::rules()['formats'][ $field['property'] ] ?? '';
+		if ( 'duration' === $format ) {
+			if ( preg_match( '/^(\d+)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)$/iD', (string) $clean, $duration ) ) {
+				return 'PT' . $duration[1] . strtoupper( $duration[2][0] );
+			}
+			return preg_match( '/^PT(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?$/iD', (string) $clean ) ? strtoupper( $clean ) : '';
+		}
+		if ( 'price' === $format && ! preg_match( '/^\d+(?:\.\d+)?$/D', (string) $clean ) ) {
+			return '';
+		}
+		if ( 'currency' === $format ) {
+			return preg_match( '/^[a-z]{3}$/iD', (string) $clean ) ? strtoupper( $clean ) : '';
+		}
+		return $clean;
 	}
 
 	/**
@@ -150,9 +298,8 @@ final class Builder {
 	 * @return array<string, mixed> Answers keyed by field id.
 	 */
 	public static function values( WP_Post $post, array $template ): array {
-		$stored = self::stored_values( $post );
-		$map    = get_post_meta( $post->ID, self::META_MAP, true );
-		$map    = is_array( $map ) ? $map : array();
+		$stored = self::answers( $post, $template['id'] );
+		$map    = self::mappings( $post, $template['id'] );
 		$values = array();
 		foreach ( $template['fields'] as $field ) {
 			$clean = self::field_value( $post, $field, $map, $stored );
@@ -329,7 +476,7 @@ final class Builder {
 		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
 			return array();
 		}
-		$decoded = json_decode( $raw, true, 20 );
+		$decoded = json_decode( (string) self::canonical_custom( $raw ), true, 20 );
 		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) || ! $decoded ) {
 			return array();
 		}
@@ -353,9 +500,16 @@ final class Builder {
 	 * @return list<array> Objects.
 	 */
 	public static function objects( WP_Post $post, array $settings ): array {
+		if ( 'none' === get_post_meta( $post->ID, self::META_TEMPLATE, true ) ) {
+			return array();
+		}
 		$custom = self::custom_data( $post );
 		if ( $custom ) {
-			return $custom;
+			return array_values( array_unique( $custom, SORT_REGULAR ) );
+		}
+		// Every template needs answers. Avoid reading template files on untouched pages.
+		if ( ! get_post_meta( $post->ID, self::META_VALUES, true ) && ! get_post_meta( $post->ID, self::META_MAP, true ) ) {
+			return array();
 		}
 		$data = self::build_data( $post, $settings );
 		return $data ? array( $data ) : array();
@@ -384,8 +538,69 @@ final class Builder {
 		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) || ! $decoded ) {
 			return null;
 		}
-		$encoded = self::json( $decoded, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-		return is_string( $encoded ) ? $encoded : null;
+		$list    = array_is_list( $decoded );
+		$objects = $list ? $decoded : array( $decoded );
+		foreach ( $objects as &$object ) {
+			if ( ! is_array( $object ) || ! self::valid_contexts( $object ) || ! self::valid_node( $object ) ) {
+				return null;
+			}
+			$object['@context'] ??= 'https://schema.org';
+		}
+		unset( $object );
+		$encoded = self::json( $list ? $objects : $objects[0], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		return '' !== $encoded && strlen( $encoded ) <= 100000 ? $encoded : null;
+	}
+
+	/** Load the property formats and supported contexts once per request. */
+	private static function rules(): array {
+		static $rules;
+		return $rules ??= require dirname( __DIR__, 2 ) . '/data/schema-rules.php';
+	}
+
+	/**
+	 * Check contexts even inside lists and embedded properties.
+	 *
+	 * @param array $node Decoded object or list.
+	 */
+	private static function valid_contexts( array $node ): bool {
+		if ( array_key_exists( '@context', $node ) && ! in_array( $node['@context'], self::rules()['contexts'], true ) ) {
+			return false;
+		}
+		foreach ( $node as $child ) {
+			if ( is_array( $child ) && ! self::valid_contexts( $child ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Require typed objects or a graph of typed objects.
+	 *
+	 * @param array $node Submitted object.
+	 */
+	private static function valid_node( array $node ): bool {
+
+		if ( array_key_exists( '@graph', $node ) ) {
+			if ( ! is_array( $node['@graph'] ) || ! array_is_list( $node['@graph'] ) || ! $node['@graph'] ) {
+				return false;
+			}
+			foreach ( $node['@graph'] as $child ) {
+				if ( ! is_array( $child ) || ! self::valid_node( $child ) ) {
+					return false;
+				}
+			}
+			if ( ! isset( $node['@type'] ) ) {
+				return true;
+			}
+		}
+		$types = (array) ( $node['@type'] ?? array() );
+		foreach ( $types as $type ) {
+			if ( ! is_string( $type ) || '' === trim( $type ) ) {
+				return false;
+			}
+		}
+		return ! empty( $types ) && array_is_list( $types );
 	}
 
 	/**
@@ -407,10 +622,8 @@ final class Builder {
 					}
 				}
 			}
-			foreach ( $node as $key => $value ) {
-				if ( '@type' !== $key && is_array( $value ) ) {
-					$walk( $value );
-				}
+			foreach ( $node['@graph'] ?? array() as $child ) {
+				$walk( $child );
 			}
 		};
 		foreach ( self::custom_data( $post ) as $object ) {
@@ -438,6 +651,9 @@ final class Builder {
 	 * @param string $value Address.
 	 */
 	private static function clean_url( string $value ): string {
+		if ( ! preg_match( '~^https?://[^/\s]+~i', $value ) ) {
+			return '';
+		}
 		if ( function_exists( 'esc_url_raw' ) ) {
 			$url = esc_url_raw( $value, array( 'http', 'https' ) );
 			return '' === $url || strlen( $url ) > 2048 ? '' : $url;

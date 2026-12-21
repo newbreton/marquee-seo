@@ -136,6 +136,8 @@ final class Schema implements Module {
 		if ( '' !== $values['tagline'] ) {
 			$data['description'] = wp_specialchars_decode( $values['tagline'], ENT_QUOTES );
 		}
+		/** Allow enabled modules to extend the site description before encoding. */
+		$data = apply_filters( 'mrqseo_site_schema', $data );
 		echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
 	}
 

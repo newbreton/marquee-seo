@@ -28,6 +28,8 @@ final class Field {
 			'tagline'    => '',
 		);
 		$basic    = array(
+			'local.switch'             => false,
+			'local.visits'             => false,
 			'schema.title'             => $identity['site_title'],
 			'schema.tagline'           => $identity['tagline'],
 			'health.digest'            => false,
@@ -111,6 +113,11 @@ final class Field {
 			$basic[ 'schema.publish-' . $topic ] = 'blog' === $topic;
 		}
 		$advanced['schema.entities'] = \FlagshipSEO\Schema\Options::DEFAULT_ENTITIES;
+		foreach ( array( 'name', 'street', 'city', 'region', 'postal', 'country', 'phone', 'email', 'area' ) as $field ) {
+			$basic[ 'local.' . $field ] = '';
+		}
+		$advanced['local.latitude']  = '';
+		$advanced['local.longitude'] = '';
 		foreach ( $basic + $advanced as $id => $recommended ) {
 			self::register(
 				$id,

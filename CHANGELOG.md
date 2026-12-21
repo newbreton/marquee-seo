@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Add business locations with guided setup, weekly and special hours, optional coordinates, a Locations block, a shortcode and homepage search data.
+
+Connect reusable titles to page details. Switch editor questions immediately, retain answers per template, validate custom data and skip unused templates on public pages.
+
 Add page details templates: twelve JSON templates with plain editor questions and friendly required-answer prompts, advanced custom field mapping, validated and safely re-encoded custom JSON-LD, per-post override, duplicate entry detection, optional reusable entity post types, safe price-only output rules, and a wizard question that assigns matching templates automatically.
 
 Restrict repairs to matching link addresses, preserve original markup for undo, validate previews, and resume outside checks across background batches.

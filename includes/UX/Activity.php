@@ -258,7 +258,7 @@ final class Activity {
 			return;
 		}
 		foreach ( $new_value['modules'] ?? array() as $key => $value ) {
-			$before = $old['modules'][ $key ] ?? true;
+			$before = $old['modules'][ $key ] ?? Settings::site()->defaults()['modules'][ $key ] ?? true;
 			if ( $before !== $value ) {
 				self::log(
 					$key,
