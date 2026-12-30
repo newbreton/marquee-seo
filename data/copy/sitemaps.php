@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'sitemaps.page'       => array( 'label' => __( 'Page lists for search engines', 'flagship-seo' ) ),
 	'sitemaps.switch'     => array(

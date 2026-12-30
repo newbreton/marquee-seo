@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'schema.switch'                                       => array(
 		'label' => __( 'Site details for search engines', 'flagship-seo' ),

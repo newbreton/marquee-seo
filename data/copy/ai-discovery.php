@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'ai-discovery.switch'                 => array(
 		'label' => __( 'AI tools', 'flagship-seo' ),

@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'search-appearance.page'                       => array( 'label' => __( 'Search previews', 'flagship-seo' ) ),
 	'search-appearance.switch'                     => array(

@@ -295,6 +295,12 @@ final class Importer {
 				}
 			}
 			$settings->restore( $options );
+			$saved = $settings->get();
+			foreach ( array_keys( $undo['settings'] ) as $group ) {
+				if ( $saved[ $group ] !== $options[ $group ] ) {
+					return false;
+				}
+			}
 		}
 
 		self::discard( $undo );
@@ -320,7 +326,7 @@ final class Importer {
 
 		$activity = (int) ( $undo['activity'] ?? 0 );
 
-		if ( $activity > 0 ) {
+		if ( $activity > 0 && ! Activity::expired( $activity ) ) {
 			return Activity::undo( $activity );
 		}
 

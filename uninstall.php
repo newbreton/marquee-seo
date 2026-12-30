@@ -38,6 +38,7 @@ $mrqseo_cleanup_site = static function (): void {
 	wp_unschedule_hook( 'mrqseo_page_list_build' );
 	wp_unschedule_hook( 'mrqseo_bot_prune' );
 	wp_unschedule_hook( 'mrqseo_llms_build' );
+	wp_unschedule_hook( 'mrqseo_link_totals' );
 	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::JOB );
 	wp_unschedule_hook( FlagshipSEO\InternalLinks\Index::SYNC_JOB );
 	wp_unschedule_hook( 'mrqseo_broken_links_check' );
@@ -126,6 +127,7 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_metadata( 'post', 0, FlagshipSEO\Meta\Fields::GENERATED, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Images::CACHE, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\Social\Options::META, '', true );
+	delete_metadata( 'post', 0, FlagshipSEO\InternalLinks\Index::PENDING, '', true );
 	delete_metadata( 'post', 0, FlagshipSEO\InternalLinks\Index::META, '', true );
 	foreach ( array_merge( FlagshipSEO\Schema\Entities::TYPES, array( 'mrqseo_location' ) ) as $entity_type ) {
 		if ( ! post_type_exists( $entity_type ) ) {
@@ -177,6 +179,11 @@ $mrqseo_cleanup_site = static function (): void {
 	delete_option( FlagshipSEO\Migration\Importer::SNAPSHOT );
 	delete_option( FlagshipSEO\Migration\Importer::UNDO );
 	delete_option( FlagshipSEO\InternalLinks\Index::CURSOR );
+	foreach ( array( 'mrqseo_link_revision', 'mrqseo_link_work', 'mrqseo_link_totals_last', 'mrqseo_link_totals_error', 'mrqseo_link_totals_lease' ) as $name ) {
+		delete_option( $name );
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Remove temporary link totals.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'mrqseo_link_edge_' ) . '%' ) );
 	delete_option( 'mrqseo_broken_links_report' );
 	delete_option( 'mrqseo_broken_links_work' );
 	delete_option( 'mrqseo_broken_links_slug_offers' );

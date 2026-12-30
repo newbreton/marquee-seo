@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'image-seo.page'                 => array( 'label' => __( 'Picture descriptions', 'flagship-seo' ) ),
 	'image-seo.switch'               => array(

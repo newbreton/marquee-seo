@@ -79,8 +79,8 @@ final class Changes {
 					return false;
 				}
 				if ( empty( $context['before'] ) ) {
-					delete_option( 'mrqseo_profile' );
-					return array() === get_option( 'mrqseo_profile', array() );
+					update_option( 'mrqseo_profile', array(), true );
+					return array() === get_option( 'mrqseo_profile' );
 				}
 				return update_option( 'mrqseo_profile', $context['before'] );
 			}

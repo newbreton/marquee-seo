@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'health.page'                      => array( 'label' => __( 'Site health', 'flagship-seo' ) ),
 	'health.checklist'                 => array( 'label' => __( 'Checklist', 'flagship-seo' ) ),

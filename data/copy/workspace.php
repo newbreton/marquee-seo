@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'workspace.switch'              => array(
 		'label' => __( 'Content workspace', 'flagship-seo' ),
@@ -43,7 +45,7 @@ return array(
 	'workspace.show'                => array( 'label' => __( 'Show pages', 'flagship-seo' ) ),
 	'workspace.reset'               => array( 'label' => __( 'Show all pages', 'flagship-seo' ) ),
 	'workspace.pages'               => array(
-		/* translators: 1: Current page number, 2: Page count. */
+		/* translators: 1: Current page, 2: Total pages. */
 		'label' => __( 'Page %1$d of %2$d', 'flagship-seo' ),
 	),
 	'workspace.none'                => array( 'label' => __( 'No pages match these filters.', 'flagship-seo' ) ),

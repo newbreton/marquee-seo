@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'markdown.switch'      => array(
 		'label' => __( 'Markdown copies', 'flagship-seo' ),

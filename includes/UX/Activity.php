@@ -144,6 +144,18 @@ final class Activity {
 	}
 
 	/**
+	 * Only fall back to a retained snapshot for rows older than the journal.
+	 *
+	 * @param int $id Activity ID.
+	 */
+	public static function expired( int $id ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Read the live retention boundary before undo.
+		$first = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(id) FROM %i', $wpdb->prefix . 'mrqseo_activity' ) );
+		return $id > 0 && $id < (int) $first;
+	}
+
+	/**
 	 * Claim the row atomically so two requests cannot run the same undo.
 	 *
 	 * @param int $id Activity ID.

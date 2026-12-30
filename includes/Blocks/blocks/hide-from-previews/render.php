@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 <div class="mrqseo-hide-from-previews" data-nosnippet>
 	<?php

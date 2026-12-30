@@ -328,9 +328,9 @@ final class Sources {
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
-		$sql      = sprintf( 'SELECT * FROM `%s` WHERE `%s` IN (%s)', $table, $id_column, $placeholders );
-		$prepared = $wpdb->prepare( $sql, $ids );
-		$rows     = null === $prepared ? array() : $wpdb->get_results( $prepared );
+		$params = array( $table, $id_column, ...$ids );
+		$sql    = "SELECT * FROM %i WHERE %i IN ($placeholders)";
+		$rows   = $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 
 		if ( ! is_array( $rows ) || empty( $rows ) ) {
@@ -587,12 +587,11 @@ final class Sources {
 			$schemas[ $table ] ??= $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery
 			$available  = $schemas[ $table ];
-			$conditions = array();
-			foreach ( array_intersect( self::table_columns( $id ), $available ) as $field ) {
-				$conditions[] = "t.`$field` <> ''";
-			}
+			$fields     = array_values( array_intersect( self::table_columns( $id ), $available ) );
+			$conditions = array_fill( 0, count( $fields ), "t.%i <> ''" );
 			if ( $conditions && in_array( $column, $available, true ) ) {
-				$matches[] = "EXISTS (SELECT 1 FROM `$table` t WHERE t.`$column` = p.ID AND (" . implode( ' OR ', $conditions ) . '))';
+				$matches[] = 'EXISTS (SELECT 1 FROM %i t WHERE t.%i = p.ID AND (' . implode( ' OR ', $conditions ) . '))';
+				$params    = array_merge( $params, array( $table, $column ), $fields );
 			}
 		}
 		if ( ! $matches ) {
@@ -607,8 +606,7 @@ final class Sources {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Validated identifiers and bound values across source tables.
-		$prepared = $wpdb->prepare( $sql, $params );
-		return $count ? (int) $wpdb->get_var( $prepared ) : self::sanitize_post_ids( $wpdb->get_col( $prepared ) );
+		return $count ? (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) ) : self::sanitize_post_ids( $wpdb->get_col( $wpdb->prepare( $sql, $params ) ) );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
 	}
 

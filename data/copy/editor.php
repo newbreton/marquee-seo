@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'editor.switch'      => array(
 		'label' => __( 'Search preview in the editor', 'flagship-seo' ),

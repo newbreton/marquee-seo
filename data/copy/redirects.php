@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'redirects.page'          => array( 'label' => __( 'Page moves', 'flagship-seo' ) ),
 	'redirects.switch'        => array(

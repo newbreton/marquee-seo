@@ -8,7 +8,7 @@ Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A completely free SEO and GEO toolkit that does as much as possible automatically, in plain words.
+Help search engines find your pages, improve sharing previews and check broken links. Free, with plain explanations and automatic settings.
 
 == Description ==
 
@@ -52,11 +52,11 @@ No. A new install uses recommended values and turns on the parts that match your
 
 = Does the plugin change my page content? =
 
-No. Extra details and automatic links are added when a page is shown. Fixes that repair links save a backup and can be undone from Activity. Uninstalling keeps your data unless you turn on Delete data on uninstall.
+Extra details and automatic links appear when a page is shown. They leave the saved text alone. If you choose to repair a broken link, the repair changes the saved content. You can undo it from Activity. Uninstalling keeps your data unless you turn on Delete data on uninstall.
 
 = Does it work with page builders? =
 
-Yes. Content reading uses the rendered page, so pages built with Bricks or the block editor are read correctly. Background checks run in small batches.
+Flagship SEO can check the page visitors see, including pages built with Bricks or the block editor. Background checks run in small batches. If the page is unavailable, try again later.
 
 = What does it add to a page? =
 
@@ -70,11 +70,6 @@ By default only administrators can. In Advanced view, Tools, Who can change SEO 
 
 When WooCommerce is active, a small module turns on by itself with one plain notice. It uses the product details WooCommerce already stores instead of adding a second copy, keeps shop-only pages out of search results, and leaves hidden products out of the page list.
 
-== Screenshots ==
-
-1. The plain dashboard shows what needs attention first.
-2. Every setting has a short explanation and a recommended value.
-
 == Changelog ==
 
 = 0.9.0 =
@@ -82,7 +77,7 @@ When WooCommerce is active, a small module turns on by itself with one plain not
 * Added business locations with opening hours, special dates, coordinates, a Locations block and a shortcode.
 * Added optional Markdown copies with front matter and an alternate link.
 * Added optional automatic links from words or phrases to pages on your site, with limits and a preview.
-* Added simple roles presets and per-role choices for who can change settings.
+* Added simple role presets and per-role choices for who can change settings.
 * Added module choices when copying settings to another site, with private values removed.
 * Added WP-CLI commands for health, post checks, migration and moving rules.
 * Added WooCommerce compatibility that reuses product data and hides shopping pages from search results.

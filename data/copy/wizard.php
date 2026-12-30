@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'wizard.identity'     => array(
 		'label'   => __( 'About your site', 'flagship-seo' ),

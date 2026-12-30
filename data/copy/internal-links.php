@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'internal-links.switch'           => array(
 		'label' => __( 'Internal links', 'flagship-seo' ),

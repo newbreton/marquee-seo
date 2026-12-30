@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'local.switch'    => array(
 		'label' => __( 'Business locations', 'flagship-seo' ),

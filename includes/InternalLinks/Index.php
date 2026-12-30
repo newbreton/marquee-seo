@@ -18,6 +18,28 @@ final class Index {
 	/** Post meta key for outgoing internal links. */
 	public const META = '_mrqseo_internal_links';
 
+	/** Page awaiting a refreshed index. */
+	public const PENDING = '_mrqseo_links_pending';
+
+	/**
+	 * Fetch one bounded page for indexing or dashboard totals.
+	 *
+	 * @param int $cursor Last processed ID.
+	 */
+	public static function next_ids( int $cursor ): ?array {
+		global $wpdb;
+		$types = self::types();
+		if ( ! $types ) {
+			return array();
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+		$sql = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_status='publish' AND post_password='' AND post_type IN ({$placeholders}) ORDER BY ID LIMIT %d";
+		$ids = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( array( (int) $cursor ), $types, array( self::BATCH ) ) ) );
+		// phpcs:enable
+		return ! is_array( $ids ) || $wpdb->last_error ? null : $ids;
+	}
+
 	/** Background backfill hook. */
 	public const JOB = 'mrqseo_internal_links_index';
 
@@ -44,11 +66,26 @@ final class Index {
 			delete_option( self::CURSOR );
 			wp_unschedule_hook( self::JOB );
 			wp_unschedule_hook( self::SYNC_JOB );
+			wp_unschedule_hook( Totals::JOB );
+		} elseif ( ( $old['redirects'] ?? array() ) !== ( $saved['redirects'] ?? array() ) ) {
+			Totals::invalidate();
 		}
 	}
 
 	/** Register content hooks and the background job. */
 	public static function register(): void {
+		add_action( Totals::JOB, array( Totals::class, 'batch' ) );
+		add_action(
+			'deleted_post',
+			static function ( $id, $post ) {
+				if ( $post instanceof WP_Post && in_array( $post->post_type, self::types(), true ) ) {
+					Totals::invalidate();
+				}
+			},
+			10,
+			2
+		);
+		add_action( 'update_option_permalink_structure', array( Totals::class, 'invalidate' ) );
 		add_action( 'mrqseo_content_changed', array( self::class, 'changed' ), 20, 2 );
 		add_action( 'update_option_' . \FlagshipSEO\Settings::OPTION, array( self::class, 'pause' ), 10, 2 );
 		add_action( self::JOB, array( self::class, 'batch' ) );
@@ -72,10 +109,12 @@ final class Index {
 		if ( ! $post instanceof WP_Post || ! in_array( $post->post_type, self::types(), true ) ) {
 			return;
 		}
+		Totals::invalidate();
 		if ( ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			delete_post_meta( $post->ID, self::META );
 			return;
 		}
+		update_post_meta( $post->ID, self::PENDING, '1' );
 		Manager::schedule( self::SYNC_JOB, array( (int) $post->ID ) );
 	}
 
@@ -106,6 +145,17 @@ final class Index {
 	 * @param WP_Post $post  Public post.
 	 */
 	public static function sync( WP_Post $post ): void {
+		self::store( $post );
+		delete_post_meta( $post->ID, self::PENDING );
+		Totals::invalidate();
+	}
+
+	/**
+	 * Persist the index before publishing its revision.
+	 *
+	 * @param WP_Post $post Source page.
+	 */
+	private static function store( WP_Post $post ): void {
 		if ( 'attachment' === $post->post_type || ! is_post_publicly_viewable( $post ) || '' !== $post->post_password ) {
 			delete_post_meta( $post->ID, self::META );
 			return;
@@ -115,12 +165,7 @@ final class Index {
 			update_post_meta( $post->ID, self::META, 'unavailable' );
 			return;
 		}
-		$links = array_values(
-			array_filter(
-				self::extract( $html, (string) get_permalink( $post ) ),
-				static fn( array $link ): bool => (int) $link['post'] !== $post->ID
-			)
-		);
+		$links = self::extract( $html, (string) get_permalink( $post ), $post->ID );
 		if ( $links ) {
 			update_post_meta( $post->ID, self::META, wp_slash( $links ) );
 		} else {
@@ -133,9 +178,10 @@ final class Index {
 	 *
 	 * @param string $html Rendered content.
 	 * @param string $base Source permalink for relative addresses.
+	 * @param int    $source Source ID to exclude before applying the limit.
 	 * @return list<array{url: string, text: string, post: int}> Links.
 	 */
-	public static function extract( string $html, string $base = '' ): array {
+	public static function extract( string $html, string $base = '', int $source = 0 ): array {
 		$home      = home_url( '/' );
 		$host      = strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) );
 		$root      = trailingslashit( (string) wp_parse_url( $home, PHP_URL_PATH ) );
@@ -183,12 +229,17 @@ final class Index {
 				continue;
 			}
 			if ( 'A' === $name && $closer ) {
+				$target = self::target( $url );
+				if ( $source && $source === $target ) {
+					$open = false;
+					continue;
+				}
 				$clean   = trim( (string) preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) );
 				$clean   = function_exists( 'mb_substr' ) ? mb_substr( $clean, 0, 300, 'UTF-8' ) : substr( $clean, 0, 300 );
 				$links[] = array(
 					'url'  => $url,
 					'text' => $clean,
-					'post' => self::target( $url ),
+					'post' => $target,
 				);
 				$open    = false;
 				$url     = '';
@@ -223,22 +274,12 @@ final class Index {
 		Manager::run(
 			self::JOB,
 			static function (): void {
-				global $wpdb;
 				$cursor = get_option( self::CURSOR, 0 );
 				if ( 'done' === $cursor ) {
 					return;
 				}
-				$types = self::types();
-				if ( ! $types ) {
-					update_option( self::CURSOR, 'done', false );
-					return;
-				}
-				$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
-				// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
-				$sql = "SELECT ID FROM {$wpdb->posts} WHERE ID > %d AND post_status='publish' AND post_password='' AND post_type IN ({$placeholders}) ORDER BY ID LIMIT %d";
-				$ids = $wpdb->get_col( $wpdb->prepare( $sql, array_merge( array( (int) $cursor ), $types, array( self::BATCH ) ) ) );
-				// phpcs:enable
-				if ( ! is_array( $ids ) || $wpdb->last_error ) {
+				$ids = self::next_ids( (int) $cursor );
+				if ( null === $ids ) {
 					Manager::schedule( self::JOB );
 					return;
 				}
@@ -252,12 +293,15 @@ final class Index {
 					$cursor = (int) $id;
 					$post   = get_post( $cursor );
 					if ( $post instanceof WP_Post && is_post_publicly_viewable( $post ) ) {
-						self::sync( $post );
+						self::store( $post );
+						delete_post_meta( $post->ID, self::PENDING );
 					}
 				}
 				update_option( self::CURSOR, $more ? $cursor : 'done', false );
 				if ( $more ) {
 					Manager::schedule( self::JOB );
+				} else {
+					Totals::invalidate();
 				}
 			}
 		);

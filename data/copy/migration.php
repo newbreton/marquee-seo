@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'migration.switch'                   => array(
 		'label' => __( 'Bring your data from another SEO plugin', 'flagship-seo' ),
@@ -86,7 +88,7 @@ return array(
 		'label' => __( 'Page #%d', 'flagship-seo' ),
 	),
 	'migration.showing'                  => array(
-		/* translators: 1: current page, 2: total pages. */
+		/* translators: 1: Current page, 2: Total pages. */
 		'label' => __( 'Page %1$d of %2$d', 'flagship-seo' ),
 	),
 	'migration.field-title'              => array(
@@ -252,7 +254,7 @@ return array(
 		'label' => __( 'Items to check by hand', 'flagship-seo' ),
 	),
 	'migration.flag-line'                => array(
-		/* translators: 1: where, 2: why. */
+		/* translators: 1: Item name, 2: Value. */
 		'label' => __( '%1$s: %2$s', 'flagship-seo' ),
 	),
 	'migration.undo'                     => array(

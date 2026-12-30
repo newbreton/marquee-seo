@@ -80,6 +80,10 @@ final class Detection {
 
 	/** Initialize this site only. Older sites keep all explicit switches. */
 	public static function setup(): void {
+		// Schema reads this on every page. Avoid a missing-option query on new sites.
+		if ( false === get_option( 'mrqseo_profile', false ) ) {
+			add_option( 'mrqseo_profile', array(), '', true );
+		}
 		$old      = get_option( Settings::OPTION, false );
 		$defaults = Settings::site()->defaults();
 		$stored   = is_array( $old['modules'] ?? null ) ? $old['modules'] : array();

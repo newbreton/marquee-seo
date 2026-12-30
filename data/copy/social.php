@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'social.page'        => array( 'label' => __( 'Sharing', 'flagship-seo' ) ),
 	'social.switch'      => array(

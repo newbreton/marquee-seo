@@ -5,6 +5,10 @@
  * Version: 0.9.0
  * Requires at least: 6.5
  * Requires PHP: 8.1
+ * Author: Newbreton
+ * Author URI: https://newbreton.com
+ * Domain Path: /languages
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: flagship-seo
  * License: GPL-2.0-or-later
  *
@@ -130,4 +134,45 @@ function mrqseo_boot(): void {
 }
 
 add_action( 'plugins_loaded', 'mrqseo_boot' );
-register_deactivation_hook( __FILE__, array( FlagshipSEO\Health\Runner::class, 'stop' ) );
+register_deactivation_hook( __FILE__, 'mrqseo_deactivate' );
+
+/**
+ * Stop recurring maintenance on each affected site.
+ *
+ * @param bool $network_wide Whether the plugin was disabled across the network.
+ */
+function mrqseo_deactivate( bool $network_wide = false ): void {
+	$stop = static function (): void {
+		FlagshipSEO\Health\Runner::stop();
+		wp_unschedule_hook( FlagshipSEO\Ai\Log::PRUNE_JOB );
+		wp_unschedule_hook( 'mrqseo_broken_links_daily' );
+		wp_unschedule_hook( 'mrqseo_link_totals' );
+	};
+	if ( ! $network_wide || ! is_multisite() ) {
+		$stop();
+		return;
+	}
+	$offset = 0;
+	do {
+		$ids = get_sites(
+			array(
+				'network_id' => get_current_network_id(),
+				'fields'     => 'ids',
+				'number'     => 100,
+				'offset'     => $offset,
+				'orderby'    => 'id',
+				'order'      => 'ASC',
+			)
+		);
+		foreach ( $ids as $id ) {
+			switch_to_blog( (int) $id );
+			try {
+				$stop();
+			} finally {
+				restore_current_blog();
+			}
+		}
+		$count   = count( $ids );
+		$offset += $count;
+	} while ( 100 === $count );
+}

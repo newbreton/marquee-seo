@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'meta.page'        => array( 'label' => __( 'Search titles', 'flagship-seo' ) ),
 	'meta.switch'      => array(

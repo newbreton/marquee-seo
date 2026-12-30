@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'seo-conflicts.switch' => array(
 		'label' => __( 'SEO conflict warnings', 'flagship-seo' ),

@@ -11,6 +11,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'yoast'     => array(
 		'label'     => __( 'Yoast SEO', 'flagship-seo' ),

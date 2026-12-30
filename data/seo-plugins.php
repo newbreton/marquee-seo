@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	array(
 		__( 'Yoast SEO', 'flagship-seo' ),

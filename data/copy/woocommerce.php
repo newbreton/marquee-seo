@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'woocommerce.switch'              => array(
 		'label' => __( 'WooCommerce', 'flagship-seo' ),

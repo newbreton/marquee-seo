@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'analysis.switch'                  => array(
 		'label' => __( 'Page checks', 'flagship-seo' ),

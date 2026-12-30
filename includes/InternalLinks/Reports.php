@@ -44,6 +44,7 @@ final class Reports {
 				'url'   => (string) get_permalink( $page ),
 				'edit'  => (string) get_edit_post_link( $page, 'raw' ),
 			);
+			$partial      = $partial || get_post_meta( $id, Index::PENDING, true );
 			$links        = get_post_meta( $id, Index::META, true );
 			if ( ! is_array( $links ) ) {
 				$partial = $partial || 'unavailable' === $links;

@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'broken-links.switch'              => array(
 		'label' => __( 'Broken links', 'flagship-seo' ),

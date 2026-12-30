@@ -14,18 +14,38 @@ use FlagshipSEO\UX\Navigation;
 final class Controls {
 
 	/**
+	 * Only show definitive counts and lists for a complete index.
+	 *
+	 * @param array  $settings Plugin settings.
+	 * @param string $view Dashboard, basic or advanced report.
+	 */
+	private static function load( array $settings, string $view ): ?array {
+		if ( empty( $settings['modules']['internal-links'] ) ) {
+			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
+			return null;
+		}
+		$data = 'dashboard' === $view ? Totals::read() : Reports::data( 'advanced' === $view );
+		if ( null === $data || $data['partial'] ) {
+			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
+			if ( 'dashboard' === $view ) {
+				echo '<a href="' . esc_url( Navigation::url( 'internal-links' ) ) . '">' . esc_html( Copy::text( 'internal-links.card-link' ) ) . '</a>';
+			} elseif ( 'page' === $view ) {
+				self::export_button();
+				return null;
+			}
+		}
+		return $data;
+	}
+
+	/**
 	 * Render the dashboard card.
 	 *
 	 * @param array $settings Full plugin settings.
 	 */
 	public static function dashboard( array $settings ): void {
-		if ( empty( $settings['modules']['internal-links'] ) ) {
-			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
+		$data = self::load( $settings, 'dashboard' );
+		if ( null === $data ) {
 			return;
-		}
-		$data = Reports::data( false );
-		if ( $data['partial'] ) {
-			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
 		}
 		$link = Navigation::url( 'internal-links' );
 		echo '<section class="mrqseo-internal-card">';
@@ -36,7 +56,7 @@ final class Controls {
 			'card-few'     => 'few',
 		) as $label => $key ) {
 			echo '<div class="mrqseo-internal-stat"><p><strong>' . esc_html( Copy::text( 'internal-links.' . $label ) ) . '</strong></p>';
-			echo '<p class="mrqseo-internal-count">' . esc_html( sprintf( Copy::text( 'internal-links.count' ), count( $data[ $key ] ) ) ) . '</p>';
+			echo '<p class="mrqseo-internal-count">' . esc_html( sprintf( Copy::text( 'internal-links.count' ), $data[ $key ] ) ) . '</p>';
 			echo '<p><a class="button" href="' . esc_url( $link ) . '">' . esc_html( Copy::text( 'internal-links.card-link' ) ) . '</a></p></div>';
 		}
 		echo '<p class="description">' . esc_html( Copy::text( 'internal-links.card-note' ) ) . '</p></section>';
@@ -48,13 +68,9 @@ final class Controls {
 	 * @param array $settings Full plugin settings.
 	 */
 	public static function page( array $settings ): void {
-		if ( empty( $settings['modules']['internal-links'] ) ) {
-			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
+		$data = self::load( $settings, 'page' );
+		if ( null === $data ) {
 			return;
-		}
-		$data = Reports::data( false );
-		if ( $data['partial'] ) {
-			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
 		}
 		echo '<h2>' . esc_html( Copy::text( 'internal-links.card-orphans' ) ) . '</h2>';
 		echo '<p>' . esc_html( Copy::text( 'internal-links.orphans-intro' ) ) . '</p>';
@@ -71,13 +87,9 @@ final class Controls {
 	 * @param array $settings Full plugin settings.
 	 */
 	public static function advanced( array $settings ): void {
-		if ( empty( $settings['modules']['internal-links'] ) ) {
-			echo '<p><a href="' . esc_url( Navigation::url( 'modules' ) ) . '">' . esc_html( Copy::text( 'ui.paused' ) ) . '</a></p>';
+		$data = self::load( $settings, 'advanced' );
+		if ( null === $data ) {
 			return;
-		}
-		$data = Reports::data();
-		if ( $data['partial'] ) {
-			echo '<p>' . esc_html( Copy::text( 'internal-links.partial' ) ) . '</p>';
 		}
 		echo '<h2>' . esc_html( Copy::text( 'internal-links.advanced' ) ) . '</h2>';
 		echo '<h3>' . esc_html( Copy::text( 'internal-links.repeated-title' ) ) . '</h3>';

@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'access.page'           => array( 'label' => __( 'Who can change SEO settings?', 'flagship-seo' ) ),
 	'access.intro'          => array( 'label' => __( 'Choose who can open Flagship SEO and change its settings.', 'flagship-seo' ) ),

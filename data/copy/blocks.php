@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'blocks.switch'                         => array(
 		'label' => __( 'Blocks', 'flagship-seo' ),

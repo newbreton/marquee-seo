@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'301'              => __( 'A code that tells browsers and search engines a page has moved permanently.', 'flagship-seo' ),
 	'302'              => __( 'A code that tells browsers and search engines a page has moved for now.', 'flagship-seo' ),

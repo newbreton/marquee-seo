@@ -5,19 +5,21 @@
  * @package FlagshipSEO
  */
 
-$date = trim( (string) ( $attributes['date'] ?? '' ) );
+defined( 'ABSPATH' ) || exit;
 
-if ( ! \FlagshipSEO\Blocks\Render::valid_date( $date ) ) {
+$mrqseo_date = trim( (string) ( $attributes['date'] ?? '' ) );
+
+if ( ! \FlagshipSEO\Blocks\Render::valid_date( $mrqseo_date ) ) {
 	return;
 }
 
-$formatted = \FlagshipSEO\Blocks\Render::format_date( $date );
+$mrqseo_formatted = \FlagshipSEO\Blocks\Render::format_date( $mrqseo_date );
 
-if ( '' === $formatted ) {
+if ( '' === $mrqseo_formatted ) {
 	return;
 }
 ?>
 <p class="mrqseo-reviewed">
 	<span class="mrqseo-reviewed-label"><?php echo esc_html( \FlagshipSEO\UX\Copy::text( 'blocks.reviewed-on' ) ); ?></span>
-	<time datetime="<?php echo esc_attr( $date ); ?>"><?php echo esc_html( $formatted ); ?></time>
+	<time datetime="<?php echo esc_attr( $mrqseo_date ); ?>"><?php echo esc_html( $mrqseo_formatted ); ?></time>
 </p>

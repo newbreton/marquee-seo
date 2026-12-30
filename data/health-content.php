@@ -5,6 +5,8 @@
  * @package FlagshipSEO
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $mrqseo_labels = array();
 foreach ( require __DIR__ . '/copy/analysis.php' as $mrqseo_id => $mrqseo_check ) {
 	if ( isset( $mrqseo_check['summary'] ) ) {

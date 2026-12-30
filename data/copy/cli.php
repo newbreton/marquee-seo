@@ -7,6 +7,8 @@
 
 namespace FlagshipSEO\UX;
 
+defined( 'ABSPATH' ) || exit;
+
 return array(
 	'cli.denied'                  => array( 'label' => __( 'This user cannot manage SEO settings.', 'flagship-seo' ) ),
 	'cli.score'                   => array(
