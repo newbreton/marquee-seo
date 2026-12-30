@@ -46,7 +46,7 @@ final class SettingsPage {
 		private string $file
 	) {}
 
-	/** Register six screens and keep the former Settings link as a shortcut. */
+	/** Register the main menu and its six screens. */
 	public function register(): void {
 		Navigation::register_page( 'tools', 'modules', 'ui.modules', fn( $options ) => $this->render_modules( $options['modules'], $options['delete_data'] ) );
 		foreach ( $this->modules->all() as $module ) {
@@ -63,7 +63,7 @@ final class SettingsPage {
 		do_action( 'mrqseo_register_pages' );
 		$name   = Copy::text( 'ui.name' );
 		$parent = self::SLUG . '-dashboard';
-		add_menu_page( $name, $name, self::CAPABILITY, $parent, array( $this, 'render' ), 'dashicons-chart-area' );
+		add_menu_page( $name, $name, self::CAPABILITY, $parent, array( $this, 'render' ), self::icon() );
 		foreach ( Navigation::SCREENS as $screen ) {
 			$label = Copy::text( 'ui.' . $screen );
 			$hook  = add_submenu_page( $parent, $label . ' - ' . $name, $label, self::CAPABILITY, self::SLUG . '-' . $screen, array( $this, 'render' ) );
@@ -71,8 +71,15 @@ final class SettingsPage {
 				add_action( 'load-' . $hook, array( $this, 'load' ) );
 			}
 		}
-		$legacy = add_options_page( $name, $name, self::CAPABILITY, self::SLUG, array( $this, 'render' ) );
-		add_action( 'load-' . $legacy, array( $this, 'legacy' ) );
+		if ( self::SLUG === Navigation::param( 'page' ) ) {
+			add_action( 'admin_init', array( $this, 'legacy' ) );
+		}
+	}
+
+	/** WordPress recolors a monochrome copy of the bundled sailboat for each admin theme. */
+	private static function icon(): string {
+		// Pre-encoded to avoid disk reads on every admin request. Verified against assets/icon.svg.
+		return 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij4KICA8cGF0aCBmaWxsPSJibGFjayIgZD0iTTIwIDJoMmM1LTMgMTAgMyAxNyAwbC00IDQgNCAzYy03IDMtMTEtMi0xNiAwdjI0aC0zVjJaTTE3IDExdjIxSDRjNi01IDEwLTEyIDEzLTIxWiIvPgogIDxwYXRoIGZpbGw9ImJsYWNrIiBkPSJNMjYgMTFjOSA1IDE1IDEyIDE4IDE4LTctMS0xMyAxLTE4IDMgMy03IDMtMTQgMC0yMVoiLz4KICA8cGF0aCBmaWxsPSJibGFjayIgZD0iTTEgMzVjMTQgMiAzMi0xIDQ2LTRsLTggMTBjLTQtMi03IDItMTEgMGwtNS0yLTUgMmMtNCAyLTYtMi0xMSAwWm01IDljNy00IDEwIDQgMTctMiA3IDYgMTAtMiAxOCAyLTYgMC05IDYtMTggMS04IDUtMTEtMS0xNy0xWiIvPgo8L3N2Zz4K';
 	}
 
 	/** Old URLs are read-only navigation, with a fixed same-site destination. */
@@ -111,7 +118,7 @@ final class SettingsPage {
 		?>
 		<div class="wrap mrqseo-ux">
 			<div class="mrqseo-header">
-				<h1><?php echo esc_html( Copy::text( 'ui.name' ) ); ?></h1>
+				<h1><img src="<?php echo esc_url( plugins_url( 'assets/icon.svg', $this->file ) ); ?>" width="32" height="32" alt=""><?php echo esc_html( Copy::text( 'ui.name' ) ); ?></h1>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<?php wp_nonce_field( 'mrqseo_mode' ); ?>
 					<input type="hidden" name="action" value="mrqseo_mode">

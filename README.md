@@ -20,7 +20,7 @@ Picture suggestions come from recent page checks. Check the wording against the 
 
 **Dashboard > Activity** records changes to saved settings and content. Cleanup and automatic picture display choices are recorded when applied, without a separate entry for each visitor. Undo checks for later edits first. Imports and settings groups with more than 2 MB of previous data have a history entry without an undo copy. For bulk pictures, undo starts a background job. See picture history for progress.
 
-The Settings menu shortcut and old bookmarks still work. A new installation uses the recommended settings immediately. The first visit opens the dashboard. Setup is optional under **Tools > Setup wizard**. Choose **Advanced** in the header and press **Change view** for more controls. Your view and notice dismissals apply only to your account on this site. Resetting a field changes its value in the form. Save the form to keep it.
+Open the Flagship SEO main menu. A new installation uses the recommended settings immediately. The first visit opens the dashboard. Setup is optional under **Tools > Setup wizard**. Choose **Advanced** in the header and press **Change view** for more controls. Your view and notice dismissals apply only to your account on this site. Resetting a field changes its value in the form. Save the form to keep it.
 
 | Screen | Where to look |
 | --- | --- |
